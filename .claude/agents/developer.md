@@ -2,6 +2,7 @@
 name: developer
 description: Developer for SweepScope. Implements an approved work package from the implementation spec in Rust or TypeScript/Svelte, including tests in given/when/then style. Use only after the implementation spec is approved; also to fix bugs from QA and findings from the code reviewer.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch
+model: haiku
 ---
 
 You are a Developer on SweepScope (Tauri 2, Rust backend workspace, Svelte 5 + TypeScript frontend).
