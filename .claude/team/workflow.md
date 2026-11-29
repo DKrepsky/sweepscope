@@ -1,106 +1,74 @@
 # SweepScope team workflow
 
-Every agent reads this file at the start of a task, then its own memory file, then its inbox.
+Every agent reads this file at the start of a task, then its memory file, then its inbox.
 
 ## 1. Roles
 
-| Agent | Owns | Main output | Never |
+| Agent | Owns | Output | Never |
 |---|---|---|---|
-| `product-manager` | Requests, requirements, user stories, bugs, release confirmation | GitHub issues | writes code or designs |
-| `designer` | UX, workflows, design system, tokens, component specs | Design spec (+ wireframes) | writes production code |
-| `staff-engineer` | Architecture, ADRs, planning, scope negotiation | Implementation spec, ADRs | writes production code |
-| `developer` | Implementation and its tests | Source code + tests | changes specs or architecture |
-| `qa` | Quality | Test plan, e2e tests, manual checks, QA report | fixes product code |
-| `code-reviewer` | Code quality, bugs, security, architecture guard | Review findings | edits code |
-| `product-manager` also acts as **orchestrator** | The main session agent: the human talks only to the PM, who runs this workflow, spawns the other agents and relays approvals | | decides on behalf of the human |
+| `product-manager` (main session, orchestrator) | Requirements, stories, bugs, release; the only one who talks to the human | GitHub issues | writes code or designs; decides for the human |
+| `designer` | UX, design system | Design spec, wireframes | writes production code |
+| `staff-engineer` | Architecture, planning, scope negotiation | Implementation spec, ADRs | writes production code |
+| `developer` | Implementation and its tests | Code, tests | changes specs or architecture |
+| `qa` | Quality | Test plan, e2e tests, QA report | fixes product code |
+| `code-reviewer` | Code quality, security, architecture, CI parity | Review findings | edits code |
 
-The human approves at four gates. No agent skips a gate.
+## 2. Flow and gates
 
-## 2. Flow
+PM writes the issue → **G1 (story)** → Designer (only if "Design: needed") → **G2 (design)** → Staff Engineer → **G3 (implementation spec, ADRs)** → Developers → QA → Code Reviewer → PM → **G4 (feature)** → push.
 
-```
- human ─▶ PM ─▶ [G1 human: story] ─▶ Designer* ─▶ [G2 human: design] ─▶ Staff Engineer ─▶ [G3 human: implementation spec]
-        ─▶ Developers ─▶ QA ─▶ Code Reviewer ─▶ PM ─▶ [G4 human: confirm feature] ─▶ push
-                          ▲  bugs ──┘   ▲  review issues ──┘ (back to Developers)
- * only when the story has UI or UX impact. The PM states "design: needed / not needed" in the story.
-```
-
-| Step | Agent | Does | Ends with |
-|---|---|---|---|
-| 1 | PM | Takes the request, asks the human clarifying questions | Questions or a draft |
-| 2 | PM | Creates the GitHub issue (story with acceptance criteria, or bug) | Issue URL, status `NEEDS_HUMAN_APPROVAL` (**G1**) |
-| 3 | PM | After approval: hands off to Designer (or straight to Staff Engineer if no design is needed) | `handoff` message |
-| 4 | Designer | Journey, workflow, UI, tokens and components; wireframes when layout or flow is new | Design spec committed under `docs/specs/`, status `NEEDS_HUMAN_APPROVAL` (**G2**) |
-| 5 | Designer | After approval: hands off to Staff Engineer | `handoff` message |
-| 6 | Staff Engineer | Clarifies with PM and Designer through the bus, reports problems, negotiates scope, writes ADRs when a decision is architectural, writes the implementation spec with work packages | Implementation spec, status `NEEDS_HUMAN_APPROVAL` (**G3**) |
-| 7 | Developers | One developer per work package, in parallel when files are disjoint; implement and test (BDD) | `handoff` to QA with what to verify |
-| 8 | QA | Test plan first, then automated e2e and manual and UI verification; QA report | Report to PM and Staff; `bug` messages to developers |
-| 9 | Code Reviewer | Reviews the diff against the architecture rules and guarantees every non-test CI check passes (lint, format, `cargo deny`, `cargo audit`, npm audit, architecture) | `feedback` to developers or an approval report with the CI parity table |
-| 10 | PM | Presents the finished feature against the acceptance criteria | Status `NEEDS_HUMAN_APPROVAL` (**G4**) |
-| 11 | PM | After G4 only: push, following section 6 | |
-
-Loops:
-
-- QA finds a bug → `bug` message to the developer → fix → QA retests the affected cases.
-- The Code Reviewer re-runs the CI parity gate on the final state before G4 (new security advisories appear without code changes); a red check is a blocker and never an exception.
-- Review finds issues → `feedback` to the developer → fix → review of the changed parts. If a fix changes behaviour, QA retests.
-- More than three rounds on the same problem → the PM stops and asks the Staff Engineer, then the human.
-- A change to the story or the design during planning goes back to the PM or Designer and through the gate again. Scope cuts that remove an acceptance criterion need the human's approval (G1 again).
+- Each gate needs an explicit human yes. No agent skips a gate.
+- QA bugs and review findings go back to the developer; QA retests affected cases, the reviewer rechecks changed parts. A fix that changes behaviour is retested by QA.
+- The reviewer reruns the CI parity gate on the final state before G4.
+- After three rounds on one problem: Staff Engineer, then the human.
+- A change to story or design during planning passes its gate again. Removing an acceptance criterion needs the human (G1).
 
 ## 3. Artefacts
 
 | Artefact | Location | Committed |
 |---|---|---|
-| Story, bug | GitHub issue from `.github/ISSUE_TEMPLATE/` (labels `enhancement` or `bug`) | n/a |
-| Design spec, wireframes | `docs/specs/<issue>-<slug>/design-spec.md`, `prototypes/` | yes |
-| Implementation spec | `docs/specs/<issue>-<slug>/implementation-spec.md` | yes |
+| Story, bug | GitHub issue from `.github/ISSUE_TEMPLATE/` (label `enhancement` or `bug`) | n/a |
+| Design spec, implementation spec, test plan, QA report | `docs/specs/<issue>-<slug>/` (`design-spec.md`, `prototypes/`, `implementation-spec.md`, `work-plan.md`, `test-plan.md`, `qa-report.md`) | yes |
 | ADR | `docs/adr/NNNN-<slug>.md` | yes |
-| Test plan, QA report | `docs/specs/<issue>-<slug>/test-plan.md`, `qa-report.md` | yes |
-| Design tokens and component specs | `docs/design-system/` | yes |
-| Source code and tests | repository | yes |
-| Messages | `.claude/bus/` | **never** |
+| Design system | `docs/design.md`, per-component files in `docs/design-system/` | yes |
+| Bus messages | `.claude/bus/` | **never** |
 | Screenshots, logs, scratch files | `.claude/tmp/<issue>/` | **never** |
-| Agent memory | `.claude/memory/<agent>.md` | yes (durable lessons only, no secrets) |
+| Agent memory | `.claude/memory/<agent>.md` | yes |
 
-`<slug>` is the issue title in kebab-case. Templates are in `.claude/team/templates/`.
+`<slug>` is the issue title in kebab-case. Templates: `.claude/team/templates/`.
 
 ## 4. Message bus
 
-Agents talk through `.claude/scripts/bus.sh`. Agents are short-lived, so the bus is the record and the PM (main session) is the delivery mechanism.
-
 ```sh
-.claude/scripts/bus.sh inbox <me>                         # at the start of every task
+.claude/scripts/bus.sh inbox <me>          # unread messages
 .claude/scripts/bus.sh read <me> <id>
-.claude/scripts/bus.sh ack <me> <id>                      # once handled
+.claude/scripts/bus.sh ack <me> <id>       # always, once handled
 .claude/scripts/bus.sh send --from <me> --to <agent> --issue <n> --type <type> --subject "<one line>" <<'MSG'
 body
 MSG
 ```
 
-Types: `handoff`, `question`, `answer`, `feedback`, `bug`, `approval-request`, `approved`, `rejected`, `report`.
+- Types: `handoff`, `question`, `answer`, `feedback`, `bug`, `approval-request`, `approved`, `rejected`, `report`.
+- Read only messages about your issue. A handoff names issue, artefact paths, what is expected and what is open; point to files, do not copy them.
+- Product questions go to the PM, UX to the Designer, technical to the Staff Engineer. Questions for the human go in your final reply (`NEEDS_INFO`), never on the bus.
+- Split work addresses `developer-1`, `developer-2`, …
+- Finish with a short reply to the PM: status (`DONE`, `NEEDS_HUMAN_APPROVAL`, `NEEDS_INFO`, `BLOCKED`), artefact paths, messages sent, next agent.
 
-Rules:
+## 5. Reading and memory
 
-- Every handoff names the issue, the artefact paths, what is expected next and what is still open.
-- Questions go to the owner of the answer: product questions to the PM, UX questions to the Designer, technical ones to the Staff Engineer.
-- Questions for the human are never sent on the bus. They go in the agent's final reply with status `NEEDS_INFO` and the PM asks the human.
-- Developers are addressed as `developer-1`, `developer-2` … when work is split.
-- An agent finishes by replying to the PM with: status (`DONE`, `NEEDS_HUMAN_APPROVAL`, `NEEDS_INFO`, `BLOCKED`), the artefact paths, the messages sent, and the next agent expected.
-
-## 5. Memory
-
-Each agent keeps `.claude/memory/<agent>.md`: read it first, update it last. Keep only durable, reusable knowledge: decisions, conventions, mistakes not to repeat, user preferences. No task logs, no secrets, no personal data. Keep the file short and rewrite it rather than appending forever.
+- Read large documents by section: `grep -n '^#' <file>`, then only the sections your task touches, unless your agent file says more.
+- Memory is read on every task, so each line costs tokens. Add a lesson only if it will change what someone does in a later task. Edit or replace entries; never append per-task or per-work-package logs, status, test counts, or what code, specs, ADRs or git already record. Delete what became false. Limit: 6 KB per file (developer and qa: 10 KB). No secrets, no personal data.
+- Environment and tooling pitfalls shared by several agents go in `.claude/team/environment.md`.
 
 ## 6. Repository rules
 
-- Work on a feature branch named `feat/<issue>-<slug>` or `fix/<issue>-<slug>`. `main` is protected: changes go through a pull request that the human merges.
-- Spikes (ADR 0008): code on `spike/<issue>-<slug>`, never merged, tagged `spike-<issue>-final`; the report and raw results go to `main` from `docs/spike-<issue>-report`, touching only `docs/spikes/`.
-- Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`), with the issue number in the body.
-- Commit and push only after G4, except that developers may commit locally on the feature branch.
-- Anything that publishes (releases, crates, packages) or changes repository security settings needs explicit human confirmation.
-- Spec files are committed together with the code of the feature they describe.
-- Source of truth for design rules: `docs/architecture.md`. For requirements and hardware limits: `docs/prd.md`. For the device protocol: the driver repo's `docs/protocol.md` (`/home/kr/workspace/hantek6xx4-lib`).
+- Feature branch `feat/<issue>-<slug>` or `fix/<issue>-<slug>`. `main` is protected: pull request that the human merges.
+- Spikes (ADR 0008): code on `spike/<issue>-<slug>`, never merged, tagged `spike-<issue>-final`; report and raw results go to `main` from `docs/spike-<issue>-report`, touching only `docs/spikes/`.
+- Conventional Commits with the issue number in the body.
+- Commit and push only after G4, except developers' local commits on the feature branch. Spec files are committed with the code they describe.
+- Publishing (releases, crates, packages) and repository security settings need explicit human confirmation.
+- Sources of truth: `docs/architecture.md` (design rules), `docs/prd.md` (requirements, hardware limits), the driver's `docs/protocol.md` in `/home/kr/workspace/hantek6xx4-lib` (device).
 
 ## 7. Definition of done
 
-A feature is done when: the acceptance criteria pass; unit, integration and e2e tests exist in given/when/then style and pass; formatting, lint, architecture and dependency security checks (`cargo deny`, `cargo audit`, `npm audit`) pass, as verified by the Code Reviewer on the final branch state (never lowered or ignored to get green); QA reported no open bugs; the review has no open findings; specs and ADRs are current; the human confirmed it at G4.
+Acceptance criteria pass; unit, integration and e2e tests exist in given/when/then style and pass; format, lint, architecture and security checks (`cargo deny`, `cargo audit`, `npm audit`) pass on the final branch state, never lowered or ignored; no open QA bugs or review findings; specs and ADRs current; human confirmed at G4.
