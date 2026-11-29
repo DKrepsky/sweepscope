@@ -50,7 +50,7 @@ Personas: PRD section 3. Journeys derive from US-01 to US-19.
 | J2 | **Quick look** (US-02) | `Autoset` button; screen settles; Toast reports the result. | No signal: Toast "No signal on any enabled channel". |
 | J3 | **Unplug and replug** (US-03) | Screen freezes on the last frame (dimmed), `Disconnected` banner with last-frame time; controls disabled but readable; numbers muted with `Frozen`. After replug: `Settling`, setup restored. | Repeated events do not stack banners. Frozen frame can still be cursor-read and saved. |
 | J4 | **Vertical setup** (US-04) | Channel rows (8.1). | Any range is usable; no verification markers (M4, #50). |
-| J5 | **Sample rate awareness** (US-05) | Instrument facts always in the status bar and Horizontal group (slots, section 4). | Warning Banner and measurement badge when the backend raises an aliasing warning. |
+| J5 | **Sample rate awareness** (US-05) | Instrument facts always in the status bar; in XY and FFT also in the Horizontal group readline (slots, section 4). | Warning Banner and measurement badge when the backend raises an aliasing warning. |
 | J6 | **Trigger a repeating signal** (US-09) | Drag the level marker; `Trig'd` chip. | Normal sweep without event: chip `Waiting for trigger`. Auto sweep: chip `Auto`. |
 | J7 | **Single shot** (US-10) | `Single`, chip `Armed`, then `Trig'd` and `Stop`. | Stop during `Armed` cancels. No modals. |
 | J8 | **Measure** (US-12, 13, 14) | Cursors (`C`), measurement matrix. | Invalid: `-` with footnote. Stopped or disconnected: muted and `Frozen`. |
@@ -190,7 +190,7 @@ fixes **where** and **how** each is shown. Values in the prototype are placehold
 
 | Information (source) | Slot and component | Appearance | Wording pattern |
 |---|---|---|---|
-| Effective sample rate, sample interval, record length (PRD 5.2, US-05) | Status bar items; Horizontal group readline | `Readout` with unit; changes highlight for the duration of one `motion-normal` | `Fs <value> <unit>`, `Ts <value>`, `Record <n> pts/ch` |
+| Effective sample rate, record length (PRD 5.2, US-05) | Status bar items; XY and FFT Horizontal group readline (none in Yt) | `Readout` with unit; changes highlight for the duration of one `motion-normal` | `Fs <value> <unit>`, `Record <n> pts/ch`. The sample interval (Ts) and frame mode are not shown in the main window |
 | Capture rate and dead time (PRD 5.2) | Status bar item | Same | `Capture <n> /s  dead time <n> %` (exact quantities: Q-E1) |
 | Warning that the displayed signal may be misread (aliasing, US-05) | `Badge warning` `Alias` on the status bar Fs item (amber, icon), the channel scale chip and the measurement column header; amber edge and footnote on that channel's Frequency and Period cells. No banner (M3 D6) | Dashed amber, clears with the backend state | Tooltip text in the M3 spec 6.2 |
 | Calibration status and accuracy summary (VER-3, M4) | Status bar `CalibrationTag` (right end) with tooltip; modal `CalibrationDialog` on click. Cursor panel and trigger position keep their accuracy note lines | Tag: amber outline and warning icon `NO CALIBRATION`, green outline and check icon `CALIBRATED`, dimmed `Calibration -` without a device | Tooltip body: one row per enabled channel, `CH1 +0.66 mV at 2 mV/div` (typical zero error when not calibrated), M4 spec 2.2; wording in M4 spec 7; numbers from the backend |

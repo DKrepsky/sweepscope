@@ -75,7 +75,6 @@ function selectModel(i: ModelInputs): MainWindowModel {
     horizontal: selectHorizontal(
       connection,
       instrument,
-      i.facts,
       i.display?.interpolation ?? 'linear',
       i.display?.automatic ?? false,
     ),

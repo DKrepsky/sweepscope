@@ -16,7 +16,7 @@ function headerLines(model: MainWindowModel): string[] {
       const coupling = c.coupling.toUpperCase();
       return `CH${c.number}  ${c.voltsPerDiv.value} ${c.voltsPerDiv.unit}  ${coupling}  probe ${c.probe}  position ${c.position.value} ${c.position.unit}`;
     });
-  const time = `Time  ${horizontal.timePerDiv.value} ${horizontal.timePerDiv.unit}  ${horizontal.rateNote}`;
+  const time = `Time  ${horizontal.timePerDiv.value} ${horizontal.timePerDiv.unit}`;
   const level = `${trigger.level.value} ${trigger.level.unit}`;
   const edge = `Trigger  CH${trigger.source}  ${trigger.slope}  ${level}  ${trigger.sweep}`;
   const values = cursors.values.map((v) => `${v.label} ${v.value}`).join('  ');

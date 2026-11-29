@@ -77,8 +77,6 @@ export interface HorizontalModel {
   /** True until the user picks a mode; the backend then chooses by samples per division. */
   automaticInterpolation?: boolean;
   availability?: Availability;
-  /** Effective sample rate line of the Horizontal group. */
-  rateNote: string;
   overview: { windowStart: number; windowSize: number; triggerTick: number; summary: string };
 }
 

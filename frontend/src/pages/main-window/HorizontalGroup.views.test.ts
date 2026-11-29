@@ -19,8 +19,8 @@ function setup(tab: ViewsModel['tab'], patch: { xy?: Partial<XyModel>; fft?: Par
     xy: { ...model.views.xy, ...patch.xy },
     fft: { ...model.views.fft, ...patch.fft },
   };
-  render(HorizontalGroup, { props: { horizontal: model.horizontal, views, actions } });
-  return { actions, user: userEvent.setup() };
+  const { container } = render(HorizontalGroup, { props: { horizontal: model.horizontal, views, actions } });
+  return { actions, user: userEvent.setup(), container };
 }
 
 describe('HorizontalGroup in XY', () => {
@@ -113,5 +113,23 @@ describe('HorizontalGroup in Yt', () => {
     setup('yt');
     expect(screen.getByText('Trig pos')).toBeInTheDocument();
     expect(screen.getByText('Interp')).toBeInTheDocument();
+  });
+
+  it('given Yt, when rendered, then no SW badge sits next to Interp', () => {
+    setup('yt');
+    expect(screen.queryByText('SW')).toBeNull();
+  });
+
+  it('given Yt, when rendered, then no readline shows under the group', () => {
+    const { container } = setup('yt');
+    expect(container.querySelector('.note')).toBeNull();
+  });
+});
+
+describe('HorizontalGroup Window badge', () => {
+  it('given FFT, when rendered, then the Window SW badge shows and the readline is kept', () => {
+    const { container } = setup('fft');
+    expect(screen.getByText('SW')).toBeInTheDocument();
+    expect(container.querySelector('.note')).not.toBeNull();
   });
 });

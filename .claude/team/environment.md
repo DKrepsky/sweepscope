@@ -4,6 +4,7 @@
 - The sandbox refuses compound commands (`cd` with heredocs, pipes or git; `git -C`), mostly in worktrees, and then runs nothing. Use Write/Edit for files, one plain command per call; for bulk edits write a script in the scratchpad and run `python3 -I <file>`.
 - `rm -rf` on a variable path is refused. Never delete outside the repo without the human.
 - A permission refusal is not to be worked around: report it.
+- A blocked foreground `sleep` is such a refusal: no substitutes (`tail --pid`, `timeout N tail -f`, `sleep` inside a launch script). Run in the background and wait for the notification, or use the Monitor tool if you have it.
 - Never `pkill -f <pattern>` or blanket `pkill node` (kills your own shell): `pgrep`/`ss -ltnp`, then kill by PID.
 
 ## Worktrees and parallel work

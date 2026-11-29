@@ -1,12 +1,6 @@
-import type { ConnectionSnapshot, InstrumentFacts, InstrumentState } from '../../api';
+import type { ConnectionSnapshot, InstrumentState } from '../../api';
 import { NOT_MEASURED, toAvailability, toQuantity, unavailableReason } from './select-common';
 import type { HorizontalModel, Interpolation } from './types';
-
-const factText = (fact: InstrumentFacts['sampleRate'] | undefined): string =>
-  fact ? `${fact.text} ${fact.unit}`.trim() : NOT_MEASURED;
-
-export const rateNote = (facts: InstrumentFacts | undefined): string =>
-  `Fs ${factText(facts?.sampleRate)} · Ts ${factText(facts?.sampleInterval)} · frame mode`;
 
 const overviewOf = (horizontal: InstrumentState['horizontal']): HorizontalModel['overview'] => ({
   windowStart: horizontal.windowStartFraction,
@@ -18,7 +12,6 @@ const overviewOf = (horizontal: InstrumentState['horizontal']): HorizontalModel[
 export function selectHorizontal(
   connection: ConnectionSnapshot | undefined,
   instrument: InstrumentState | undefined,
-  facts: InstrumentFacts | undefined,
   interpolation: Interpolation,
   automaticInterpolation = false,
 ): HorizontalModel {
@@ -31,7 +24,6 @@ export function selectHorizontal(
       interpolation,
       automaticInterpolation,
       availability: none,
-      rateNote: rateNote(facts),
       overview: { windowStart: 0.2, windowSize: 0.6, triggerTick: 0.5, summary: 'Record overview: no data' },
     };
   }
@@ -47,7 +39,6 @@ export function selectHorizontal(
     interpolation,
     automaticInterpolation,
     availability: toAvailability(controls.horizontal),
-    rateNote: rateNote(facts),
     overview: overviewOf(horizontal),
   };
 }

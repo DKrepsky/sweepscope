@@ -191,3 +191,26 @@ test.describe('security', () => {
     expect(result).toContain('not allowed');
   });
 });
+
+test.describe('Horizontal group readouts (#55)', () => {
+  test('given the Yt view, when the Horizontal group is read, then it has no SW badge and no readline, and the status bar keeps the sample rate', async ({
+    page,
+  }) => {
+    await openMain(page);
+    const horizontal = page.locator('[data-region="horizontal"]');
+    await expect(horizontal.getByText('Interp')).toBeVisible();
+    await expect(horizontal.locator('.badge')).toHaveCount(0);
+    await expect(horizontal.getByText(/frame mode|Ts /)).toHaveCount(0);
+    await expect(page.locator('[data-region="status"]')).toContainText('Fs');
+  });
+
+  test('given the FFT view, when the Horizontal group is read, then its readline and the Window SW badge show', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await page.locator('[data-region="toolbar"]').getByRole('button', { name: /FFT/ }).click();
+    const horizontal = page.locator('[data-region="horizontal"]');
+    await expect(horizontal.getByText(/Fs .*bin .*\(Fs \/ N\)/)).toBeVisible();
+    await expect(horizontal.locator('.badge', { hasText: 'SW' })).toBeVisible();
+  });
+});
