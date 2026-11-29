@@ -106,3 +106,24 @@ for (const deviceScaleFactor of RATIOS) {
     });
   });
 }
+
+test('given the Yt view, when a screenshot is composed, then its header time line reads the time base and Fs only', async ({
+  page,
+}) => {
+  await openMain(page);
+  const header = await page.evaluate(async () => {
+    const composePath = '/src/pages/main-window/compose-screenshot.ts';
+    const mockPath = '/src/app/main-window/mock-main-window.ts';
+    const compose = (await import(
+      /* @vite-ignore */ composePath
+    )) as typeof import('../src/pages/main-window/compose-screenshot');
+    const mock = (await import(
+      /* @vite-ignore */ mockPath
+    )) as typeof import('../src/app/main-window/mock-main-window');
+    let model!: Parameters<typeof compose.buildScreenshotSpec>[0];
+    mock.createMockMainWindow().subscribe((value) => (model = value))();
+    return compose.buildScreenshotSpec(model).header;
+  });
+  expect(header).toContain('Time  200 µs/div  Fs 1.25 MS/s');
+  expect(header.join('\n')).not.toMatch(/Ts |frame mode/);
+});
