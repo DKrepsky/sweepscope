@@ -23,7 +23,7 @@ const SYMBOLS: Record<Quantity, string> = {
   decibel: 'dB',
   volts_squared_per_div: 'V²/div',
 };
-const PREFIXES: Record<number, string> = { [-12]: 'p', [-9]: 'n', [-6]: 'u', [-3]: 'm', 0: '', 3: 'k', 6: 'M', 9: 'G' };
+const PREFIXES: Record<number, string> = { [-12]: 'p', [-9]: 'n', [-6]: 'µ', [-3]: 'm', 0: '', 3: 'k', 6: 'M', 9: 'G' };
 
 type Rule = { lowest: number; highest: number; number: (scaled: number) => string };
 

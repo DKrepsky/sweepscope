@@ -46,7 +46,7 @@ const channelState = (number: number) => ({
 });
 
 const horizontalState = (): InstrumentState['horizontal'] => ({
-  timeBase: scale('200', 'us/div'),
+  timeBase: scale('200', 'µs/div'),
   triggerPosition: value('50', '%'),
   triggerPositionFraction: 0.5,
   windowText: '10.0 of 16.4 div',

@@ -37,7 +37,7 @@ pub fn build(settings: Settings, record: Option<Record>, axis: Axis, rolling: bo
         sample_rate: shown(record.map(|r| r.sample_rate_hz), Quantity::SamplesPerSecond),
         record_points: shown(record.map(|r| r.points as f64), Quantity::Points),
         top_label: axis.top_label(),
-        ticks_x: ticks_x(record.map_or(0.0, |r| r.sample_rate_hz / 2.0)),
+        ticks_x: record.map_or_else(Vec::new, |r| ticks_x(r.sample_rate_hz / 2.0)),
         ticks_y: axis.ticks_y(),
         availability: Availability {
             enabled: !rolling,

@@ -33,10 +33,9 @@ fn parse_width(text: &str, applied_s: f64) -> Result<f64, KernelError> {
         Ok(width) if width_in_range(width) => Ok(width),
         _ => {
             let applied = formatted(applied_s, Quantity::Seconds);
-            let unit = applied.unit.replace("us", "\u{b5}s");
             Err(KernelError::recoverable(format!(
-                "Invalid width. Enter a time such as 500 \u{b5}s. Applied: {} {unit}.",
-                applied.text
+                "Invalid width. Enter a time such as 500 \u{b5}s. Applied: {} {}.",
+                applied.text, applied.unit
             )))
         }
     }

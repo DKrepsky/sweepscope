@@ -120,7 +120,7 @@ fn given_a_pulse_width_text_when_set_then_the_state_shows_it_and_the_setup_carri
 
     instrument.set_trigger(pulse_patch("500 us")).unwrap();
 
-    assert_eq!(pulse_width(&instrument), "500 us");
+    assert_eq!(pulse_width(&instrument), "500 µs");
     assert_eq!(
         instrument.setup().unwrap().trigger.kind,
         TriggerKind::Pulse {

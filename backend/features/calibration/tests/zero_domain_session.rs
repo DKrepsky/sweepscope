@@ -159,7 +159,7 @@ fn given_a_stored_zero_when_done_then_the_cell_reads_zero_volts() {
 fn given_a_small_stored_offset_when_done_then_the_cell_keeps_the_engineering_form() {
     let cell = first_cell_after(vec![-41.2e-6; RANGES.len()]);
 
-    assert_eq!(cell, ("\u{2212}41.2".to_owned(), "uV".to_owned()));
+    assert_eq!(cell, ("\u{2212}41.2".to_owned(), "µV".to_owned()));
 }
 
 #[test]
