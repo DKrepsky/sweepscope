@@ -26,6 +26,7 @@
   import { channelStyle } from './channel-style';
   import CursorOverlay from './CursorOverlay.svelte';
   import RollGaps from './RollGaps.svelte';
+  import { traceState } from './trace-state';
 
   interface Props {
     graph: GraphModel;
@@ -86,9 +87,8 @@
   const persistenceClock = $derived(createPausableClock(clock));
   $effect(() => persistenceClock.setPaused(!graph.running));
 
-  /** Only a disconnected or offline scope dims the held frame (Q-M3-15). */
   const frame = $derived<GraphFrame>({
-    state: graph.state === 'empty' ? 'empty' : graph.dimmed ? 'frozen' : 'live',
+    state: traceState(graph),
     channels: graph.channels,
     selected: graph.selected,
     ...(graph.math && { math: graph.math }),

@@ -213,7 +213,7 @@ export interface GraphModel {
   math?: { samples: ArrayLike<number> };
   selected: ChannelNumber;
   summary: string;
-  /** Labels inside the frame, graph convention: 0 left or bottom, 1 right or top. */
+  /** Axis labels shown outside the frame; `at` runs from the left or from the bottom, 0 to 1. */
   ticksX?: { at: number; text: string }[];
   ticksY?: { at: number; text: string }[];
   xy?: { x: ArrayLike<number>; y: ArrayLike<number>; xChannel: ChannelNumber; yChannel: ChannelNumber };
