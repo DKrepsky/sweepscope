@@ -50,7 +50,7 @@ fn given_every_vertical_scale_step_when_formatted_then_the_step_value_is_exact()
 fn given_time_base_steps_when_formatted_then_the_step_value_is_exact() {
     let steps = [
         (2e-9, "2", "ns/div"),
-        (200e-6, "200", "us/div"),
+        (200e-6, "200", "µs/div"),
         (0.2, "200", "ms/div"),
         (0.5, "500", "ms/div"),
         (1.0, "1", "s/div"),
@@ -63,7 +63,7 @@ fn given_time_base_steps_when_formatted_then_the_step_value_is_exact() {
 
 #[test]
 fn given_a_fractional_scale_step_when_formatted_then_its_decimals_are_kept() {
-    assert_shows(2.5e-6, Quantity::SecondsPerDiv, "2.5", "us/div");
+    assert_shows(2.5e-6, Quantity::SecondsPerDiv, "2.5", "µs/div");
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn given_two_nanoseconds_when_formatted_then_trailing_zeros_are_kept() {
 fn given_durations_when_formatted_then_the_unit_prefix_is_chosen_per_magnitude() {
     assert_shows(800e-9, Quantity::Seconds, "800", "ns");
     assert_shows(2.5e-3, Quantity::Seconds, "2.50", "ms");
-    assert_shows(4.0e-6, Quantity::Seconds, "4.00", "us");
+    assert_shows(4.0e-6, Quantity::Seconds, "4.00", "µs");
     assert_shows(1.5, Quantity::Seconds, "1.50", "s");
     assert_shows(3e-12, Quantity::Seconds, "3.00", "ps");
 }

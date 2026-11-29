@@ -21,7 +21,7 @@ function toPulse({ condition, width }: PulseState, rejected: boolean): PulseMode
     condition,
     width: applied,
     ...(rejected && {
-      error: `Invalid width. Enter a time such as 500 µs. Applied: ${applied.value} ${applied.unit.replace(/^us$/, 'µs')}.`,
+      error: `Invalid width. Enter a time such as 500 µs. Applied: ${applied.value} ${applied.unit}.`,
     }),
   };
 }

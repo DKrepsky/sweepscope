@@ -122,7 +122,7 @@ fn given_a_time_base_the_device_does_not_have_when_loaded_then_the_current_one_s
 
     let report = instrument.apply_setup_file(&parsed(&value)).unwrap();
 
-    assert_eq!(report.warnings, ["Time/div 3.00 s is not available; kept 200 us"]);
+    assert_eq!(report.warnings, ["Time/div 3.00 s is not available; kept 200 µs"]);
     assert_eq!(saved(&instrument)["time_base_s_per_div"], 200e-6);
 }
 

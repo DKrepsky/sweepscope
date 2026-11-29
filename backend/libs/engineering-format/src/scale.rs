@@ -87,7 +87,7 @@ fn prefix(exponent: i32) -> &'static str {
     match exponent {
         -12 => "p",
         -9 => "n",
-        -6 => "u",
+        -6 => "\u{b5}",
         -3 => "m",
         3 => "k",
         6 => "M",

@@ -27,9 +27,9 @@ const valueOf = (model: ReturnType<typeof selectCursors>, label: string) =>
 describe('cursor readouts', () => {
   it('given X1 and X2 at 2 ms/div, when selected, then X readouts count from the left edge over ten divisions', () => {
     const model = selectCursors({ x1: 0.035, x2: 0.055 }, instrument(2e-3, 0.5, 0), 'live', 1);
-    expect(valueOf(model, 'X1')).toBe('700 us');
+    expect(valueOf(model, 'X1')).toBe('700 µs');
     expect(valueOf(model, 'X2')).toBe('1.10 ms');
-    expect(valueOf(model, 'ΔX')).toBe('400 us');
+    expect(valueOf(model, 'ΔX')).toBe('400 µs');
     expect(valueOf(model, '1/ΔX')).toBe('2.50 kHz');
   });
 

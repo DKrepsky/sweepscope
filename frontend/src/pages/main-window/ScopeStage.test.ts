@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 const lines: CursorsModel['lines'] = [
-  { id: 'x1', axis: 'x', position: 0.3, tag: 'X1 700 us', valueText: 'X1 700 us' },
+  { id: 'x1', axis: 'x', position: 0.3, tag: 'X1 700 µs', valueText: 'X1 700 µs' },
   { id: 'y2', axis: 'y', position: 0.7, tag: 'Y2 1.50 V', valueText: 'Y2 1.50 V' },
 ];
 
@@ -61,7 +61,7 @@ function renderStage(patch: StagePatch = {}) {
 describe('ScopeStage cursors', () => {
   it('given cursors on, when rendered, then each line is a slider named after its cursor', () => {
     renderStage();
-    expect(screen.getByRole('slider', { name: 'Cursor X1' })).toHaveAttribute('aria-valuetext', 'X1 700 us');
+    expect(screen.getByRole('slider', { name: 'Cursor X1' })).toHaveAttribute('aria-valuetext', 'X1 700 µs');
     expect(screen.getByRole('slider', { name: 'Cursor Y2' })).toHaveAttribute('aria-orientation', 'vertical');
   });
 
