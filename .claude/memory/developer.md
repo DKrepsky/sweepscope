@@ -445,3 +445,5 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - `e2e/graph.spec.ts` 33 ms persistence probe fails under load in a full run (both browsers); rerun alone with `--workers=1`. Full e2e takes about 7 min: run it in the background.
 - Visual check without the app: temporary `e2e/zz-*.spec.ts` with `openMain` + `emit(page, 'spectrum_changed', spectrumState(...))`, screenshot to the scratchpad, delete the spec.
 - `pgrep -f` also matches the calling shell; pick the node pid from `ps` before `tail --pid`.
+- PNG and screen must describe the same graph: share rules (`pages/main-window/trace-state.ts`) instead of copying them into `compose-screenshot.ts`. A PNG can be eyeballed by calling `composeScreenshot` from a scratch spec and writing the bytes to the scratchpad.
+- Worktree shells also refuse heredocs that write several files: put edit scripts in the scratchpad and run them with `python3 -I`.

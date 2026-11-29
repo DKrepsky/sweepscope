@@ -1,10 +1,15 @@
 import type { MainWindowModel, MeasurementCellModel } from '../../app/main-window';
 import { drawScreenshot, specSize, type ScreenshotCell, type ScreenshotSpec } from '../../ui/screenshot';
+import { traceState } from './trace-state';
 
 const NO_VALUE = '—';
 
+/** Time base, trigger markers, cursors and dots exist only where the horizontal axis is time. */
+const isTimeView = ({ graph }: MainWindowModel): boolean => graph.view === 'yt';
+
 function headerLines(model: MainWindowModel): string[] {
-  const { horizontal, trigger, cursors } = model;
+  const { horizontal, trigger, cursors, graph, math } = model;
+  const timeView = isTimeView(model);
   const channels = model.channels
     .filter((channel) => channel.enabled)
     .map((c) => {
@@ -14,8 +19,10 @@ function headerLines(model: MainWindowModel): string[] {
   const time = `Time  ${horizontal.timePerDiv.value} ${horizontal.timePerDiv.unit}  ${horizontal.rateNote}`;
   const level = `${trigger.level.value} ${trigger.level.unit}`;
   const edge = `Trigger  CH${trigger.source}  ${trigger.slope}  ${level}  ${trigger.sweep}`;
-  const readouts = cursors.enabled ? [`Cursors  ${cursors.values.map((v) => `${v.label} ${v.value}`).join('  ')}`] : [];
-  return ['SweepScope', time, ...channels, edge, ...readouts];
+  const values = cursors.values.map((v) => `${v.label} ${v.value}`).join('  ');
+  const readouts = timeView && cursors.enabled ? [`Cursors  ${values}`] : [];
+  const mathLine = graph.math && math.chip ? [math.chip] : [];
+  return ['SweepScope', ...(timeView ? [time] : []), ...channels, ...mathLine, edge, ...readouts];
 }
 
 function cellOf(cell: MeasurementCellModel | undefined): ScreenshotCell {
@@ -28,6 +35,7 @@ function cellOf(cell: MeasurementCellModel | undefined): ScreenshotCell {
 
 function markers(model: MainWindowModel): Pick<ScreenshotSpec, 'cursors' | 'triggerMarkers'> {
   const { trigger, cursors } = model;
+  if (!isTimeView(model)) return { cursors: [], triggerMarkers: [] };
   const lines = cursors.enabled ? cursors.lines : [];
   const triggerShown = trigger.availability?.enabled !== false;
   return {
@@ -45,16 +53,32 @@ function axisLabels({ view, ticksX = [], ticksY = [] }: MainWindowModel['graph']
   return view === 'fft' ? { left: ticksY, bottom: ticksX } : undefined;
 }
 
+function graphFrame(model: MainWindowModel): ScreenshotSpec['graph'] {
+  const { graph, horizontal } = model;
+  return {
+    state: traceState(graph),
+    channels: graph.channels,
+    selected: graph.selected,
+    ...(graph.math && { math: graph.math }),
+    ...(graph.xy && { xy: graph.xy }),
+    dots: isTimeView(model) && horizontal.interpolation === 'dots',
+  };
+}
+
+/** Only the XY scales: the other screen tags describe the live window, not the waveform. */
+function scaleTags({ tags }: MainWindowModel['graph']): ScreenshotSpec['tags'] {
+  return tags.flatMap(({ id, corner, text, channel }) => {
+    const isScale = id === 'xy-x' || id === 'xy-y';
+    const inCorner = corner === 'top-left' || corner === 'bottom-right';
+    return isScale && inCorner && channel ? [{ corner, text, color: `color-ch${channel}` }] : [];
+  });
+}
+
 export function buildScreenshotSpec(model: MainWindowModel): ScreenshotSpec {
-  const { measurements, graph, horizontal } = model;
+  const { measurements, graph } = model;
   const frozenLabel = graph.state === 'frozen' ? 'Frozen' : measurements.frozenLabel;
   return {
-    graph: {
-      state: graph.state,
-      channels: graph.channels,
-      selected: graph.selected,
-      dots: horizontal.interpolation === 'dots',
-    },
+    graph: graphFrame(model),
     header: headerLines(model),
     ...markers(model),
     table: {
@@ -67,6 +91,7 @@ export function buildScreenshotSpec(model: MainWindowModel): ScreenshotSpec {
     footnotes: measurements.footnotes.map(({ key, text }) => `[${key}] ${text}`),
     frozenLabel,
     axisLabels: axisLabels(graph),
+    tags: scaleTags(graph),
   };
 }
 

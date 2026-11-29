@@ -240,6 +240,56 @@ describe('screenshot axis labels', () => {
   });
 });
 
+describe('screenshot scale tags', () => {
+  const tags: NonNullable<ScreenshotSpec['tags']> = [
+    { corner: 'top-left', text: 'Y  CH2', color: 'color-ch2' },
+    { corner: 'bottom-right', text: 'X  CH1', color: 'color-ch1' },
+  ];
+  const textWidth = 60;
+
+  function drawnTags() {
+    const recording = createRecordingContext();
+    const boxes: { x: number; y: number; width: number; height: number; fill?: unknown; border?: unknown }[] = [];
+    let open = false;
+    Object.assign(recording.ctx, {
+      measureText: () => ({ width: textWidth }),
+      roundRect: (x: number, y: number, width: number, height: number) => {
+        boxes.push({ x, y, width, height });
+        open = true;
+      },
+      fill: () => open && Object.assign(boxes.at(-1)!, { fill: recording.ctx.fillStyle }),
+      stroke: () => {
+        if (open) Object.assign(boxes.at(-1)!, { border: recording.ctx.strokeStyle });
+        open = false;
+      },
+    });
+    drawScreenshot(recording.ctx, spec({ graph: { state: 'empty', channels: [] }, tags }), 1);
+    return { boxes, texts: recording.texts.filter((t) => tags.some((tag) => tag.text === t.text)) };
+  }
+
+  it('given tags, when drawn, then each box sits 6 px inside its corner of the screen', () => {
+    const [top, bottom] = drawnTags().boxes;
+
+    // Relative to the screen; a 1 px border is stroked half a pixel inside the box.
+    expect(top).toMatchObject({ x: 6.5, y: 6.5, width: textWidth + 13 });
+    expect(bottom!.x + bottom!.width).toBeCloseTo(GRAPH_SIZE.width - 6.5);
+    expect(bottom!.y + bottom!.height).toBeCloseTo(GRAPH_SIZE.height - 6.5);
+  });
+
+  it('given tags, when drawn, then text and border take the channel colour on the overlay background', () => {
+    const { boxes, texts } = drawnTags();
+
+    expect(boxes.map(({ fill, border }) => ({ fill, border }))).toEqual([
+      { fill: tokens['color-bg-overlay'], border: tokens['color-ch2'] },
+      { fill: tokens['color-bg-overlay'], border: tokens['color-ch1'] },
+    ]);
+    expect(texts.map(({ text, style }) => ({ text, style }))).toEqual([
+      { text: 'Y  CH2', style: tokens['color-ch2'] },
+      { text: 'X  CH1', style: tokens['color-ch1'] },
+    ]);
+  });
+});
+
 describe('screenshotSize', () => {
   it('given more table rows when sized then the picture is taller by whole rows', () => {
     const base = screenshotSize({ header: ['a'], tableRows: 1, noteLines: 1 });
