@@ -6,6 +6,12 @@ export const HEADER_LINE = 18;
 export const TABLE_ROW = 22;
 export const NOTE_LINE = 16;
 const GAP = 16;
+export const AXIS_GUTTER = 64;
+const AXIS_GAP_BELOW = 24;
+export const AXIS_LEVEL_GAP = 8;
+export const AXIS_FREQUENCY_GAP = 2;
+/** Like every size here, independent of the in-app text scale. */
+export const AXIS_TEXT_SIZE = 11;
 const LABEL_COLUMN = 160;
 
 export interface ScreenshotContent {
@@ -13,6 +19,8 @@ export interface ScreenshotContent {
   tableRows: number;
   /** Lines after wrapping, see `screenshotNotes`. */
   noteLines: number;
+  /** Reserve room beside and below the screen for axis labels. */
+  axisLabels?: boolean;
 }
 
 export interface Rect {
@@ -33,11 +41,13 @@ export interface ScreenshotLayout {
 
 /** Everything in css pixels, stacked top to bottom: header, screen, table, notes. */
 export function screenshotLayout(content: ScreenshotContent): ScreenshotLayout {
-  const width = GRAPH_SIZE.width + 2 * MARGIN;
+  const gutter = content.axisLabels ? AXIS_GUTTER : 0;
+  const gapBelowGraph = content.axisLabels ? AXIS_GAP_BELOW : GAP;
+  const width = GRAPH_SIZE.width + 2 * MARGIN + gutter;
   const header = { x: MARGIN, y: MARGIN, width: GRAPH_SIZE.width, height: content.header.length * HEADER_LINE };
-  const graph = { x: MARGIN, y: header.y + header.height + GAP, ...GRAPH_SIZE };
+  const graph = { x: MARGIN + gutter, y: header.y + header.height + GAP, ...GRAPH_SIZE };
   const tableHeight = content.tableRows > 0 ? (content.tableRows + 1) * TABLE_ROW : 0;
-  const table = { x: MARGIN, y: graph.y + graph.height + GAP, width: GRAPH_SIZE.width, height: tableHeight };
+  const table = { x: MARGIN, y: graph.y + graph.height + gapBelowGraph, width: GRAPH_SIZE.width, height: tableHeight };
   const notesY = table.y + tableHeight + (tableHeight > 0 ? GAP : 0);
   const notes = { x: MARGIN, y: notesY, width: GRAPH_SIZE.width, height: content.noteLines * NOTE_LINE };
   return {

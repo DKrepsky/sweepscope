@@ -232,7 +232,7 @@ describe('live main window model: horizontal and trigger', () => {
   it('given the backend state, when read, then time base, trigger position and window come from it', () => {
     const { window } = setup();
     expect(model(window).horizontal).toMatchObject({
-      timePerDiv: { value: '200', unit: 'us/div' },
+      timePerDiv: { value: '200', unit: 'µs/div' },
       triggerPosition: { value: '50', unit: '%' },
       window: '10.0 of 16.4 div',
       overview: { windowStart: 0.2, windowSize: 0.6, triggerTick: 0.5 },
@@ -690,19 +690,6 @@ describe('live main window model: pulse trigger and math', () => {
 
   it('given a typed width, when the backend rejects it, then the model carries the error with the applied width', () => {
     const { window, commands } = setup({ instrument: pulseState() });
-    vi.mocked(commands.setTrigger).mockImplementation((_patch, onRejected) => onRejected?.());
-
-    window.commitPulseWidth('abc');
-
-    expect(model(window).trigger.pulse?.error).toBe('Invalid width. Enter a time such as 500 µs. Applied: 500 µs.');
-  });
-
-  it('given an applied width in ASCII microseconds, when the backend rejects a width, then the error spells the unit with the micro sign', () => {
-    const state = pulseState();
-    const pulse = state.trigger.pulse;
-    const { window, commands } = setup({
-      instrument: { ...state, trigger: { ...state.trigger, pulse: { ...pulse!, width: value('500', 'us') as never } } },
-    });
     vi.mocked(commands.setTrigger).mockImplementation((_patch, onRejected) => onRejected?.());
 
     window.commitPulseWidth('abc');

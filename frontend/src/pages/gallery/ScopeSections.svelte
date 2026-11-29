@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AxisLabels from '../../ui/axis-labels/AxisLabels.svelte';
   import Graph from '../../ui/graph/Graph.svelte';
   import Marker from '../../ui/marker/Marker.svelte';
   import { StatusBar } from '../../ui/status-bar';
@@ -13,12 +14,9 @@
   const trace = (shape: (i: number) => number) => Array.from({ length: POINTS }, (_, i) => shape(i));
   const sineAt = (phase: number, amplitude: number) => 4 - amplitude * Math.sin(phase * 2 * Math.PI);
 
-  const tickedFrame: typeof liveFrame = {
-    ...liveFrame,
-    channels: liveFrame.channels.slice(0, 1),
-    ticksX: [0, 0.25, 0.5, 0.75, 1].map((at) => ({ at, text: `${(at * 2).toFixed(1)} ms` })),
-    ticksY: [0, 0.25, 0.5, 0.75, 1].map((at) => ({ at, text: `${((at - 0.5) * 8).toFixed(0)} V` })),
-  };
+  const labelledFrame: typeof liveFrame = { ...liveFrame, channels: liveFrame.channels.slice(0, 1) };
+  const timeLabels = [0, 0.25, 0.5, 0.75, 1].map((at) => ({ at, text: `${(at * 2).toFixed(1)} ms` }));
+  const voltLabels = [0, 0.25, 0.5, 0.75, 1].map((at) => ({ at, text: `${((at - 0.5) * 8).toFixed(0)} V` }));
 
   const xyFrame: typeof liveFrame = {
     state: 'live',
@@ -80,7 +78,15 @@
     {@render screen('Empty', emptyFrame, 'Illustrative: no waveform')}
     {@render screen('Roll mode with data gap', gapFrame, 'Illustrative: CH1 with a gap', gap)}
     {@render screen('Disconnected: last frame frozen', frozenFrame, 'Illustrative: disconnected', disconnected)}
-    {@render screen('Tick labels inside the frame', tickedFrame, 'Illustrative: CH1 with tick labels')}
+    <figure class="frame labelled">
+      <figcaption>Axis labels outside the frame</figcaption>
+      <div class="screen">
+        <Graph frame={labelledFrame} summary="Illustrative: CH1 with axis labels">
+          {#snippet gutterLeft()}<AxisLabels edge="left" labels={voltLabels} />{/snippet}
+          {#snippet gutterBottom()}<AxisLabels edge="bottom" labels={timeLabels} />{/snippet}
+        </Graph>
+      </div>
+    </figure>
     {@render screen('XY, square divisions, Y channel colour', xyFrame, 'Illustrative: XY figure')}
     {@render screen('NaN samples break the line', brokenFrame, 'Illustrative: CH1 with missing samples')}
     {@render screen('Persistence 1 s, an occasional glitch', persistFrame, 'Illustrative: persistence ghosts')}
@@ -171,6 +177,11 @@
     inline-size: 26rem;
     block-size: 11rem;
     border: var(--ss-border-width) solid var(--ss-color-grid-frame);
+  }
+
+  .labelled {
+    padding-inline: var(--ss-size-gutter-axis);
+    padding-block-end: var(--ss-space-6);
   }
 
   .marker-stage {

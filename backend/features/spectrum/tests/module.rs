@@ -69,6 +69,11 @@ fn captured(ch1: Vec<u8>, derived: Option<DerivedTrace>) -> FrameCaptured {
     }
 }
 
+fn without_channels(mut captured: FrameCaptured) -> FrameCaptured {
+    Arc::make_mut(&mut captured.frame).channels = [None, None, None, None];
+    captured
+}
+
 fn math(unit: DerivedUnit) -> DerivedTrace {
     DerivedTrace {
         volts: vec![0.5; RECORD],
@@ -249,6 +254,30 @@ fn given_a_frame_when_the_slice_is_read_then_the_readouts_follow_the_record() {
     assert!((state.bin_spacing.value - sample_rate / RECORD as f64).abs() < 1e-9);
     assert_eq!(state.ticks_x.len(), 6);
     assert_eq!(state.ticks_x[5].at, 1.0);
+}
+
+#[test]
+fn given_no_record_yet_when_the_slice_is_read_then_it_has_level_ticks_and_no_frequency_ticks() {
+    let rig = rig();
+
+    let state = rig.bus.request(GetSpectrum).unwrap();
+
+    assert!(state.ticks_x.is_empty());
+    assert_eq!(state.ticks_y.len(), 9);
+}
+
+#[test]
+fn given_a_record_when_a_frame_without_channel_data_arrives_then_the_frequency_ticks_are_removed() {
+    let rig = rig();
+    rig.bus.publish(captured(square_codes(), None));
+    assert!(eventually(WAIT, || shows_record(&rig.bus)));
+
+    rig.bus.publish(without_channels(captured(square_codes(), None)));
+
+    assert!(eventually(WAIT, || !shows_record(&rig.bus)), "frame was not processed");
+    let state = rig.bus.request(GetSpectrum).unwrap();
+    assert!(state.ticks_x.is_empty());
+    assert_eq!(state.ticks_y.len(), 9);
 }
 
 #[test]

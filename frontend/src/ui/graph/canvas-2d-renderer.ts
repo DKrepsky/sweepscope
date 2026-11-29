@@ -4,10 +4,9 @@ import { PersistenceLayer } from './persistence-layer';
 import type { SurfaceFactory } from './persistence-layer';
 import { drawTraces } from './traces';
 
-const sizeKey = (size: PixelSize, frame: GraphFrame) =>
-  `${size.width}x${size.height}@${size.ratio}|${JSON.stringify([frame.ticksX, frame.ticksY])}`;
+const sizeKey = (size: PixelSize) => `${size.width}x${size.height}@${size.ratio}`;
 
-/** Graticule layer is redrawn only when the size, ratio or tick labels change; ghosts and traces on every frame. */
+/** Graticule layer is redrawn only when the size or ratio changes; ghosts and traces on every frame. */
 export class Canvas2dRenderer implements TraceRenderer {
   private drawnGraticule: string | null = null;
   private readonly ghosts: PersistenceLayer | null;
@@ -22,10 +21,10 @@ export class Canvas2dRenderer implements TraceRenderer {
   }
 
   draw(frame: GraphFrame, size: PixelSize): void {
-    const key = sizeKey(size, frame);
+    const key = sizeKey(size);
     if (key !== this.drawnGraticule) {
       this.graticule.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
-      drawGraticule(this.graticule, size, { x: frame.ticksX, y: frame.ticksY });
+      drawGraticule(this.graticule, size);
       this.drawnGraticule = key;
     }
     this.ghosts?.draw(frame, size);

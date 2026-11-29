@@ -179,7 +179,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - Tooling in this sandbox refuses `cd X && python3 - <<EOF` / heredoc-with-git style compound commands in a worktree; use the Write/Edit tools, plain commands, and `git add -A <paths>` separately.
 - Generated-types freshness is checked in CI by `git status --porcelain frontend/src/api/generated`; commit generated files with the code.
 ## engineering-format (M1 WP2, developer-2)
-- Crate `engineering-format` (`backend/libs/`), API `format(f64, Quantity) -> Formatted{value,text,unit}`; units use `us` for micro, points are `pts` with k/M/G, percent and divisions take no prefix (3 significant digits, so 0.5 div is `0.500`). Scale quantities trim zeros via `{:.6}`.
+- Crate `engineering-format` (`backend/libs/`), API `format(f64, Quantity) -> Formatted{value,text,unit}`; units write micro as `µ` U+00B5 (since #52; typed input still accepts `us`; golden tsv files pin it), points are `pts` with k/M/G, percent and divisions take no prefix (3 significant digits, so 0.5 div is `0.500`). Scale quantities trim zeros via `{:.6}`.
 - The M1 spec and bus live only in the main checkout (`/home/kr/workspace/sweepscope/docs/specs/m1-live-view`, `.claude/bus`); an agent worktree starts from an old branch: create the WP branch from `feat/m1-live-view` with `git checkout -b`. `cargo test --offline -p <crate>` works in the full workspace here.
 - `StepBy<RangeInclusive>` is not reversible: iterate group indexes and multiply.
 ## WP12 marker and segmented (developer-9)
@@ -329,7 +329,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - Sandbox refuses compound commands that `cd ../..` or contain the word "enable" in grep/sed; use Read/Edit and separate commands.
 ## M3 acquisition core (B7)
 - Roll sessions live in `acquisition/src/module/roll.rs` (`RollSessions::sync` after every state change; compares a `RollKey` of device setup, invert and probes). A Single keeps `Model.single`; the device gets `Model::device_setup()` (sweep Normal), the published sweep is untouched. Every path that ends a Single re-sends the setup.
-- Backend value units are ASCII (`us`); error texts that the spec fixes with `µs` convert the unit in the message only.
+- Formatted units already carry `µ` (#52): never re-spell units in messages or the frontend.
 - Module tests cannot flush the consumer thread for "nothing published" cases; use an ordered sentinel on the same subscription (stale poll then good poll) or an unplug as barrier.
 - Float traps: `50 * 1e-6 < 50e-6`; compare widths in rounded ns.
 - Tool calls with `cd` plus heredocs are refused in a worktree: write scripts to the scratchpad and run them with absolute paths.
@@ -337,7 +337,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 ## Auto-setup adapter B9 (developer-4)
 - `acquisition` cannot use the device crate's `SimulatedDevice`; tests drive a synthetic input through `FakeDevice::respond_with` (answers each applied setup with a frame while capturing is on) in `tests/autoset_support`.
 - A local module named `autoset` shadows the lib crate of the same name inside `module/`; domain re-exports `Plan` and the lib is imported only in `domain/autoset_run.rs`.
-- `Capabilities` has no counts per division; adapter uses a nominal 23.0 (driver measured 21.1, 21.6, 24.15). engineering-format writes micro as `u` (`500 us/div`).
+- `Capabilities` has no counts per division; adapter uses a nominal 23.0 (driver measured 21.1, 21.6, 24.15).
 - Setup edits are refused in `Instrument::edit` while the auto-setup lock is on; `autoset_apply` runs after the lock is released.
 ## M3 F5 stage and views (developer-9)
 - `selectGraph(inputs, { views, persistence, roll })` is the one place that picks Yt, XY, FFT or roll data; `GraphModel` now carries `view`, `running`, `dimmed` (only disconnected dims; stopped is full intensity), `math`, ticks (graph convention: Y ticks count from the bottom, the backend counts from the top), `xy`, `persistence {decayMs, epoch, revision}` and `tags`.
@@ -364,7 +364,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 ## M3 fix round wiring (developer-8)
 - `createLiveApp` now builds the analysis sources itself (stores.spectrum/recording + `createRollFeed`/`createSpectrumFeed`) and passes `commands` as `analyseCommands`; no optional dependency, no inert fallbacks, so main.ts cannot forget them. `live-app.test.ts` "analysis wiring" composes the real thing against the fake client.
 - New real stream feeds open on first model subscription, so e2e stubs must acknowledge open/close roll and spectrum streams (added to `e2e/support/tauri-stub.ts`).
-- NumberField `errorText="external"` = invalid state only, caller draws the text. Backend units are ASCII `us`; message text converts to `µs`.
+- NumberField `errorText="external"` = invalid state only, caller draws the text.
 - Fresh worktrees have no node_modules: `npm ci` in frontend. The graph.spec 33 ms probe is flaky under load (webkit).
 
 ## M3 fix round 2 (developer-8)
@@ -440,3 +440,10 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - App binary CLI-mode tests (`src-tauri/tests/cli_mode.rs`): pass recognised first words only; anything else opens a real window, so never run such a test against a binary that lacks the dispatch.
 - AppImage `--appimage-extract-and-run` (type2-runtime `fedfad5`) leaves `$TMPDIR/appimage_extracted_<hash>` (about 270 MB) behind, also without `NO_CLEANUP`; never claim it is removed (BUG-34). Measure runtime behaviour before documenting it, with a private TMPDIR.
 - CLI output contract: `run` stdout holds only written files; warnings and errors go to `err`. Non-UTF-8: first argument picks the mode (`to_str`), CLI mode rejects other non-UTF-8 arguments with 2 before the AppImage folder return; `PWD`/`APPDIR` are read with `var_os`.
+
+## FFT axis labels (#52)
+- `e2e/graph.spec.ts` 33 ms persistence probe fails under load in a full run (both browsers); rerun alone with `--workers=1`. Full e2e takes about 7 min: run it in the background.
+- Visual check without the app: temporary `e2e/zz-*.spec.ts` with `openMain` + `emit(page, 'spectrum_changed', spectrumState(...))`, screenshot to the scratchpad, delete the spec.
+- `pgrep -f` also matches the calling shell; pick the node pid from `ps` before `tail --pid`.
+- PNG and screen must describe the same graph: share rules (`pages/main-window/trace-state.ts`) instead of copying them into `compose-screenshot.ts`. A PNG can be eyeballed by calling `composeScreenshot` from a scratch spec and writing the bytes to the scratchpad.
+- Worktree shells also refuse heredocs that write several files: put edit scripts in the scratchpad and run them with `python3 -I`.

@@ -1,4 +1,5 @@
 import { tokens, type TokenName } from '../../design-system';
+import { bottomAnchor, type AxisLabel } from '../axis-labels/axis-label';
 import { crisp, deviceExtent, drawGraticule } from '../graph/graticule';
 import type { GraphFrame } from '../graph/graph-frame';
 import { drawTraces } from '../graph/traces';
@@ -6,6 +7,9 @@ import {
   graphPixelSize,
   screenshotLayout,
   screenshotNotes,
+  AXIS_FREQUENCY_GAP,
+  AXIS_LEVEL_GAP,
+  AXIS_TEXT_SIZE,
   HEADER_LINE,
   NOTE_LINE,
   NOTE_SIZE,
@@ -33,6 +37,14 @@ export interface ScreenshotTable {
   rows: { label: string; cells: ScreenshotCell[] }[];
 }
 
+/** A label inside a corner of the screen. */
+export interface ScreenshotTag {
+  corner: 'top-left' | 'bottom-right';
+  text: string;
+  /** A token name or its css variable form, for the text and its border. */
+  color: string;
+}
+
 /** Plain, already formatted data: the page composes it from the window model. */
 export interface ScreenshotSpec {
   graph: GraphFrame;
@@ -42,6 +54,9 @@ export interface ScreenshotSpec {
   table: ScreenshotTable;
   footnotes: string[];
   frozenLabel?: string;
+  /** Written outside the screen; the picture makes room only when given. */
+  axisLabels?: { left: readonly AxisLabel[]; bottom: readonly AxisLabel[] };
+  tags?: readonly ScreenshotTag[];
 }
 
 const SANS = tokens['font-ui'];
@@ -49,6 +64,8 @@ const MONO = tokens['font-mono'];
 const CURSOR_DASH = [6, 4];
 const TAG_PADDING = 4;
 const TEXT_SIZE = 12;
+/** The scale tag of the screen at text scale 100 %. */
+const TAG = { inset: 6, padX: 6, padY: 2, border: 1, size: 11 };
 const BOLD = 650;
 
 function resolveColour(reference: string): string {
@@ -131,6 +148,26 @@ function drawMarker(ctx: CanvasRenderingContext2D, marker: ScreenshotMarker, col
   text(ctx, marker.tag, x, y, { colour, font: MONO, weight: BOLD });
 }
 
+function drawTag(ctx: CanvasRenderingContext2D, tag: ScreenshotTag, screen: { width: number; height: number }) {
+  const colour = resolveColour(tag.color);
+  ctx.font = `400 ${TAG.size}px ${MONO}`;
+  const width = ctx.measureText(tag.text).width + 2 * (TAG.padX + TAG.border);
+  const height = TAG.size * Number(tokens['line-height-normal']) + 2 * (TAG.padY + TAG.border);
+  const atStart = tag.corner === 'top-left';
+  const x = atStart ? TAG.inset : screen.width - TAG.inset - width;
+  const y = atStart ? TAG.inset : screen.height - TAG.inset - height;
+  const half = TAG.border / 2;
+  const radius = Number.parseFloat(tokens['radius-sm']);
+  ctx.beginPath();
+  ctx.roundRect(x + half, y + half, width - TAG.border, height - TAG.border, radius);
+  ctx.fillStyle = tokens['color-bg-overlay'];
+  ctx.fill();
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = TAG.border;
+  ctx.stroke();
+  text(ctx, tag.text, x + TAG.border + TAG.padX, y + height / 2, { colour, font: MONO, size: TAG.size });
+}
+
 function drawGraph(ctx: CanvasRenderingContext2D, spec: ScreenshotSpec, area: Rect, ratio: number) {
   const size = graphPixelSize(ratio);
   // The window starts on a whole device pixel so the graticule hairlines stay exactly one pixel wide.
@@ -142,6 +179,7 @@ function drawGraph(ctx: CanvasRenderingContext2D, spec: ScreenshotSpec, area: Re
   drawTraces(inWindow(ctx, dx, dy), spec.graph, size);
   for (const marker of spec.cursors) drawMarker(ctx, marker, tokens['color-cursor'], ratio);
   for (const marker of spec.triggerMarkers) drawMarker(ctx, marker, tokens['color-trigger'], ratio);
+  for (const tag of spec.tags ?? []) drawTag(ctx, tag, size);
   if (spec.frozenLabel) {
     text(ctx, spec.frozenLabel, size.width - TAG_PADDING * 2, TAG_PADDING * 3, {
       colour: tokens['color-status-warning'],
@@ -150,6 +188,20 @@ function drawGraph(ctx: CanvasRenderingContext2D, spec: ScreenshotSpec, area: Re
     });
   }
   ctx.restore();
+}
+
+function drawAxisLabels(ctx: CanvasRenderingContext2D, labels: ScreenshotSpec['axisLabels'], graph: Rect) {
+  if (!labels) return;
+  const style = { colour: tokens['color-text-muted'], font: MONO, size: AXIS_TEXT_SIZE };
+  for (const { at, text: value } of labels.left) {
+    const y = graph.y + (1 - at) * graph.height;
+    text(ctx, value, graph.x - AXIS_LEVEL_GAP, y, { ...style, align: 'right' });
+  }
+  const halfLine = (AXIS_TEXT_SIZE * Number(tokens['line-height-tight'])) / 2;
+  const bottomY = graph.y + graph.height + AXIS_FREQUENCY_GAP + halfLine;
+  for (const { at, text: value } of labels.bottom) {
+    text(ctx, value, graph.x + at * graph.width, bottomY, { ...style, align: bottomAnchor(at) });
+  }
 }
 
 function drawTable(ctx: CanvasRenderingContext2D, table: ScreenshotTable, area: Rect, labelColumn: number) {
@@ -185,6 +237,7 @@ function layoutOf(spec: ScreenshotSpec) {
     header: spec.header,
     tableRows: spec.table.rows.length,
     noteLines: screenshotNotes(spec.footnotes).length,
+    axisLabels: spec.axisLabels !== undefined,
   });
 }
 
@@ -199,6 +252,7 @@ export function drawScreenshot(ctx: CanvasRenderingContext2D, spec: ScreenshotSp
   ctx.fillRect(0, 0, layout.size.width, layout.size.height);
   drawHeader(ctx, spec.header, layout.header);
   drawGraph(ctx, spec, layout.graph, ratio);
+  drawAxisLabels(ctx, spec.axisLabels, layout.graph);
   drawTable(ctx, spec.table, layout.table, layout.labelColumn);
   drawNotes(ctx, spec, layout.notes);
 }

@@ -14,6 +14,7 @@
     type ViewsModel,
   } from '../../app/main-window';
   import { createPausableClock } from '../../app/views';
+  import AxisLabels from '../../ui/axis-labels/AxisLabels.svelte';
   import Badge from '../../ui/badge/Badge.svelte';
   import Button from '../../ui/button/Button.svelte';
   import Graph from '../../ui/graph/Graph.svelte';
@@ -25,6 +26,7 @@
   import { channelStyle } from './channel-style';
   import CursorOverlay from './CursorOverlay.svelte';
   import RollGaps from './RollGaps.svelte';
+  import { traceState } from './trace-state';
 
   interface Props {
     graph: GraphModel;
@@ -85,14 +87,11 @@
   const persistenceClock = $derived(createPausableClock(clock));
   $effect(() => persistenceClock.setPaused(!graph.running));
 
-  /** Only a disconnected or offline scope dims the held frame (Q-M3-15). */
   const frame = $derived<GraphFrame>({
-    state: graph.state === 'empty' ? 'empty' : graph.dimmed ? 'frozen' : 'live',
+    state: traceState(graph),
     channels: graph.channels,
     selected: graph.selected,
     ...(graph.math && { math: graph.math }),
-    ...(graph.ticksX && { ticksX: graph.ticksX }),
-    ...(graph.ticksY && { ticksY: graph.ticksY }),
     ...(graph.xy && { xy: graph.xy }),
     ...(graph.persistence && { persistence: { ...graph.persistence, now: persistenceClock.now } }),
   });
@@ -114,7 +113,13 @@
   });
 </script>
 
-<section class="stage" data-region="scope" aria-label="Waveform display" bind:this={stage}>
+<section
+  class="stage"
+  class:axis-labels={view === 'fft'}
+  data-region="scope"
+  aria-label="Waveform display"
+  bind:this={stage}
+>
   <!-- The screen is a Tab stop for keyboard gestures (design 10.4). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
@@ -185,6 +190,9 @@
         </div>
       {/snippet}
       {#snippet gutterLeft()}
+        {#if view === 'fft'}
+          <AxisLabels edge="left" labels={graph.ticksY ?? []} />
+        {/if}
         {#each groundMarkers as channel (channel.number)}
           <Marker
             kind="ground"
@@ -231,6 +239,9 @@
         {/if}
       {/snippet}
       {#snippet gutterBottom()}
+        {#if view === 'fft'}
+          <AxisLabels edge="bottom" labels={graph.ticksX ?? []} />
+        {/if}
         {#if xGround}
           <Marker
             kind="ground"
@@ -259,6 +270,9 @@
     overflow: hidden;
     padding: 1.25rem 2rem 1rem;
     background: var(--ss-color-bg-scope);
+  }
+  .stage.axis-labels {
+    padding-inline: var(--ss-size-gutter-axis);
   }
   .screen {
     position: relative;

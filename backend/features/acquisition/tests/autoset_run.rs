@@ -107,7 +107,7 @@ fn given_a_finished_autoset_when_the_outcome_is_read_then_it_names_the_final_sca
 
     let outcome = run(&rig).outcome.unwrap();
 
-    assert_eq!(outcome.text, "Auto-setup done. CH1 200 mV/div, 500 us/div.");
+    assert_eq!(outcome.text, "Auto-setup done. CH1 200 mV/div, 500 µs/div.");
 }
 
 #[test]

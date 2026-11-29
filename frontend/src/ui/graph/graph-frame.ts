@@ -11,12 +11,6 @@ export interface ChannelTrace extends Trace {
   channel: ChannelNumber;
 }
 
-/** A label inside the frame; `at` runs 0 to 1 from the left (X) or from the bottom (Y), like a Marker position. */
-export interface Tick {
-  at: number;
-  text: string;
-}
-
 /** XY pair: X and Y use the Yt convention, divisions from the top edge with 4 at the centre. */
 export interface XyTrace {
   x: ArrayLike<number>;
@@ -44,8 +38,6 @@ export interface GraphFrame {
   math?: Trace;
   selected?: ChannelNumber;
   dots?: boolean;
-  ticksX?: readonly Tick[];
-  ticksY?: readonly Tick[];
   xy?: XyTrace;
   persistence?: PersistenceOptions;
 }

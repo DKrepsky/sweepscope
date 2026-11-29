@@ -43,7 +43,7 @@ State matrix for the new views and features (rows = situation):
 |---|---|
 | Toolbar | View segmented `Yt | XY | FFT` with the `SW` badge (exists). `Persist`, `Cursors` disabled, tooltips "Persistence is available in Yt only" and "Cursors are not available in FFT. Use the peak marker." |
 | B Horizontal readout | `SPECTRUM 0 to 25 kHz | BIN 12.21 Hz | WINDOW Hann | SCALE 10 dB/div`. The record overview slot shows `Time domain overview not shown in FFT` (muted). Values come from the backend; the numbers are placeholders. |
-| C Screen | Same 10 x 8 graticule. One spectrum trace per enabled channel in its channel colour (same width, draw order of 8.1). Tick labels sit **inside** the frame (`Graph` ticks, 3.4): frequency labels along the bottom edge every 2 divisions, level labels along the left edge every division, in `font-size-2xs` mono on `bg-overlay`. Top-right tag `FFT · Hann · dBV · bin 12.21 Hz` (self-documenting in screenshots). Gutter ground and trigger markers are not drawn (they belong to the time domain). |
+| C Screen | Same 10 x 8 graticule. One spectrum trace per enabled channel in its channel colour (same width, draw order of 8.1). Tick labels sit **outside** the frame (#52, which replaces the M3 placement inside it; the M3 wireframe `fft.html` still shows the old one): frequency labels below it every 2 divisions, level labels left of it every division. Layout: `../52-show-the-fft-axis-labels-outside-the-graph/design-spec.md`. Top-right tag `FFT · Hann · dBV · bin 12.21 Hz` (self-documenting in screenshots). Gutter ground and trigger markers are not drawn (they belong to the time domain). |
 | D1 Scale strip | Unchanged. Right side: `Peak marker follows CH<n>`. |
 | D2 Horizontal group | Rows keep their places (the group does not change size): `Time/div` stepper (kept: it sets the sample rate, hence span and bin spacing, tooltip says so), `Scale` Segmented `dBV | Linear`, `Window` menu button (`Hann ▾`, with `SW` badge), and the readline `Fs 50 kS/s · bin 12.21 Hz (Fs / N)`. `Trig pos` and `Interp` are not applicable and are replaced in place. |
 | D2 Vertical and Trigger groups | Unchanged (they still drive acquisition). |
@@ -75,7 +75,7 @@ Cannot apply: no spectrum (no channel, no device) shows `-` and the Segmented is
 
 ### 3.4 Components
 
-- `Graph` gains `ticksX[]` and `ticksY[]` (`{ at: 0..1, text }`), drawn inside the frame. Nothing about frequency is known to the component. Yt keeps its tickless look.
+- Axis labels: `AxisLabels` in the `Graph` gutters (#52, `docs/design-system/axis-labels.md`); it replaces the M3 `Graph` props `ticksX[]` and `ticksY[]`. Nothing about frequency is known to the component. Yt keeps its tickless look.
 - `Menu` items gain `checked` (radio semantics).
 - `Marker` is reused with a new `kind="peak"` look (down triangle) and the `tag` slot.
 
@@ -241,7 +241,6 @@ The first three need the `persist` category (or `opacity`); I propose category `
 | Component | Change | Props and slots | States | Accessibility |
 |---|---|---|---|---|
 | `ScreenNote` (new, `ui/`) | Centred note over the `Graph` `overlay` snippet | `kind` (`info`, `warning`); snippets `title`, `children`, `actions` | shown | `role="status"`, text names the cause and the next step; actions are Buttons |
-| `Graph` | Tick labels inside the frame | `ticksX[]`, `ticksY[]` of `{ at, text }` | as today | labels are in the generated `role="img"` summary, not individually announced |
 | `Menu` | Radio items | item `checked`, `role="menuitemradio"` | open, hover, checked, disabled | arrow keys, Enter, Esc, as today |
 | `Marker` | New kinds | `kind="peak"` (down triangle), `axis="x"` (bottom gutter ground marker) | idle, hover, dragging | focusable; arrow keys move it |
 | `StatusChip` | New kind and text | `kind="record"`; text `Done` on kind `triggered` | active, dim | glyph (dot) plus text |

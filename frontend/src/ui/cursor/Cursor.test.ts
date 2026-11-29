@@ -8,7 +8,7 @@ const track = { top: 100, left: 50, height: 400, width: 500, bottom: 500, right:
 function setup(props: Record<string, unknown> = {}) {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(track);
   const handlers = { onmove: vi.fn(), onremove: vi.fn() };
-  render(Cursor, { axis: 'x', position: 0.5, label: 'X1', valueText: '700 us', ...handlers, ...props });
+  render(Cursor, { axis: 'x', position: 0.5, label: 'X1', valueText: '700 µs', ...handlers, ...props });
   const cursor = screen.getByRole('slider', { name: 'X1' });
   Object.assign(cursor, { setPointerCapture: vi.fn() });
   return { cursor, ...handlers };
@@ -24,7 +24,7 @@ describe('Cursor semantics', () => {
     const { cursor } = setup({ position: 0.35 });
     expect(cursor).toHaveAttribute('aria-orientation', 'horizontal');
     expect(cursor).toHaveAttribute('aria-valuenow', '0.35');
-    expect(cursor).toHaveAttribute('aria-valuetext', '700 us');
+    expect(cursor).toHaveAttribute('aria-valuetext', '700 µs');
   });
 
   it('given a y cursor, when rendered, then it is a vertical slider', () => {

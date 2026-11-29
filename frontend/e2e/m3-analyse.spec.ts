@@ -252,7 +252,7 @@ test.describe('#25 pulse trigger', () => {
       trigger: {
         ...base.trigger,
         kind: 'pulse' as const,
-        pulse: { condition: 'greater' as const, width: { value: 5e-4, text: '500', unit: 'us' }, verified: true },
+        pulse: { condition: 'greater' as const, width: { value: 5e-4, text: '500', unit: 'µs' }, verified: true },
       },
     };
   };
