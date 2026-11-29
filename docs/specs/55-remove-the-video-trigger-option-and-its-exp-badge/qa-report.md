@@ -1,13 +1,64 @@
 # QA report: Remove the Video trigger option and its Exp badge (#55)
 
-Build or commit: 031c339, plus QA's added e2e cases in `frontend/e2e/m3-analyse.spec.ts` (uncommitted)
+Build or commit: 93c9766 for the real app; 33824a6 (93c9766 plus QA's e2e cases, test files only) for the automated runs
 Date: 2026-11-29
 
 ## Summary
 
-Verdict: pass with known issues. All six acceptance criteria pass and no bug is caused by this change. The final full e2e run was not green: 3 timing failures (756 passed, 1 skipped). The known issues are pre-existing and listed below.
+Verdict: pass with known issues. No bug is caused by this change. One of the criteria added at G4 has a pre-existing gap: after a fresh start, while interpolation is automatic, the sin(x)/x tooltip lacks its explanation until the mode changes for the first time (T16). The final full e2e run was not green: 3 known timing failures (#59), 770 passed, 1 skipped; all three passed when repeated alone.
 
-## Results
+## Additions at G4 (commits 95413e2, 93c9766)
+
+| Test ID | Result | Notes |
+|---|---|---|
+| T14 (AC7) | pass | Real window: stopped, running, roll and disconnected show no badge next to Interp and no readline. Disconnected also e2e |
+| T15 (AC8) | pass | Real window: `sin(x)/x SW`, `Linear SW`, `Dots` on the screen. The Dots badge carries no `SW`, as before (unchanged code) |
+| T16 (AC8) | pass after a mode change; fails at start (pre-existing) | Real window at 50 ns/div (automatic sin(x)/x): tooltip ends with the "Automatic: ..." sentence. Fresh start at 200 µs/div (automatic Linear): sentence missing. The e2e case passes because the stub delivers the display state by event |
+| T17 (AC9) | pass | Real window: Fs, record, capture rate, dead time while running; "Alias CH1" on Fs at 200 ms/div. At 1024x720 only Fs is shown in the status bar (existing priority rule, code unchanged) |
+| T18 (AC10) | pass | Real window: FFT readline and Window `SW` badge, XY readline |
+| T19 (AC11) | pass | PNG saved through the native dialog from the running Yt view and opened: second line is `Time  200 µs/div  Fs 1.25 MS/s`, status bar showed Fs 1.25 MS/s; no Ts, no "frame mode" |
+| T20 (AC11) | pass (e2e and unit only) | Header and status bar both show `-` |
+| T21 | pass | Real FFT PNG has no time line; XY covered by e2e |
+| T22 | pass | `docs/design.md` J5 and slot table match; `main-window.png` shows no Interp badge and no readline |
+| T23 (#56) | #56 still reproduces in FFT and XY, not in Yt | Real WebKitGTK window at 1024x720, 100 % text, Horizontal tab: Yt fits without scrolling; in FFT and XY the readline is cut off at the bottom. #56 was not edited or closed |
+
+QA added e2e cases: header time line from a toolbar screenshot with a known and an unknown rate (`fft-axis-labels.spec.ts`); screen badge per interpolation with the automatic tooltip, and the disconnected Horizontal group (`main-window.spec.ts`).
+
+### Final runs
+
+| Run | Result | Load average (6 cores) |
+|---|---|---|
+| `npm run check` | pass | 5.6 to 7.4 |
+| `npm test` | pass (1440 frontend tests, cargo workspace, 48 tool tests) | 5.6 to 7.4 |
+| Full e2e, started by itself by QA (the code reviewer was working in parallel) | 770 passed, 1 skipped, 3 failed | 7.4 at start, 13.3 at end |
+| The 3 failures, `--workers=1 --repeat-each=5`, both browsers (20 runs) | 20 passed | 11.4 at start, 8.1 at end |
+
+Failures: `graph.spec.ts` 33 ms frame budget (Chromium and WebKit) and `gallery.spec.ts` Badge tooltip delay (WebKit), all listed in #59.
+
+### Bugs
+
+| Bug | Severity | Status |
+|---|---|---|
+| None caused by #55 | | |
+| sin(x)/x tooltip lacks the automatic explanation until the mode first changes. Hypothesis: the initial display state has revision 0, which `createSlice` drops | low | pre-existing (code unchanged from `main`), handed to product-manager |
+| Horizontal tab scroll at 1024x720 in FFT and XY (#56) | low | open, tracked in #56 |
+
+### Not tested and why
+
+- Real 6254BC: not needed. One is on the USB bus; every app run hid USB and set `SWEEPSCOPE_NO_HARDWARE=1`, so it was not opened.
+- Saved PNG with an unknown sample rate in the real window: offline without data the screenshot is disabled, and no way was found to unplug a running simulator from the UI.
+- Saved PNG after a disconnect with a frozen frame, in the real window: same reason.
+- Roll: the screenshot button is disabled, so there is no header to check.
+- XY with two channels enabled (a figure on screen) was not opened in the real window; the readline was checked with one channel.
+- `cargo deny`, `cargo audit`, `npm audit`: left to the code reviewer's CI parity gate.
+
+Evidence: `.claude/tmp/55/qa2/` (not committed).
+
+## Earlier pass (031c339): the first six criteria
+
+Not rerun by hand, since the new commits do not touch the Trigger group or the gallery; their automated cases ran again in the final runs above. The figures below are those of that pass.
+
+### Results
 
 | Test ID | Result | Notes |
 |---|---|---|
@@ -24,7 +75,7 @@ Verdict: pass with known issues. All six acceptance criteria pass and no bug is 
 | T12 | 3 failures | See below |
 | T13 | pass | `npm run check`; `npm test` (1437 frontend tests, cargo workspace, 48 tool tests) |
 
-### Timing failures
+#### Timing failures
 
 The machine was heavily loaded by other programs throughout (load average 9 to 17 on 6 cores), so no run on an idle machine was possible. "Alone" below means the only test run started by QA, with one worker, five repeats.
 
@@ -36,7 +87,7 @@ The machine was heavily loaded by other programs throughout (load average 9 to 1
 
 The developer's three failures are therefore consistent with load: two are the graph budget, one is the tooltip test above.
 
-## Bugs
+### Bugs
 
 | Bug | Severity | Status |
 |---|---|---|
@@ -45,7 +96,7 @@ The developer's three failures are therefore consistent with load: two are the g
 | Real window 1024x720, 100 % text: the Trigger tab also scrolls, cutting off the Sweep row until scrolled (not covered by #56). Hypothesis: pre-existing, since the removed badge did not set the row height; `main` was not run | low | handed to product-manager |
 | Tooltip delay e2e test is unreliable in WebKit under load; graph budget and StatusChip tests are load-sensitive | low | handed to product-manager |
 
-## Not tested and why
+### Not tested and why
 
 - Real 6254BC: not needed (no hardware behaviour change). One is on the USB bus; app runs hid USB and set `SWEEPSCOPE_NO_HARDWARE=1`.
 - AC3 with a connected scope: simulator only.
@@ -54,11 +105,11 @@ The developer's three failures are therefore consistent with load: two are the g
 - `cargo deny`, `cargo audit`, `npm audit`: left to the code reviewer's CI parity gate.
 - Design-prototype HTML pages were searched, not rendered.
 
-## Screenshots and logs
+### Screenshots and logs
 
 Kept in `.claude/tmp/55/qa/` (not committed).
 
-## Addendum (2026-11-29)
+### Addendum (2026-11-29)
 
 - The disconnected e2e case (m3-analyse) sent only `connection_changed`, so the Trigger group was not disabled; it passed without checking that. Until the fix in the following commit it did not disable the group. The case now also emits an instrument state with the trigger control off and waits for `aria-disabled="true"` before asserting. QA's results above are unchanged.
 - Reviewer's full e2e on 1f2de5a: 758 passed, 1 skipped, 1 flaky failure (WebKit `gallery.spec.ts` tooltip delay, the known load-sensitive case in the Results section).
