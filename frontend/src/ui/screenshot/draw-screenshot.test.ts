@@ -157,6 +157,89 @@ describe('horizontal marker tag', () => {
   });
 });
 
+describe('screenshot axis labels', () => {
+  const axisLabels = {
+    left: [
+      { at: 0, text: '\u221270' },
+      { at: 1, text: '+10 dBV' },
+    ],
+    bottom: [
+      { at: 0, text: '0.00 Hz' },
+      { at: 0.4, text: '5.00 MHz' },
+      { at: 1, text: '12.5 MHz' },
+    ],
+  };
+  const content = { header: spec().header, tableRows: 1, noteLines: 1 };
+
+  function drawnLabels() {
+    const recording = createRecordingContext();
+    const fonts = new Map<string, string>();
+    const fillText = recording.ctx.fillText.bind(recording.ctx);
+    Object.assign(recording.ctx, {
+      fillText: (value: string, x: number, y: number) => {
+        fonts.set(value, recording.ctx.font);
+        fillText(value, x, y);
+      },
+    });
+    drawScreenshot(recording.ctx, spec({ axisLabels }), 2);
+    const find = (value: string) => ({ ...recording.texts.find((t) => t.text === value)!, font: fonts.get(value) });
+    return { left: axisLabels.left.map((l) => find(l.text)), bottom: axisLabels.bottom.map((l) => find(l.text)) };
+  }
+
+  const { graph, size, table } = screenshotLayout({ ...content, axisLabels: true });
+
+  it('given axis labels, when laid out, then the screen keeps its size 64 px further right in a 992 px picture', () => {
+    expect(graph).toMatchObject({ x: 88, ...GRAPH_SIZE });
+    expect(size.width).toBe(992);
+  });
+
+  it('given axis labels, when laid out, then the table starts 24 px below the screen at its usual place and width', () => {
+    expect(table.y - (graph.y + graph.height)).toBe(24);
+    expect(table).toMatchObject({ x: 24, width: 880 });
+    expect(size.height - screenshotSize(content).height).toBe(8);
+  });
+
+  it('given no axis labels, when laid out, then the geometry is the one without a gutter', () => {
+    const plain = screenshotLayout(content);
+    expect(plain.size.width).toBe(928);
+    expect(plain.graph.x).toBe(24);
+    expect(plain.table.y - (plain.graph.y + plain.graph.height)).toBe(16);
+    expect(specSize(spec())).toEqual(plain.size);
+  });
+
+  it('given level labels, when drawn, then each ends 8 px left of the screen, centred on its line', () => {
+    const { left } = drawnLabels();
+    expect(left.map(({ x, y, align, baseline }) => ({ x, y, align, baseline }))).toEqual([
+      { x: graph.x - 8, y: graph.y + graph.height, align: 'right', baseline: 'middle' },
+      { x: graph.x - 8, y: graph.y, align: 'right', baseline: 'middle' },
+    ]);
+  });
+
+  it('given frequency labels, when drawn, then each is below the screen and inside the picture', () => {
+    for (const { y } of drawnLabels().bottom) {
+      expect(y - 11 / 2).toBeGreaterThan(graph.y + graph.height);
+      expect(y + 11 / 2).toBeLessThan(table.y);
+    }
+  });
+
+  it('given frequency labels, when drawn, then the end ones are held within the screen edges', () => {
+    const { bottom } = drawnLabels();
+    expect(bottom.map(({ x, align }) => ({ x, align }))).toEqual([
+      { x: graph.x, align: 'start' },
+      { x: graph.x + 0.4 * graph.width, align: 'center' },
+      { x: graph.x + graph.width, align: 'end' },
+    ]);
+  });
+
+  it('given axis labels, when drawn, then they are 11 px muted mono text', () => {
+    const { left, bottom } = drawnLabels();
+    for (const label of [...left, ...bottom]) {
+      expect(label.style).toBe(tokens['color-text-muted']);
+      expect(label.font).toBe(`400 11px ${tokens['font-mono']}`);
+    }
+  });
+});
+
 describe('screenshotSize', () => {
   it('given more table rows when sized then the picture is taller by whole rows', () => {
     const base = screenshotSize({ header: ['a'], tableRows: 1, noteLines: 1 });

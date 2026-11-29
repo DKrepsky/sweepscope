@@ -440,3 +440,8 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - App binary CLI-mode tests (`src-tauri/tests/cli_mode.rs`): pass recognised first words only; anything else opens a real window, so never run such a test against a binary that lacks the dispatch.
 - AppImage `--appimage-extract-and-run` (type2-runtime `fedfad5`) leaves `$TMPDIR/appimage_extracted_<hash>` (about 270 MB) behind, also without `NO_CLEANUP`; never claim it is removed (BUG-34). Measure runtime behaviour before documenting it, with a private TMPDIR.
 - CLI output contract: `run` stdout holds only written files; warnings and errors go to `err`. Non-UTF-8: first argument picks the mode (`to_str`), CLI mode rejects other non-UTF-8 arguments with 2 before the AppImage folder return; `PWD`/`APPDIR` are read with `var_os`.
+
+## FFT axis labels (#52)
+- `e2e/graph.spec.ts` 33 ms persistence probe fails under load in a full run (both browsers); rerun alone with `--workers=1`. Full e2e takes about 7 min: run it in the background.
+- Visual check without the app: temporary `e2e/zz-*.spec.ts` with `openMain` + `emit(page, 'spectrum_changed', spectrumState(...))`, screenshot to the scratchpad, delete the spec.
+- `pgrep -f` also matches the calling shell; pick the node pid from `ps` before `tail --pid`.

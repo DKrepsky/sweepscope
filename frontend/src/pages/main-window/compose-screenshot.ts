@@ -41,6 +41,10 @@ function markers(model: MainWindowModel): Pick<ScreenshotSpec, 'cursors' | 'trig
   };
 }
 
+function axisLabels({ view, ticksX = [], ticksY = [] }: MainWindowModel['graph']): ScreenshotSpec['axisLabels'] {
+  return view === 'fft' ? { left: ticksY, bottom: ticksX } : undefined;
+}
+
 export function buildScreenshotSpec(model: MainWindowModel): ScreenshotSpec {
   const { measurements, graph, horizontal } = model;
   const frozenLabel = graph.state === 'frozen' ? 'Frozen' : measurements.frozenLabel;
@@ -62,6 +66,7 @@ export function buildScreenshotSpec(model: MainWindowModel): ScreenshotSpec {
     },
     footnotes: measurements.footnotes.map(({ key, text }) => `[${key}] ${text}`),
     frozenLabel,
+    axisLabels: axisLabels(graph),
   };
 }
 

@@ -41,4 +41,21 @@ describe('buildScreenshotSpec', () => {
 
     expect(spec.frozenLabel).toBe('Frozen');
   });
+
+  const withView = (view: 'yt' | 'fft'): MainWindowModel => {
+    const current = model();
+    const ticks = { ticksX: [{ at: 1, text: '25 kHz' }], ticksY: [{ at: 1, text: '+10 dBV' }] };
+    return { ...current, graph: { ...current.graph, view, ...ticks } };
+  };
+
+  it('given the FFT view when built then level ticks go to the left and frequency ticks to the bottom', () => {
+    expect(buildScreenshotSpec(withView('fft')).axisLabels).toEqual({
+      left: [{ at: 1, text: '+10 dBV' }],
+      bottom: [{ at: 1, text: '25 kHz' }],
+    });
+  });
+
+  it('given the Yt view when built then the picture has no axis labels', () => {
+    expect(buildScreenshotSpec(withView('yt')).axisLabels).toBeUndefined();
+  });
 });

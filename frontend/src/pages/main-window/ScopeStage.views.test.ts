@@ -196,6 +196,63 @@ describe('ScopeStage in FFT', () => {
   });
 });
 
+describe('ScopeStage axis labels', () => {
+  const ticks = {
+    ticksX: [
+      { at: 0, text: '0.00 Hz' },
+      { at: 1, text: '12.5 MHz' },
+    ],
+    ticksY: [
+      { at: 1, text: '+10 dBV' },
+      { at: 0, text: '\u221270' },
+    ],
+  };
+  const texts = (container: Element, selector: string) =>
+    [...container.querySelectorAll(`${selector} .label`)].map((label) => label.textContent);
+
+  it('given FFT with dBV ticks, when rendered, then the level labels are in the left gutter', () => {
+    const { container } = renderStage({ graph: { view: 'fft', ...ticks } });
+    expect(texts(container, '.gutter.left')).toEqual(['+10 dBV', '\u221270']);
+  });
+
+  it('given FFT with Linear ticks, when rendered, then the level texts are unchanged', () => {
+    const ticksY = [
+      { at: 1, text: '87.5 mV' },
+      { at: 0, text: '0.00 V' },
+    ];
+    const { container } = renderStage({ graph: { view: 'fft', ticksX: [], ticksY } });
+    expect(texts(container, '.gutter.left')).toEqual(['87.5 mV', '0.00 V']);
+  });
+
+  it('given FFT, when rendered, then the frequency labels are in the bottom gutter', () => {
+    const { container } = renderStage({ graph: { view: 'fft', ...ticks } });
+    expect(texts(container, '.gutter.bottom')).toEqual(['0.00 Hz', '12.5 MHz']);
+  });
+
+  it('given FFT with no spectrum note, when rendered, then the labels stay', () => {
+    const problem = { title: 'No spectrum', text: 'Enable a channel to see its spectrum.' };
+    const { container } = renderStage({
+      graph: { view: 'fft', ...ticks },
+      views: { fft: { ...get(createMockMainWindow()).views.fft, problem } },
+    });
+    expect(texts(container, '.gutter.left')).toHaveLength(2);
+  });
+
+  it('given FFT, when rendered, then the stage reserves the axis gutters', () => {
+    const { container } = renderStage({ graph: { view: 'fft', ...ticks } });
+    expect(container.querySelector('.stage')).toHaveClass('axis-labels');
+  });
+
+  it.each(['yt', 'xy'] as const)(
+    'given the %s view, when rendered, then there are no axis labels and no reserved gutters',
+    (view) => {
+      const { container } = renderStage({ graph: { view, ...ticks } });
+      expect(container.querySelector('.label')).toBeNull();
+      expect(container.querySelector('.stage')).not.toHaveClass('axis-labels');
+    },
+  );
+});
+
 describe('ScopeStage in roll', () => {
   const gap = { from: 0.2, to: 0.3, label: 'GAP 1.20 s' };
 

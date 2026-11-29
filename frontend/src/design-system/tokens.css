@@ -111,6 +111,7 @@
   --ss-size-sidebar: 21.5rem; /* 344 */
   --ss-size-marker: 1rem; /* 16 */
   --ss-size-icon: 1rem; /* 16 */
+  --ss-size-gutter-axis: 4rem; /* 64 */
 
   /* Shape */
   --ss-radius-none: 0;

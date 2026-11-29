@@ -1,4 +1,5 @@
 import { tokens, type TokenName } from '../../design-system';
+import { bottomAnchor, type AxisLabel } from '../axis-labels/axis-label';
 import { crisp, deviceExtent, drawGraticule } from '../graph/graticule';
 import type { GraphFrame } from '../graph/graph-frame';
 import { drawTraces } from '../graph/traces';
@@ -6,6 +7,9 @@ import {
   graphPixelSize,
   screenshotLayout,
   screenshotNotes,
+  AXIS_FREQUENCY_GAP,
+  AXIS_LEVEL_GAP,
+  AXIS_TEXT_SIZE,
   HEADER_LINE,
   NOTE_LINE,
   NOTE_SIZE,
@@ -42,6 +46,8 @@ export interface ScreenshotSpec {
   table: ScreenshotTable;
   footnotes: string[];
   frozenLabel?: string;
+  /** Written outside the screen; the picture makes room only when given. */
+  axisLabels?: { left: readonly AxisLabel[]; bottom: readonly AxisLabel[] };
 }
 
 const SANS = tokens['font-ui'];
@@ -152,6 +158,20 @@ function drawGraph(ctx: CanvasRenderingContext2D, spec: ScreenshotSpec, area: Re
   ctx.restore();
 }
 
+function drawAxisLabels(ctx: CanvasRenderingContext2D, labels: ScreenshotSpec['axisLabels'], graph: Rect) {
+  if (!labels) return;
+  const style = { colour: tokens['color-text-muted'], font: MONO, size: AXIS_TEXT_SIZE };
+  for (const { at, text: value } of labels.left) {
+    const y = graph.y + (1 - at) * graph.height;
+    text(ctx, value, graph.x - AXIS_LEVEL_GAP, y, { ...style, align: 'right' });
+  }
+  const halfLine = (AXIS_TEXT_SIZE * Number(tokens['line-height-tight'])) / 2;
+  const bottomY = graph.y + graph.height + AXIS_FREQUENCY_GAP + halfLine;
+  for (const { at, text: value } of labels.bottom) {
+    text(ctx, value, graph.x + at * graph.width, bottomY, { ...style, align: bottomAnchor(at) });
+  }
+}
+
 function drawTable(ctx: CanvasRenderingContext2D, table: ScreenshotTable, area: Rect, labelColumn: number) {
   if (table.rows.length === 0) return;
   const columnWidth = (area.width - labelColumn) / Math.max(1, table.columns.length);
@@ -185,6 +205,7 @@ function layoutOf(spec: ScreenshotSpec) {
     header: spec.header,
     tableRows: spec.table.rows.length,
     noteLines: screenshotNotes(spec.footnotes).length,
+    axisLabels: spec.axisLabels !== undefined,
   });
 }
 
@@ -199,6 +220,7 @@ export function drawScreenshot(ctx: CanvasRenderingContext2D, spec: ScreenshotSp
   ctx.fillRect(0, 0, layout.size.width, layout.size.height);
   drawHeader(ctx, spec.header, layout.header);
   drawGraph(ctx, spec, layout.graph, ratio);
+  drawAxisLabels(ctx, spec.axisLabels, layout.graph);
   drawTable(ctx, spec.table, layout.table, layout.labelColumn);
   drawNotes(ctx, spec, layout.notes);
 }

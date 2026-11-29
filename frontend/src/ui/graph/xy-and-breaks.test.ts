@@ -87,60 +87,9 @@ describe('NaN line breaks', () => {
   });
 });
 
-describe('tick labels', () => {
-  const frame: GraphFrame = {
-    state: 'live',
-    channels: [],
-    ticksX: [
-      { at: 0, text: '0 s' },
-      { at: 0.5, text: '1 ms' },
-      { at: 1, text: '2 ms' },
-    ],
-    ticksY: [
-      { at: 0, text: '-4 V' },
-      { at: 0.5, text: '0 V' },
-      { at: 1, text: '4 V' },
-    ],
-  };
-
-  it('given ticks on both axes, when drawn, then every label is on the graticule layer in the muted text colour', () => {
-    const { graticule } = render(frame);
-    expect(graticule.texts.map((t) => t.text)).toEqual(['0 s', '1 ms', '2 ms', '-4 V', '0 V', '4 V']);
-    expect(graticule.texts.every((t) => t.style === tokens['color-text-muted'])).toBe(true);
-  });
-
-  it('given ticks, when drawn, then every label anchor is inside the frame', () => {
-    for (const { x, y } of render(frame).graticule.texts) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(size.width);
-      expect(y).toBeGreaterThan(0);
-      expect(y).toBeLessThan(size.height);
-    }
-  });
-
-  it('given labels at the screen edges, when drawn, then they are anchored inward so the text stays inside', () => {
-    const texts = render(frame).graticule.texts;
-    const byText = (text: string) => texts.find((t) => t.text === text)!;
-    expect(byText('0 s').align).toBe('left');
-    expect(byText('2 ms').align).toBe('right');
-    expect(byText('1 ms').align).toBe('center');
-    expect(byText('-4 V').baseline).toBe('bottom');
-    expect(byText('4 V').baseline).toBe('top');
-  });
-
-  it('given the same size and new tick text, when drawn again, then the graticule is redrawn with the new labels', () => {
-    const graticule = createRecordingContext();
-    const renderer = new Canvas2dRenderer(graticule.ctx, createRecordingContext().ctx);
-    renderer.draw(frame, size);
-    renderer.draw({ ...frame, ticksX: [{ at: 0.5, text: '5 ms' }], ticksY: [] }, size);
-    expect(graticule.texts.at(-1)?.text).toBe('5 ms');
-  });
-
-  it('given unchanged ticks, when drawn again, then the graticule is not redrawn', () => {
-    const graticule = createRecordingContext();
-    const renderer = new Canvas2dRenderer(graticule.ctx, createRecordingContext().ctx);
-    renderer.draw(frame, size);
-    renderer.draw({ ...frame, ticksX: [...frame.ticksX!] }, size);
-    expect(graticule.texts).toHaveLength(6);
+describe('graticule text', () => {
+  it('given a graph frame, when drawn, then the graticule contains no text', () => {
+    const { graticule } = render({ state: 'live', channels: [{ channel: 1, samples: [1, 2] }] });
+    expect(graticule.texts).toEqual([]);
   });
 });
