@@ -50,3 +50,11 @@ None.
 None. No saved setting or setup file can hold a video trigger, because the option was never selectable.
 
 One work package for `developer-1`; details in `work-plan.md`.
+
+## Addendum (G4 extension)
+
+Record only. By human decision the extension was implemented from the issue, without a new implementation spec. Changes:
+
+- Horizontal group, Yt: the `SW` badge next to `Interp` and the `Fs … Ts … frame mode` readline are removed (`95413e2`). The screen corner `SW` badge, the sin(x)/x tooltip, the status bar, the Math and FFT window `SW` badges and the XY and FFT readlines are unchanged. The dead `rateNote` code and the unused `facts` argument of `selectHorizontal` are removed.
+- Screenshot header (Yt): the time line reads `Time <value> <unit>  Fs <value> <unit>`, with no Ts and no "frame mode"; an unknown rate shows the status bar's dash (`93c9766`).
+- QA added e2e tests and a report for these changes: `33824a6`, `b10f391`.
