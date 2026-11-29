@@ -149,7 +149,7 @@ describe('TriggerGroup type options', () => {
     expect(typeOptions()).toEqual(['Edge', 'Pulse']);
   });
 
-  it('given any trigger, when rendered, then no Exp badge or experimental text shows', () => {
+  it('given an available edge trigger, when rendered, then no Exp badge or experimental text shows', () => {
     setup({ type: 'edge' });
 
     expect(screen.queryByText('Exp')).toBeNull();
