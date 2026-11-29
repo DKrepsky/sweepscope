@@ -437,7 +437,7 @@ Open questions:
 
 - [Hantek 6004BC series product page](https://hantek.com/products/detail?id=9163) and [6254BC datasheet](https://www.rcscomponents.kiev.ua/datasheets/Hantek6254BC.pdf): 250 MHz, 1 GS/s, 64K memory, 8 bit, 2 mV to 10 V/div, 1 MΩ ‖ 25 pF.
 - [sigrok wiki: Hantek 6254BD](https://sigrok.org/wiki/Hantek_6254BD): sibling model reference.
-- `hantek6xx4-lib` `docs/protocol.md` (local repo `/home/kr/workspace/hantek6xx4-lib`): hardware, acquisition, time base, trigger, volts, verification status.
+- `hantek6xx4-lib` `docs/protocol.md` (local repo `../hantek6xx4-lib`, next to this repository): hardware, acquisition, time base, trigger, volts, verification status.
 - [PicoScope software](https://www.picotech.com/oscilloscope/6000/picoscope-6000-software), [Digilent WaveForms reference](https://digilent.com/reference/waveforms3/refmanual), [TiePie oscilloscope software](https://www.tiepie.com/oscilloscope-software/oscilloscope), [NI scope display window](https://ni.com/docs/en-US/bundle/ni-elvis-iii-using-instruments/page/display-window-scope.html): feature survey.
 - [Digilent WaveForms in depth (element14 review)](https://community.element14.com/members-area/personalblogs/b/gough-lui-s-blog/posts/digilent-adp3450-in-depth-ch4-tour-of-digilent-waveforms): persistence and decoding limitations.
 - [OpenHantek6022](https://github.com/msiegert/OpenHantek6022), [Hantek6022API](https://www.github.com/Ho-Ro/Hantek6022API), [sigrok](https://sourceforge.net/p/sigrok/): prior art for Hantek and open scope software.

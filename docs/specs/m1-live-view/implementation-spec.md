@@ -5,7 +5,7 @@ Links: PRD sections 5, 6, 7 (US-01, 03, 04, 09), 9 (M1); [architecture](../../ar
 ADRs [0006](../../adr/0006-graph-renderer-canvas-first.md), [0007](../../adr/0007-scope-device-and-catalog-traits.md), [0009](../../adr/0009-roll-stream-gap-item.md),
 new [0010](../../adr/0010-instrument-modules-and-kernel-contracts.md), [0011](../../adr/0011-frame-wire-format-and-window-crop.md),
 [0012](../../adr/0012-hantek-adapter-and-device-session.md), [0013](../../adr/0013-state-slices-revisions-and-command-style.md);
-spike reports in `docs/spikes/m0/`; driver `docs/protocol.md` (`/home/kr/workspace/hantek6xx4-lib`); [hardware checklist](hardware-checklist.md).
+spike reports in `docs/spikes/m0/`; driver `docs/protocol.md` (`../hantek6xx4-lib`, next to this repository); [hardware checklist](hardware-checklist.md).
 Exit criterion (PRD 9): US-01, US-03, US-04, US-09 pass on hardware. Everything else passes on the simulator in automated tests.
 
 ## 1. Scope
