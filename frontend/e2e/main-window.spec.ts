@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { connectionSnapshot, displayState } from '../src/app/instrument/test-data';
 import { collectErrors, openMain } from './support/app';
-import { ipcLog } from './support/tauri-stub';
+import { emit, ipcLog } from './support/tauri-stub';
 
 const ORDER = ['toolbar', 'scope', 'scale-strip', 'vertical', 'horizontal', 'trigger', 'sidebar', 'status'];
 
@@ -212,5 +213,38 @@ test.describe('Horizontal group readouts (#55)', () => {
     const horizontal = page.locator('[data-region="horizontal"]');
     await expect(horizontal.getByText(/Fs .*bin .*\(Fs \/ N\)/)).toBeVisible();
     await expect(horizontal.locator('.badge', { hasText: 'SW' })).toBeVisible();
+  });
+});
+
+test.describe('Horizontal group interpolation and offline readouts (#55)', () => {
+  test('given automatic interpolation, when the backend reports each mode, then the screen badge follows and the sin(x)/x tooltip explains the automatic choice', async ({
+    page,
+  }) => {
+    await openMain(page);
+    const horizontal = page.locator('[data-region="horizontal"]');
+    const corner = page.locator('.corner .badge');
+    let revision = 20;
+    for (const [interpolation, badge] of [
+      ['sinc', 'sin(x)/x SW'],
+      ['linear', 'Linear SW'],
+      ['dots', 'Dots'],
+    ] as const) {
+      await emit(page, 'display_changed', displayState({ revision: (revision += 1), interpolation, automatic: true }));
+      await expect(corner.filter({ hasText: badge })).toBeVisible();
+      await expect(horizontal.getByText('sin(x)/x', { exact: true })).toHaveAttribute('title', /Automatic:/);
+      await expect(horizontal.locator('.badge')).toHaveCount(0);
+    }
+  });
+
+  test('given a disconnected scope, when the Horizontal group is read in Yt, then it has no SW badge and no readline', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await emit(page, 'connection_changed', connectionSnapshot({ revision: 9, state: 'disconnected', source: null }));
+    await expect(page.getByText(/No scope found/).first()).toBeVisible();
+    const horizontal = page.locator('[data-region="horizontal"]');
+    await expect(horizontal.getByText('Interp')).toBeVisible();
+    await expect(horizontal.locator('.badge')).toHaveCount(0);
+    await expect(horizontal.getByText(/Fs |Ts |frame mode/)).toHaveCount(0);
   });
 });
