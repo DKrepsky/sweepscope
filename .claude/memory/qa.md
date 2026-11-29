@@ -28,7 +28,7 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - `page.clock` does not drive Svelte timers; time toasts inside the page (MutationObserver). Transitions: wait 200 ms before reading colours. axe flags of disabled/dim controls are excluded.
 - Modal `<dialog>`: Tab may go to body; assert it never reaches the page behind. To check PNG text wrap `fillText` and decode `save_screenshot` args (`fft-axis-labels.spec.ts`).
 - Weak spots: toolbar overflow (scrollWidth vs clientWidth at 1024 and 1440, Yt/roll/FFT/XY), dock at 720 px high uses channel tabs, 150/200 % text enters the scroll tier, marker alignment against canvas centre, stale data while stopped. Rerun `tiers.spec.ts` after dock or toolbar changes. Screen minimum is measured against `[data-region="scope"]`.
-- Known, pre-existing: 1024x720 Horizontal tab (#56) and Trigger tab scroll in WebKitGTK.
+- Known, pre-existing: 1024x720 Horizontal tab (#56). Trigger tab scroll in WebKitGTK: unconfirmed whether pre-existing (`main` was not run).
 
 ## CLI and packages
 - CLI: `sweepscope capture ...` (the app binary; copy it to scratch first). `--simulator`, `--config-dir`; Normal sweep with level 20 V never triggers (exit 11).

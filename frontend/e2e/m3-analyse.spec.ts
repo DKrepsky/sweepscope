@@ -394,12 +394,21 @@ test.describe('#25 pulse trigger', () => {
       'connection_changed',
       connectionSnapshot({ revision: 2, state: 'disconnected', identity: null, source: null }),
     );
-    for (const pulse of [false, true]) {
-      if (pulse) await showPulse(page);
-      await expectTypeOptions(page);
-      await expect(typeRow(page).locator('.badge')).toHaveCount(0);
-      expect(await page.locator('body').innerHTML()).not.toMatch(/video|experimental/i);
-    }
+    const triggerOff = (state: ReturnType<typeof instrumentState>) => ({
+      ...state,
+      controls: { ...state.controls, trigger: { enabled: false, reason: 'Trigger needs a connected scope.' } },
+    });
+    await emit(page, 'instrument_changed', triggerOff(instrumentState({ revision: 2 })));
+    await expect(button(page, 'Edge')).toHaveAttribute('aria-disabled', 'true');
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
+    await emit(page, 'instrument_changed', triggerOff(pulseState()));
+    const field = page.getByRole('textbox', { name: 'Pulse width' });
+    await expect(field).toBeVisible();
+    await expect(button(page, 'Pulse')).toHaveAttribute('aria-disabled', 'true');
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
+    expect(await page.locator('body').innerHTML()).not.toMatch(/video|experimental/i);
   });
 
   for (const percent of [150, 200] as const) {

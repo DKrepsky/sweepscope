@@ -57,3 +57,8 @@ The developer's three failures are therefore consistent with load: two are the g
 ## Screenshots and logs
 
 Kept in `.claude/tmp/55/qa/` (not committed).
+
+## Addendum (2026-11-29)
+
+- The disconnected e2e case (m3-analyse) sent only `connection_changed`, so the Trigger group was not disabled; it passed without checking that. Until the fix in the following commit it did not disable the group. The case now also emits an instrument state with the trigger control off and waits for `aria-disabled="true"` before asserting. QA's results above are unchanged.
+- Reviewer's full e2e on 1f2de5a: 758 passed, 1 skipped, 1 flaky failure (WebKit `gallery.spec.ts` tooltip delay, the known load-sensitive case in the Results section).
