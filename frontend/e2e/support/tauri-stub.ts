@@ -113,6 +113,8 @@ export async function stubTauri(
       let nextCallback = 1;
       let nextMessage = 0;
       let frameChannel: number | undefined;
+      let spectrumChannel: number | undefined;
+      let spectrumMessage = 0;
       const w = window as unknown as Record<string, unknown>;
       w.__emit = (event: string, payload: unknown) => {
         for (const id of listeners.get(event) ?? []) callbacks.get(id)?.({ event, id, payload });
@@ -120,6 +122,10 @@ export async function stubTauri(
       w.__sendFrame = (bytes: number[]) => {
         if (frameChannel === undefined) throw new Error('No frame channel is open');
         callbacks.get(frameChannel)?.({ index: nextMessage++, message: new Uint8Array(bytes).buffer });
+      };
+      w.__sendSpectrum = (bytes: number[]) => {
+        if (spectrumChannel === undefined) throw new Error('No spectrum channel is open');
+        callbacks.get(spectrumChannel)?.({ index: spectrumMessage++, message: new Uint8Array(bytes).buffer });
       };
       // Zero calibration: the backend session in miniature (QA stub, mirrors the shell commands and the slice).
       const RANGES = [
@@ -242,6 +248,10 @@ export async function stubTauri(
             return handler;
           }
           if (command === 'open_frame_stream') frameChannel = (args as { onFrame: { id: number } }).onFrame.id;
+          if (command === 'open_spectrum_stream') {
+            spectrumChannel = (args as { onFrame: { id: number } }).onFrame.id;
+            spectrumMessage = 0;
+          }
           if (command === 'load_ui_state') return read()[(args as { namespace: string }).namespace] ?? null;
           if (command === 'save_ui_state') {
             const entry = (args as { entry: { namespace: string } }).entry;
@@ -279,6 +289,10 @@ export const emit = (page: Page, event: string, payload: unknown): Promise<void>
 /** Pushes one wire frame (ADR 0011) through the open frame channel. */
 export const sendFrame = (page: Page, bytes: number[]): Promise<void> =>
   page.evaluate((data) => (window as unknown as { __sendFrame: (b: number[]) => void }).__sendFrame(data), bytes);
+
+/** Pushes one wire spectrum (ADR 0018) through the open spectrum channel. */
+export const sendSpectrumFrame = (page: Page, bytes: number[]): Promise<void> =>
+  page.evaluate((data) => (window as unknown as { __sendSpectrum: (b: number[]) => void }).__sendSpectrum(data), bytes);
 
 export const ipcLog = (page: Page): Promise<IpcCall[]> =>
   page.evaluate(() => (window as unknown as { __ipcLog: IpcCall[] }).__ipcLog);

@@ -67,7 +67,7 @@ async function sendMeasurements(page: Page, patch: { clipped?: boolean } = {}) {
     if (id === 'frequency') return value(id, '1.000', 'kHz');
     if (id === 'period') return value(id, '1.000', 'ms');
     if (id === 'vpp') return value(id, '1.91', 'V');
-    if (id === 'positiveWidth') return value(id, '500', 'us');
+    if (id === 'positiveWidth') return value(id, '500', 'µs');
     return invalid(id, 'Fewer than one period');
   });
   const state = measurementsState({
@@ -110,7 +110,7 @@ test.describe('M2 cursors (#14)', () => {
     const panel = page.locator('aside, [data-region="sidebar"]').first();
     for (const label of ['X1', 'X2', 'ΔX', '1/ΔX', 'Y1', 'Y2', 'ΔY']) await expect(panel).toContainText(label);
     await expect(panel).toContainText('ΔX');
-    await expect(panel).toContainText(/\d+(\.\d+)? (ks|s|ms|us|ns)/);
+    await expect(panel).toContainText(/\d+(\.\d+)? (ks|s|ms|µs|ns)/);
     await expect(panel).toContainText(/\d+(\.\d+)? (V|mV)/);
     await expect(panel).toContainText(/\d+(\.\d+)? (mHz|Hz|kHz)/);
     await expect(panel).toContainText('left edge of the screen, not the trigger');

@@ -337,7 +337,8 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 ## Auto-setup adapter B9 (developer-4)
 - `acquisition` cannot use the device crate's `SimulatedDevice`; tests drive a synthetic input through `FakeDevice::respond_with` (answers each applied setup with a frame while capturing is on) in `tests/autoset_support`.
 - A local module named `autoset` shadows the lib crate of the same name inside `module/`; domain re-exports `Plan` and the lib is imported only in `domain/autoset_run.rs`.
-- `Capabilities` has no counts per division; adapter uses a nominal 23.0 (driver measured 21.1, 21.6, 24.15).- Setup edits are refused in `Instrument::edit` while the auto-setup lock is on; `autoset_apply` runs after the lock is released.
+- `Capabilities` has no counts per division; adapter uses a nominal 23.0 (driver measured 21.1, 21.6, 24.15).
+- Setup edits are refused in `Instrument::edit` while the auto-setup lock is on; `autoset_apply` runs after the lock is released.
 ## M3 F5 stage and views (developer-9)
 - `selectGraph(inputs, { views, persistence, roll })` is the one place that picks Yt, XY, FFT or roll data; `GraphModel` now carries `view`, `running`, `dimmed` (only disconnected dims; stopped is full intensity), `math`, ticks (graph convention: Y ticks count from the bottom, the backend counts from the top), `xy`, `persistence {decayMs, epoch, revision}` and `tags`.
 - Persistence ghosts age by an injected clock: `createPausableClock` (app/views) is held still while `graph.running` is false. Ghost opacities now come from `tokens['opacity-persist-*']`.
@@ -363,7 +364,8 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 ## M3 fix round wiring (developer-8)
 - `createLiveApp` now builds the analysis sources itself (stores.spectrum/recording + `createRollFeed`/`createSpectrumFeed`) and passes `commands` as `analyseCommands`; no optional dependency, no inert fallbacks, so main.ts cannot forget them. `live-app.test.ts` "analysis wiring" composes the real thing against the fake client.
 - New real stream feeds open on first model subscription, so e2e stubs must acknowledge open/close roll and spectrum streams (added to `e2e/support/tauri-stub.ts`).
-- NumberField `errorText="external"` = invalid state only, caller draws the text.- Fresh worktrees have no node_modules: `npm ci` in frontend. The graph.spec 33 ms probe is flaky under load (webkit).
+- NumberField `errorText="external"` = invalid state only, caller draws the text.
+- Fresh worktrees have no node_modules: `npm ci` in frontend. The graph.spec 33 ms probe is flaky under load (webkit).
 
 ## M3 fix round 2 (developer-8)
 - M row status badge now sits on its own subgrid line (`grid-column: 2 / -1`, `[data-math-status]`); a badge in the 1fr column paints over its neighbours when the dock is narrow. Roll chip text truncates with ellipsis and `title` carries the full text.

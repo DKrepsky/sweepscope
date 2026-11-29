@@ -47,3 +47,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - Worker loops that drain event subscriptions at the top and then block on one other queue: check the events are drained again after the wake-up (M4: offsets event vs first capture).
 - When a spec/ADR says a root composes module X, check the root really does (M4 CLI read the offsets file itself); check doc paths against the actual workspace layout and documented rules against the checker.
 - Removed-concept sweeps: grep for leftover options (unverifiedTimeBase) and dead selectors after a replacement (connectionChip).
+- While QA works in the main checkout, run CI parity in a `git clone` of the branch under the scratchpad: `npm ci` in place would wipe QA's node_modules, and the tree is clean.
+- The actionlint download was denied by the permission classifier (2026-11-29): do not work around it; confirm `.github` is unchanged and report "not run" to the PM.
+- Diffs with scripted text replacement: check deleted sentences did not join the next line (docs, memory files).
+- Two renderings of one model (screen and PNG): check the view rules and the dimming rule are shared, and read the model selector to confirm what each view really carries.

@@ -174,3 +174,11 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - The harness safety check refuses `rm -rf` on variable targets (the whole command does not run). In scratch scripts use fresh `mktemp -d` folders and remove nothing, or remove by literal absolute path.
 - To test new code through the AppImage start script without bundling: copy an extracted AppDir, swap `usr/bin/sweepscope`, run `AppRun` (label it as not an AppImage run).
 - Package checks: `npm run build -- --bundles deb,appimage` (about 5 min), `dpkg-deb -x/-e` into a fresh dir, `apt-get install -s file.deb` for a dependency dry run. `gallery.spec.ts:122` (StatusChip, webkit) takes 20 s of a 30 s timeout and can time out in a full run.
+
+## #52 lessons (FFT labels, PNG)
+- Real-window QA files are rebuilt per session in the scratchpad: debs via `apt-get download` + `dpkg -x`, a vite bridge config (spare port, `/__qa/exec`), `unshare -rm` + tmpfs over USB. A real 6254BC is usually plugged in.
+- Save PNGs through the real native dialog: click Screenshot, `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, `ctrl+a`, type path, Return (works without a window manager).
+- OS scale 200 % = `GDK_SCALE=2` on a 2400x1700 Xvfb; in-app text scale is clickable in Settings (`125 %` etc.).
+- e2e: `sendSpectrumFrame` + `wireSpectrum` give FFT data (Screenshot stays disabled in FFT without it). Wire level ticks are listed from the top. To check PNG texts, wrap `fillText` (canvas align is `start`/`end`, not left/right) and decode `save_screenshot` args (see `fft-axis-labels.spec.ts`).
+- Stopped graph is `data-state="live"` since #52 (only disconnected/offline is dimmed); wait on the `Acquisition state` chip instead.
+- Known, pre-existing: 1024x720 Horizontal tab scrolls 15 px in WebKitGTK. WebKit tooltip delay test (`gallery.spec.ts:354`) can fail under load.

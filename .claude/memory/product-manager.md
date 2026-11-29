@@ -64,3 +64,9 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - Every new executable or command needs a "how do I get and run it" check before G4: the human tried `sweepscope-cli` and got "command not found". Human prefers one install with one executable (`sweepscope capture ...`), no extra flags.
 - A permission-check refusal inside a subagent: do not retry or reroute; tell the human plainly what was refused. With their explicit authorization, run it openly as separate plain commands (worked for actionlint and the workspace tests).
 - Package builds fail with "OS file watch limit reached" when VS Code holds the inotify watches: ask the human to raise `fs.inotify.max_user_watches` (done once, lost on reboot); no preload shims.
+- After a milestone merges, the human wants only `main`: remove all worktrees and local and remote branches (unmerged ones are abandoned). Tell developers to remove their worktrees once merged; they reached 198 GB. Persistent watch limit: /etc/sysctl.d/60-inotify.conf (command given to the human).
+
+## Post-v1 requests
+- Human narrows scope rather than answering several option questions (axis labels: asked for graph units, then "only the FFT"). Start with the smallest reading and ask at most what is needed to write it (#52).
+- Human prefers found bugs fixed in the current story over separate issues (#52): add criteria to the story, repeat G1 and the spec addendum. "OK go for it" accepted the stated recommendations.
+- Worktree developers cannot use the shared bus (gitignored, per worktree) reliably: give spec paths in the main checkout and relay their handoffs.

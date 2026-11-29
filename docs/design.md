@@ -161,7 +161,8 @@ Text scale and OS scale are independent: the OS scale changes device pixels per 
 - **Minimum size 32 rem x 25.6 rem** (512 x 410 px at 100 %; the minimum is in rem, so at 150 % text it is 768 x 614 px). There is no maximum; it grows to 4K.
 - **Never clipped:** at every window size at or above the content floor (3.2) the whole screen, frame included, lies inside the stage. Below the floor the stage scrolls instead.
 - Spare space on the long axis is empty stage background, centred.
-- Gutter content (ground markers, trigger markers) always lies outside the graticule and never overlaps it.
+- Gutter content (ground markers, trigger markers, FFT axis labels) always lies outside the graticule and never overlaps it.
+- FFT view only (#52): the left and right gutters are `size-gutter-axis` (4 rem) instead of 2 rem, for the axis labels; top and bottom are unchanged.
 
 ### 3.4 Scope of this step (scaffold) and deferrals
 
@@ -178,7 +179,7 @@ Text scale and OS scale are independent: the OS scale changes device pixels per 
 ### 3.5 Other views and empty state
 
 - **XY** (M3, spec `specs/m3-analyse/design-spec.md` 4): same regions; one trace in the Y channel colour; scale tags `Y CH2 200 mV/div` and `X CH1 500 mV/div`. The Horizontal group keeps `Time/div` (it sets the sample rate); the `Trig pos` and `Interp` rows become `X axis` and `Y axis` selectors. Trigger markers are hidden, Persist and Cursors are disabled with reasons. A missing channel gives a `ScreenNote` with the cause.
-- **FFT** (M3, spec 3): spectrum per enabled channel, tick labels inside the frame; the Horizontal group shows `Time/div`, `Scale` (`dBV | Linear`) and a `Window` menu (Rectangular, Hann, Hamming, Blackman) with the `SW` badge and the readline `Fs ... bin ... (Fs / N)`; the sidebar Cursors panel is replaced by the Peak marker panel (`Off | Auto | Manual`). Persist and Cursors are disabled with reasons.
+- **FFT** (M3, spec 3): spectrum per enabled channel, axis labels outside the frame (level left, frequency below; side padding of the stage grows to `size-gutter-axis`, spec `specs/52-show-the-fft-axis-labels-outside-the-graph/design-spec.md`); the Horizontal group shows `Time/div`, `Scale` (`dBV | Linear`) and a `Window` menu (Rectangular, Hann, Hamming, Blackman) with the `SW` badge and the readline `Fs ... bin ... (Fs / N)`; the sidebar Cursors panel is replaced by the Peak marker panel (`Off | Auto | Manual`). Persist and Cursors are disabled with reasons.
 - **Roll**: moving time axis; trigger controls disabled with a tooltip; gap markers (4).
 - **No device**: graticule only with a centred note (state and next step). Controls are disabled, never hidden.
 
@@ -391,7 +392,9 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 
 M4 additions (spec `specs/m4-polish/design-spec.md` 6): `CalibrationTag` (states none, calibrated, unavailable; snippet `tooltip`), `CalibrationDialog` (modal, 6 steps, focus to the step heading without a visible ring, Esc cancels; not-shorted step offers `Cancel`, `Continue`, `Try again`), `StepChips` (`ui/`, states done, current, todo), `ConnectionItem` (dot, bold state word, muted detail; replaces the connection StatusChip and the Simulator chip); token `color-scrim` `rgb(8 9 10 / 0.66)`; icons `close`, `ok`, `info`; `MeasurementMatrix` loses the `unverified` state. Removed: all UNVERIFIED and PARTIALLY VERIFIED tags, badges, markers and popovers, and the status bar `Accuracy` item.
 
-M3 additions (spec `specs/m3-analyse/design-spec.md` 7): `ScreenNote` (snippets `title`, `children`, `actions`; kind info or warning); `Graph` props `ticksX[]`, `ticksY[]`; `Menu` item `checked` (radio); `Marker` kinds `peak` and `axis="x"`; `StatusChip` kind `record` and text `Done`; `Button` busy look; `MeasurementMatrix` snippet `columnHeader`; icons `record`, `pulse-positive`, `pulse-negative`, `peak`, `info`. Token additions: `opacity-persist-newest/oldest/hold`, `color-gap-fill`, `color-status-record` (to be added to `tokens.css` by the developer).
+M3 additions (spec `specs/m3-analyse/design-spec.md` 7): `ScreenNote` (snippets `title`, `children`, `actions`; kind info or warning); `Menu` item `checked` (radio); `Marker` kinds `peak` and `axis="x"`; `StatusChip` kind `record` and text `Done`; `Button` busy look; `MeasurementMatrix` snippet `columnHeader`; icons `record`, `pulse-positive`, `pulse-negative`, `peak`, `info`. Token additions: `opacity-persist-newest/oldest/hold`, `color-gap-fill`, `color-status-record` (to be added to `tokens.css` by the developer).
+
+#52: `AxisLabels` (`design-system/axis-labels.md`) in the `Graph` gutters, token `size-gutter-axis`; replaces the `Graph` props `ticksX[]`, `ticksY[]`.
 
 ### 9.1 Channel row
 

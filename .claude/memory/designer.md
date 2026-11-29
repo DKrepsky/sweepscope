@@ -43,3 +43,7 @@ Durable lessons only: decisions, conventions, pitfalls, user preferences. No tas
 - Icon: yellow ch1 true sinusoid (Béziers from sin(), handle y = A*pi/6) on dark scope screen, `icon-small.svg` <=48 px. Old green sine rejected (green = Run).
 - Prototype generator in scratchpad; main-window.html = index.html with markers stripped by regex.
 - Rev 5 (hardware feedback): programmatic-focus targets (tabindex=-1: step heading, Note, drawer, popover) show no ring; rings only on operable elements. Not-shorted step: Cancel, Continue, Try again (primary); accepted channels get a quiet muted line on Done, no tag. Tag tooltip = one row per enabled channel `CH1 +0.66 mV at 2 mV/div`; no gain/extreme/resolution notes. Worktree: .claude/worktrees/designer-feedback.
+
+## #52 FFT axis labels (pending G2)
+- Labels outside the frame via `ui/` AxisLabels in Graph gutters; FFT-only side padding `size-gutter-axis` 4 rem, symmetric so the screen does not move versus Yt; vertical padding unchanged. End frequency labels flush with the frame. `docs/design-system/` now exists (per-component files); rest of the system stays in design.md.
+- Pitfall: the PNG screenshot (`ui/screenshot`, compose-screenshot.ts) draws its own picture; anything new on screen must be specified for the PNG too (axis labels were never in it).
