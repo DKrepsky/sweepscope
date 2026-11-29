@@ -114,7 +114,7 @@ export interface PulseModel {
 }
 
 export interface TriggerModel {
-  type: 'edge' | 'pulse' | 'video';
+  type: 'edge' | 'pulse';
   pulse?: PulseModel;
   source: ChannelNumber;
   slope: 'rising' | 'falling';

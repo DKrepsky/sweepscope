@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { get } from 'svelte/store';
 import { describe, expect, it } from 'vitest';
@@ -100,15 +100,59 @@ describe('TriggerGroup pulse', () => {
     expect(screen.queryByTestId('trigger-reason')).toBeNull();
   });
 
-  it('given the video type, when rendered, then it stays disabled', () => {
-    setup();
+  it('given an edge trigger, when Pulse is focused and Enter is pressed, then the kind is pulse', async () => {
+    const { actions, user } = setup({ type: 'edge' });
+    screen.getByRole('button', { name: 'Pulse' }).focus();
 
-    expect(screen.getByRole('button', { name: 'Video' })).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{Enter}');
+
+    expect(actions.setTriggerKind).toHaveBeenCalledExactlyOnceWith('pulse');
   });
 
-  it('given the Exp badge, when read, then its description says video triggers are untested', () => {
-    setup();
+  it('given a pulse trigger, when Edge is clicked, then the kind is edge', async () => {
+    const { actions, user } = setup(pulse());
 
-    expect(screen.getByText('Experimental: video triggers are untested')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edge' }));
+
+    expect(actions.setTriggerKind).toHaveBeenCalledExactlyOnceWith('edge');
+  });
+});
+
+describe('TriggerGroup type options', () => {
+  const blocked = { availability: { enabled: false, reason: 'Trigger is not available in roll mode.' } };
+  const typeOptions = () =>
+    within(screen.getByRole('group', { name: 'Trigger type' }))
+      .getAllByRole('button')
+      .map((button) => button.textContent?.trim());
+
+  it('given an edge trigger, when rendered, then the type options are Edge and Pulse only', () => {
+    setup({ type: 'edge' });
+
+    expect(typeOptions()).toEqual(['Edge', 'Pulse']);
+  });
+
+  it('given a pulse trigger, when rendered, then the type options are Edge and Pulse only', () => {
+    setup(pulse());
+
+    expect(typeOptions()).toEqual(['Edge', 'Pulse']);
+  });
+
+  it('given an edge trigger that is blocked, when rendered, then the type options are Edge and Pulse only', () => {
+    setup({ type: 'edge', ...blocked });
+
+    expect(typeOptions()).toEqual(['Edge', 'Pulse']);
+  });
+
+  it('given a pulse trigger that is blocked, when rendered, then the type options are Edge and Pulse only', () => {
+    setup({ ...pulse(), ...blocked });
+
+    expect(typeOptions()).toEqual(['Edge', 'Pulse']);
+  });
+
+  it('given any trigger, when rendered, then no Exp badge or experimental text shows', () => {
+    setup({ type: 'edge' });
+
+    expect(screen.queryByText('Exp')).toBeNull();
+    expect(screen.queryByText(/experimental/i)).toBeNull();
   });
 });

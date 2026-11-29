@@ -47,6 +47,12 @@ const toolbar = (page: Page) => page.locator('[data-region="toolbar"]');
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 const status = (page: Page) => page.locator('[data-region="status"]');
+/** The Type row of the Trigger group: its label and the Edge or Pulse selector. */
+const typeRow = (page: Page) => page.locator('[data-region="trigger"] .line').first();
+const expectTypeOptions = (page: Page) =>
+  expect(page.getByRole('group', { name: 'Trigger type' }).getByRole('button')).toHaveText(['Edge', 'Pulse']);
+const showTriggerGroup = (page: Page) =>
+  page.getByRole('group', { name: 'Dock groups' }).getByRole('button', { name: 'Trigger', exact: true }).click();
 
 const ROLL_REASON = 'Trigger is not available in roll mode (500 ms/div and slower). Use a faster time base to trigger.';
 const FRAME_VIEWS_REASON = 'XY, FFT, persistence, math and cursors need a captured record; not available in roll mode.';
@@ -307,12 +313,41 @@ test.describe('#25 pulse trigger', () => {
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   });
 
-  test('given the Trigger group, when the Video type is read, then it is disabled and labelled experimental', async ({
+  test('given the Trigger group with edge and with pulse state, when the type is read, then only Edge and Pulse are offered and the Type row has no badge', async ({
     page,
   }) => {
     await openMain(page);
-    await expect(button(page, 'Video')).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('.badge', { hasText: /^\s*exp\b/i }).first()).toBeVisible();
+    await expectTypeOptions(page);
+    await emit(page, 'instrument_changed', pulseState());
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
+  });
+
+  test('given a 1024 by 720 window and the Trigger tab, when edge and then pulse state is shown, then the Type row is one control high with a label and a selector', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await openMain(page);
+    await showTriggerGroup(page);
+    for (const state of [undefined, pulseState()]) {
+      if (state) await emit(page, 'instrument_changed', state);
+      const row = typeRow(page);
+      const selector = page.getByRole('group', { name: 'Trigger type' });
+      const rowBox = await row.boundingBox();
+      const selectorBox = await selector.boundingBox();
+      expect(Math.abs(rowBox!.height - selectorBox!.height)).toBeLessThanOrEqual(1);
+      expect(await row.evaluate((element) => element.children.length)).toBe(2);
+    }
+  });
+
+  test('given the simulator stub, when Pulse is focused and Enter is pressed, then set_trigger carries kind pulse as the click does', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await button(page, 'Pulse').focus();
+    await page.keyboard.press('Enter');
+    const sent = await calls(page, 'set_trigger');
+    expect(sent.at(-1)?.args).toEqual({ patch: { kind: 'pulse' } });
   });
 
   test('given a rejected width, when the error shows, then the text appears once and stays inside the dock', async ({

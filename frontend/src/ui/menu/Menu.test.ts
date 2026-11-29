@@ -7,7 +7,7 @@ import { nextIndex } from './navigation';
 const items = [
   { id: 'open', label: 'Open' },
   { id: 'export', label: 'Export', disabled: true, disabledReason: 'Nothing to export' },
-  { id: 'save', label: 'Save', badge: 'Exp' },
+  { id: 'save', label: 'Save', badge: 'SW' },
 ];
 
 const setup = (overrides = {}) => {
@@ -70,7 +70,7 @@ describe('Menu', () => {
   it('given an item with a badge, when rendered, then the badge text is shown', () => {
     setup();
 
-    expect(screen.getByRole('menuitem', { name: /Save/ })).toHaveTextContent('Exp');
+    expect(screen.getByRole('menuitem', { name: /Save/ })).toHaveTextContent('SW');
   });
 
   it('given checked and unchecked toggle items, when rendered, then they are menu checkboxes with matching state', () => {

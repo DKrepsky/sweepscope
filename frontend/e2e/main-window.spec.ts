@@ -60,16 +60,6 @@ test.describe('main window shell', () => {
     await expect(page.getByText('Illustrative numbers (placeholders)')).toHaveCount(0);
   });
 
-  test('given the Video trigger option, when focused with the keyboard, then it is disabled and its reason shows', async ({
-    page,
-  }) => {
-    await openMain(page);
-    const video = page.locator('[data-region="trigger"]').getByRole('button', { name: /Video/ });
-    await expect(video).toHaveAttribute('aria-disabled', 'true');
-    await video.focus();
-    await expect(page.getByRole('tooltip')).toBeVisible();
-  });
-
   test('given the Settings popover, when opened, then it lists the four scales with the current one pressed', async ({
     page,
   }) => {

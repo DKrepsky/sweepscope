@@ -198,7 +198,6 @@ fixes **where** and **how** each is shown. Values in the prototype are placehold
 | Roll data gap (PRD 5.2, US-08) | Scope screen overlay; status bar `Gaps n` item | Band in `color-gap-fill` between two dashed `status-warning` lines, label `GAP <duration>`, scrolls with the trace, no trace inside | `GAP` |
 | Invalid measurement (MEA-4) | Measurement cell | Muted `-` followed by footnote key `[n]`; reasons listed under the table and in a tooltip | `[n] <reason from backend>` |
 | Frozen data (disconnected, stopped by loss, offline) | Panel header; numeric cells | Muted values and `Frozen` or `Offline` badge | |
-| Experimental feature (PRD 5.2 video trigger) | `Badge experimental` | Dotted outline, control disabled | `Exp` plus tooltip |
 
 ## 5. Tokens
 
@@ -377,7 +376,7 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 | Segmented | `value`, `options[]`, `onchange` | `option` | item default, active, disabled item |
 | Stepper | `value` (display string), `onstep(dir)`, `onreset` | `badge`, `unit` | normal, at limit, off, focus |
 | NumberField | `value`, `commit(text)`, `error` | `left`, `unit` | idle, editing, invalid, disabled |
-| Badge | `kind` (warning, software, offline, error, experimental) | `children` | static |
+| Badge | `kind` (warning, software, offline, error) | `children` | static |
 | StatusChip | `kind`, `filled`, `dim` | `children`, `left` | active, dim |
 | Panel / TaskPanel | none | `header`, `body`, `actions` | normal, collapsed (TaskPanel is the non-modal pattern for future in-sidebar tasks; the zero calibration uses the modal `CalibrationDialog`, M4) |
 | MeasurementMatrix | columns, rows | `cell`, `footnotes` | cell: valid, invalid, stale; channel off: column omitted |
@@ -402,7 +401,7 @@ M3 additions (spec `specs/m3-analyse/design-spec.md` 7): `ScreenNote` (snippets 
 
 ### 9.2 Trigger group
 
-Type (Edge, Pulse, Video disabled with `Exp`), source 1 to 4 (coloured, disabled when the channel is off), slope, level stepper, sweep (Auto, Normal), trigger-position accuracy-note slot. **Pulse (M3, spec 6.4)**: the slope Segmented becomes polarity (positive or negative pulse), a `Width` row is added with condition Segmented `> < = ≠` and a `NumberField` (invalid input: error border and message, applied value kept), and the accuracy note moves to the Type row tooltip. **Roll**: the group is disabled in place with a visible reason line.
+Type (Edge, Pulse), source 1 to 4 (coloured, disabled when the channel is off), slope, level stepper, sweep (Auto, Normal), trigger-position accuracy-note slot. **Pulse (M3, spec 6.4)**: the slope Segmented becomes polarity (positive or negative pulse), a `Width` row is added with condition Segmented `> < = ≠` and a `NumberField` (invalid input: error border and message, applied value kept), and the accuracy note moves to the Type row tooltip. **Roll**: the group is disabled in place with a visible reason line.
 
 ### 9.3 Acceptance criteria per component
 
@@ -505,7 +504,7 @@ Tab order follows the front panel: toolbar, scope screen, scale strip, Vertical,
 | AC-I10 | Given the graph is empty, when the user presses `C` or right-clicks, then cursor items are disabled with the reason "No waveform". |
 | AC-I11 | Given acquisition running, when the user triggers a modal-only action other than calibration, then no dialog opens and the control shows "Stop acquisition first". Calibration is the approved exception (10.3). |
 | AC-I12 | Given the keyboard only, when the user presses Tab from the toolbar, then focus visits regions in the order of 10.4 and every control in section 9 can be operated without a pointer. |
-| AC-I13 | Given a Segmented choice with a disabled option (for example Video), when it receives focus, then the tooltip shows why it is unavailable. |
+| AC-I13 | Given a Segmented choice with a disabled option (for example a trigger source whose channel is off), when it receives focus, then the tooltip shows why it is unavailable. |
 
 ## 11. Accessibility
 

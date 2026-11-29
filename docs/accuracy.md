@@ -23,7 +23,7 @@ The scope is an 8-bit instrument. A reading has a resolution of one count, 1/24 
 | Sample rate 1 GS/s (1 channel), 500 MS/s (2), 250 MS/s (3 or 4) | Verified by rise-time measurements |
 | Twelve vertical ranges, relays, bandwidth limit, AC/DC coupling | Verified |
 | Edge trigger, pulse trigger | Verified (pulses of 500 us) |
-| Video trigger | Not verified (vendor only) |
+| Video trigger | Not supported |
 | Scan and roll streaming | Verified |
 | Volts conversion | Verified from 50 mV to 1 V per division |
 | Trigger position | Lands within about 6 samples of the requested position |

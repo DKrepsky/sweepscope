@@ -1,6 +1,5 @@
 <script lang="ts">
   import { iconNames } from '../../design-system';
-  import { Badge } from '../../ui/badge';
   import { Button } from '../../ui/button';
   import { Icon } from '../../ui/icon';
   import { NumberField } from '../../ui/number-field';
@@ -13,7 +12,6 @@
 
   const noop = () => {};
   let slope = $state('auto');
-  let triggerType = $state('edge');
   let running = $state(true);
 </script>
 
@@ -85,16 +83,15 @@
       ]}
     />
     <Segmented
-      ariaLabel="Trigger type"
-      value={triggerType}
-      onchange={(id) => (triggerType = id)}
+      ariaLabel="Disabled item example"
+      value="A"
+      onchange={noop}
       options={[
-        { id: 'edge', label: 'Edge' },
-        { id: 'pulse', label: 'Pulse' },
-        { id: 'video', label: 'Video', disabled: true, disabledReason: 'Video trigger is experimental (illustrative)' },
+        { id: 'A', label: 'A' },
+        { id: 'B', label: 'B' },
+        { id: 'C', label: 'C', disabled: true, disabledReason: 'Not available (illustrative)' },
       ]}
     />
-    <Badge kind="experimental" tooltip="Experimental feature">Exp</Badge>
   </Row>
 </Section>
 

@@ -3,7 +3,7 @@ import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import Badge, { type BadgeProps } from './Badge.svelte';
 
-const kinds: BadgeProps['kind'][] = ['warning', 'software', 'offline', 'error', 'experimental'];
+const kinds: BadgeProps['kind'][] = ['warning', 'software', 'offline', 'error'];
 const text = createRawSnippet(() => ({ render: () => '<span>Label</span>' }));
 const classesOf = (kind: BadgeProps['kind']) => {
   const { unmount } = render(Badge, { kind, tooltip: `tip ${kind}`, children: text });
