@@ -67,7 +67,7 @@ MSG
 - Conventional Commits with the issue number in the body.
 - Commit and push only after G4, except developers' local commits on the feature branch. Spec files are committed with the code they describe.
 - Publishing (releases, crates, packages) and repository security settings need explicit human confirmation.
-- Sources of truth: `docs/architecture.md` (design rules), `docs/prd.md` (requirements, hardware limits), the driver's `docs/protocol.md` in `/home/kr/workspace/hantek6xx4-lib` (device).
+- Sources of truth: `docs/architecture.md` (design rules), `docs/prd.md` (requirements, hardware limits), the driver's `docs/protocol.md` in `../hantek6xx4-lib`, next to this repository (device).
 
 ## 7. Definition of done
 
