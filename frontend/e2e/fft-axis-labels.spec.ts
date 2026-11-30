@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { connectionSnapshot, displayState, instrumentState, spectrumState } from '../src/app/instrument/test-data';
+import {
+  connectionSnapshot,
+  displayState,
+  instrumentFacts,
+  instrumentState,
+  spectrumState,
+} from '../src/app/instrument/test-data';
 import type { Tick } from '../src/api/generated/Tick';
 import { openMain, SCOPE_SCREEN, type TextScale } from './support/app';
 import { sine, wireFrame, wireSpectrum } from './support/frames';
@@ -465,4 +471,30 @@ test.describe('#52 PNG screenshot', () => {
     expect(texts(gone)).toContain('Frozen');
     expect(gone.trace).toBeLessThan(live.trace * 0.8);
   });
+});
+
+test.describe('#55 PNG header time line', () => {
+  test.beforeEach(({ page }) => recordCanvasText(page));
+
+  for (const [name, sampleRate, shown] of [
+    ['a known sample rate', { value: 1.25e6, text: '1.25', unit: 'MS/s' }, '1.25 MS/s'],
+    ['an unknown sample rate', null, '-'],
+  ] as const) {
+    test(`given ${name}, when a screenshot is saved from the Yt view, then the time line shows the status bar Fs and no Ts`, async ({
+      page,
+    }) => {
+      await open(page);
+      const base = instrumentState({ revision: 40 });
+      await emit(page, 'instrument_changed', {
+        ...base,
+        horizontal: { ...base.horizontal, timePerDiv: { value: 2e-4, text: '200', unit: 'µs/div' } },
+      });
+      await emit(page, 'facts_changed', instrumentFacts({ revision: 40, sampleRate }));
+      const status = page.locator('[data-region="status"] .v').first();
+      await expect(status).toHaveText(shown);
+      const shot = await screenshot(page);
+      expect(startsWith(shot, 'Time  ')).toEqual([`Time  200 µs/div  Fs ${shown}`]);
+      expect(texts(shot).filter((t) => /Ts |frame mode/.test(t))).toEqual([]);
+    });
+  }
 });

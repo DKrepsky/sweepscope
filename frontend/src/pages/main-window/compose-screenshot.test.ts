@@ -20,6 +20,22 @@ describe('buildScreenshotSpec', () => {
     expect(texts.some((text) => /^— \[\d\]$/.test(text))).toBe(true);
   });
 
+  it('given the Yt view and a known sample rate, when built, then the time line gives the time base and Fs only', () => {
+    const header = buildScreenshotSpec(model()).header;
+
+    expect(header).toContain('Time  200 µs/div  Fs 1.25 MS/s');
+  });
+
+  it('given the Yt view and an unknown sample rate, when built, then Fs shows the status bar dash', () => {
+    const current = model();
+    const unknown: MainWindowModel = {
+      ...current,
+      status: { ...current.status, sampleRate: { ...current.status.sampleRate, value: '-' } },
+    };
+
+    expect(buildScreenshotSpec(unknown).header).toContain('Time  200 µs/div  Fs -');
+  });
+
   it('given cursors enabled when built then their lines become markers', () => {
     const current = model();
     const withCursors: MainWindowModel = {

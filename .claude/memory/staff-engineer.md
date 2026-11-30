@@ -12,6 +12,7 @@ Rules: workflow section 5. Decisions live in `docs/adr/` and `docs/architecture.
 - Spec review rulings go into an appended section, not rewrites of approved text.
 - Check each formatted example against the AC's digit count; digits belong to the quantity enum in `libs/engineering-format` (a tighter AC gets its own variant).
 - Anything new on screen must be planned for the PNG too (`compose-screenshot.ts` draws its own picture and has known gaps: dimming of stopped traces, no persistence ghosts).
+- Removing a control: e2e often uses it as the fixture for generic behaviour (disabled reason, menu badge), so repoint rather than delete; `docs/design-prototype/main-window.png` is a rendering that goes stale too.
 - New tokens also go into `docs/design-prototype/tokens.css`: list it in the work plan.
 - `app` has no markup: app-level components go to `pages/` or `ui/`. `ui` layout functions take px; `app/layout` converts rem.
 - Verify claims about external runtimes and attributions before writing them; write a spike's decision rule before measuring; compare memory runs only at equal wall time.

@@ -50,7 +50,7 @@ Personas: PRD section 3. Journeys derive from US-01 to US-19.
 | J2 | **Quick look** (US-02) | `Autoset` button; screen settles; Toast reports the result. | No signal: Toast "No signal on any enabled channel". |
 | J3 | **Unplug and replug** (US-03) | Screen freezes on the last frame (dimmed), `Disconnected` banner with last-frame time; controls disabled but readable; numbers muted with `Frozen`. After replug: `Settling`, setup restored. | Repeated events do not stack banners. Frozen frame can still be cursor-read and saved. |
 | J4 | **Vertical setup** (US-04) | Channel rows (8.1). | Any range is usable; no verification markers (M4, #50). |
-| J5 | **Sample rate awareness** (US-05) | Instrument facts always in the status bar and Horizontal group (slots, section 4). | Warning Banner and measurement badge when the backend raises an aliasing warning. |
+| J5 | **Sample rate awareness** (US-05) | Instrument facts always in the status bar; in XY and FFT also in the Horizontal group readline (slots, section 4). | Warning Banner and measurement badge when the backend raises an aliasing warning. |
 | J6 | **Trigger a repeating signal** (US-09) | Drag the level marker; `Trig'd` chip. | Normal sweep without event: chip `Waiting for trigger`. Auto sweep: chip `Auto`. |
 | J7 | **Single shot** (US-10) | `Single`, chip `Armed`, then `Trig'd` and `Stop`. | Stop during `Armed` cancels. No modals. |
 | J8 | **Measure** (US-12, 13, 14) | Cursors (`C`), measurement matrix. | Invalid: `-` with footnote. Stopped or disconnected: muted and `Frozen`. |
@@ -190,7 +190,7 @@ fixes **where** and **how** each is shown. Values in the prototype are placehold
 
 | Information (source) | Slot and component | Appearance | Wording pattern |
 |---|---|---|---|
-| Effective sample rate, sample interval, record length (PRD 5.2, US-05) | Status bar items; Horizontal group readline | `Readout` with unit; changes highlight for the duration of one `motion-normal` | `Fs <value> <unit>`, `Ts <value>`, `Record <n> pts/ch` |
+| Effective sample rate, record length (PRD 5.2, US-05) | Status bar items; XY and FFT Horizontal group readline (none in Yt) | `Readout` with unit; changes highlight for the duration of one `motion-normal` | `Fs <value> <unit>`, `Record <n> pts/ch`. The sample interval (Ts) and frame mode are not shown in the main window |
 | Capture rate and dead time (PRD 5.2) | Status bar item | Same | `Capture <n> /s  dead time <n> %` (exact quantities: Q-E1) |
 | Warning that the displayed signal may be misread (aliasing, US-05) | `Badge warning` `Alias` on the status bar Fs item (amber, icon), the channel scale chip and the measurement column header; amber edge and footnote on that channel's Frequency and Period cells. No banner (M3 D6) | Dashed amber, clears with the backend state | Tooltip text in the M3 spec 6.2 |
 | Calibration status and accuracy summary (VER-3, M4) | Status bar `CalibrationTag` (right end) with tooltip; modal `CalibrationDialog` on click. Cursor panel and trigger position keep their accuracy note lines | Tag: amber outline and warning icon `NO CALIBRATION`, green outline and check icon `CALIBRATED`, dimmed `Calibration -` without a device | Tooltip body: one row per enabled channel, `CH1 +0.66 mV at 2 mV/div` (typical zero error when not calibrated), M4 spec 2.2; wording in M4 spec 7; numbers from the backend |
@@ -198,7 +198,6 @@ fixes **where** and **how** each is shown. Values in the prototype are placehold
 | Roll data gap (PRD 5.2, US-08) | Scope screen overlay; status bar `Gaps n` item | Band in `color-gap-fill` between two dashed `status-warning` lines, label `GAP <duration>`, scrolls with the trace, no trace inside | `GAP` |
 | Invalid measurement (MEA-4) | Measurement cell | Muted `-` followed by footnote key `[n]`; reasons listed under the table and in a tooltip | `[n] <reason from backend>` |
 | Frozen data (disconnected, stopped by loss, offline) | Panel header; numeric cells | Muted values and `Frozen` or `Offline` badge | |
-| Experimental feature (PRD 5.2 video trigger) | `Badge experimental` | Dotted outline, control disabled | `Exp` plus tooltip |
 
 ## 5. Tokens
 
@@ -377,7 +376,7 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 | Segmented | `value`, `options[]`, `onchange` | `option` | item default, active, disabled item |
 | Stepper | `value` (display string), `onstep(dir)`, `onreset` | `badge`, `unit` | normal, at limit, off, focus |
 | NumberField | `value`, `commit(text)`, `error` | `left`, `unit` | idle, editing, invalid, disabled |
-| Badge | `kind` (warning, software, offline, error, experimental) | `children` | static |
+| Badge | `kind` (warning, software, offline, error) | `children` | static |
 | StatusChip | `kind`, `filled`, `dim` | `children`, `left` | active, dim |
 | Panel / TaskPanel | none | `header`, `body`, `actions` | normal, collapsed (TaskPanel is the non-modal pattern for future in-sidebar tasks; the zero calibration uses the modal `CalibrationDialog`, M4) |
 | MeasurementMatrix | columns, rows | `cell`, `footnotes` | cell: valid, invalid, stale; channel off: column omitted |
@@ -402,7 +401,7 @@ M3 additions (spec `specs/m3-analyse/design-spec.md` 7): `ScreenNote` (snippets 
 
 ### 9.2 Trigger group
 
-Type (Edge, Pulse, Video disabled with `Exp`), source 1 to 4 (coloured, disabled when the channel is off), slope, level stepper, sweep (Auto, Normal), trigger-position accuracy-note slot. **Pulse (M3, spec 6.4)**: the slope Segmented becomes polarity (positive or negative pulse), a `Width` row is added with condition Segmented `> < = ≠` and a `NumberField` (invalid input: error border and message, applied value kept), and the accuracy note moves to the Type row tooltip. **Roll**: the group is disabled in place with a visible reason line.
+Type (Edge, Pulse), source 1 to 4 (coloured, disabled when the channel is off), slope, level stepper, sweep (Auto, Normal), trigger-position accuracy-note slot. **Pulse (M3, spec 6.4)**: the slope Segmented becomes polarity (positive or negative pulse), a `Width` row is added with condition Segmented `> < = ≠` and a `NumberField` (invalid input: error border and message, applied value kept), and the accuracy note moves to the Type row tooltip. **Roll**: the group is disabled in place with a visible reason line.
 
 ### 9.3 Acceptance criteria per component
 
@@ -505,7 +504,7 @@ Tab order follows the front panel: toolbar, scope screen, scale strip, Vertical,
 | AC-I10 | Given the graph is empty, when the user presses `C` or right-clicks, then cursor items are disabled with the reason "No waveform". |
 | AC-I11 | Given acquisition running, when the user triggers a modal-only action other than calibration, then no dialog opens and the control shows "Stop acquisition first". Calibration is the approved exception (10.3). |
 | AC-I12 | Given the keyboard only, when the user presses Tab from the toolbar, then focus visits regions in the order of 10.4 and every control in section 9 can be operated without a pointer. |
-| AC-I13 | Given a Segmented choice with a disabled option (for example Video), when it receives focus, then the tooltip shows why it is unavailable. |
+| AC-I13 | Given a Segmented choice with a disabled option (for example a trigger source whose channel is off), when it receives focus, then the tooltip shows why it is unavailable. |
 
 ## 11. Accessibility
 

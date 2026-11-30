@@ -52,7 +52,6 @@ const horizontal = (): MainWindowModel['horizontal'] => ({
   triggerPosition: { value: '30', unit: '%' },
   window: '10.0 of 16.4 div',
   interpolation: 'sinc',
-  rateNote: 'Fs 1.25 MS/s · Ts 800 ns · frame mode',
   overview: {
     windowStart: 0.195,
     windowSize: 0.61,

@@ -38,7 +38,6 @@
     <Badge kind="software" tooltip="Computed in software">SW</Badge>
     <Badge kind="offline" tooltip="Viewing a saved capture">Offline</Badge>
     <Badge kind="error" tooltip="Error">Error</Badge>
-    <Badge kind="experimental" tooltip="Experimental (video trigger)">Exp</Badge>
   </Row>
 </Section>
 

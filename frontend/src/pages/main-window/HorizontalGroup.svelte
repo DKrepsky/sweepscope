@@ -84,9 +84,7 @@
   const timeTip = $derived(
     views.tab === 'yt' ? undefined : 'Sets the sample rate, and so the span, the bin spacing and the points per cycle.',
   );
-  const note = $derived(
-    views.tab === 'xy' ? views.xy.readline : views.tab === 'fft' ? views.fft.readline : horizontal.rateNote,
-  );
+  const readline = $derived(views.tab === 'xy' ? views.xy.readline : views.fft.readline);
 </script>
 
 <DockGroup title="Horizontal" region="horizontal">
@@ -130,12 +128,6 @@
           <span title={tips[id as keyof typeof tips]}>{interpolation.find((item) => item.id === id)?.label}</span>
         {/snippet}
       </Segmented>
-      <Badge
-        kind="software"
-        tooltip={horizontal.automaticInterpolation ? automaticNote : 'Interpolation is computed in software'}
-      >
-        SW
-      </Badge>
     </div>
   {:else if views.tab === 'xy'}
     {#each ['x', 'y'] as const as axis (axis)}
@@ -175,7 +167,9 @@
       <Badge kind="software" tooltip="The window is applied in software">SW</Badge>
     </div>
   {/if}
-  <div class="note ss-num" title="Slot: effective sample rate. Value is illustrative.">{note}</div>
+  {#if views.tab !== 'yt'}
+    <div class="note ss-num" title="Slot: effective sample rate. Value is illustrative.">{readline}</div>
+  {/if}
 </DockGroup>
 
 {#if windowAnchor}

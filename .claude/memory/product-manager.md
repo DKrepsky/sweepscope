@@ -7,6 +7,7 @@ Rules: workflow section 5.
 - Dislikes questions answerable from PRD, issues or code. Narrows scope instead of answering option lists: propose the smallest reading.
 - Prefers bugs found during a story fixed in it (add criteria, repeat G1), not separate issues.
 - Design docs carry presentation only; hardware and computation rules go to engineering. G3 document short.
+- Explain team findings in plain words with one concrete example; they may not know existing behaviour (e.g. automatic modes) and may delegate process decisions.
 - Reviews icons and copy closely (no placeholders; single phrases without dots; bold headline plus line below).
 - Dark theme only, engineering-instrument look; window minimum 1024x720; Stop red #f2766f.
 - No screenshot-comparison tests, ever. Hardware checklists about 10 items. Manual measurement runs <= 5 min.
@@ -30,3 +31,6 @@ Rules: workflow section 5.
 - Refused permission inside a subagent: tell the human plainly; run it only with explicit authorization, as plain commands.
 - Package builds can fail on the inotify limit (`/etc/sysctl.d/60-inotify.conf`): ask the human, no shims.
 - Close spikes done on one machine with the gap stated.
+- Removing a UI element: before G1 check where else its text or data appears (screenshot export, tooltips, status bar) and list what is lost.
+- Criteria that keep existing behaviour ("still explains") need that behaviour verified first.
+- Small additions at G4: add criteria to the story; the human may skip the new spec, not QA or review.

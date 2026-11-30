@@ -933,14 +933,6 @@ test.describe('no verification markers', () => {
     }
   });
 
-  test('given the Exp badge on the Video trigger, when read, then the tooltip does not say verified', async ({
-    page,
-  }) => {
-    await openMain(page);
-    const text = await page.locator('body').innerHTML();
-    expect(text).not.toMatch(/not verified on this hardware/i);
-  });
-
   test('given the gallery, when read, then no marker demo is on any page', async ({ page }) => {
     await openGallery(page);
     expect(await page.locator('body').innerText()).not.toMatch(MARKER);

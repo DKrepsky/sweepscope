@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
 
   export interface BadgeProps {
-    kind: 'warning' | 'software' | 'offline' | 'error' | 'experimental';
+    kind: 'warning' | 'software' | 'offline' | 'error';
     tooltip: string;
     children: Snippet;
   }
@@ -14,7 +14,7 @@
   let { kind, tooltip, children }: BadgeProps = $props();
 
   const descriptionId = $props.id();
-  const modifiers = { warning: 'warn dashed', software: 'sw', offline: 'off', error: 'err', experimental: 'exp' };
+  const modifiers = { warning: 'warn dashed', software: 'sw', offline: 'off', error: 'err' };
 </script>
 
 <Tooltip text={tooltip}>
@@ -61,11 +61,6 @@
   .err {
     color: var(--ss-color-status-error);
     background: var(--ss-color-bg-raised);
-  }
-
-  .exp {
-    color: var(--ss-color-text-muted);
-    border-style: dotted;
   }
 
   .sr-only {

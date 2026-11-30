@@ -56,6 +56,6 @@ export const matrixFootnotes: MeasurementFootnote[] = [
 
 export const menuItems = [
   { id: 'level', label: 'Set trigger level here' },
-  { id: 'x', label: 'Add X cursor here', badge: 'Exp' },
+  { id: 'x', label: 'Add X cursor here', badge: 'SW' },
   { id: 'y', label: 'Add Y cursor here', disabled: true, disabledReason: 'No waveform' },
 ];

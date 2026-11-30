@@ -62,7 +62,6 @@ svg.i.fill{fill:currentColor;stroke:none}
 .badge.sw{color:var(--ss-color-status-info)}
 .badge.off{color:var(--ss-color-status-offline);background:var(--ss-color-bg-raised)}
 .badge.err{color:var(--ss-color-status-error);background:var(--ss-color-bg-raised)}
-.badge.exp{color:var(--ss-color-text-muted);border-style:dotted}
 .chip{display:inline-flex;align-items:center;gap:var(--ss-space-3);height:var(--ss-size-control-md);padding:0 var(--ss-space-4);border:var(--ss-border-width) solid currentColor;border-radius:var(--ss-radius-sm);font-weight:var(--ss-font-weight-bold);font-size:var(--ss-font-size-xs);letter-spacing:var(--ss-letter-spacing-caps);text-transform:uppercase;background:var(--ss-color-bg-inset);white-space:nowrap}
 .chip.run{color:var(--ss-color-status-run)}.chip.stop{color:var(--ss-color-status-stop)}
 .chip.armed{color:var(--ss-color-status-armed)}.chip.trig{color:var(--ss-color-status-triggered)}

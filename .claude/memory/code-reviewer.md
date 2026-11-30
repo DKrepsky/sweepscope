@@ -28,3 +28,5 @@ Rules: workflow section 5.
 - Lint fixture tests assert the specific rule. check-test-names skips `it.each`/`it.fails`. Look for leftover `test.fail` and `waitForTimeout`.
 - After removing a concept, grep for leftover options and dead selectors; scripted replacements can join lines.
 - Spec text can contradict `design.md`: verify against it.
+- E2E assertions after `emit` of a new state pass instantly on the old DOM: require a wait on something only the new state shows.
+- E2E stub: `connection_changed` alone does not disable controls (availability comes from `instrument_changed` controls); probe a test's "given" state in a scratch clone.

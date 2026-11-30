@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { acquisitionStatus, instrumentState, measurementsState } from '../src/app/instrument/test-data';
+import {
+  acquisitionStatus,
+  connectionSnapshot,
+  instrumentState,
+  measurementsState,
+} from '../src/app/instrument/test-data';
 import type { Measurement } from '../src/api/generated/Measurement';
 import type { MeasurementId } from '../src/api/generated/MeasurementId';
 import { openGallery, openMain as open } from './support/app';
@@ -47,6 +52,12 @@ const toolbar = (page: Page) => page.locator('[data-region="toolbar"]');
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 const status = (page: Page) => page.locator('[data-region="status"]');
+/** The Type row of the Trigger group: its label and the Edge or Pulse selector. */
+const typeRow = (page: Page) => page.locator('[data-region="trigger"] .line').first();
+const expectTypeOptions = (page: Page) =>
+  expect(page.getByRole('group', { name: 'Trigger type' }).getByRole('button')).toHaveText(['Edge', 'Pulse']);
+const showTriggerGroup = (page: Page) =>
+  page.getByRole('group', { name: 'Dock groups' }).getByRole('button', { name: 'Trigger', exact: true }).click();
 
 const ROLL_REASON = 'Trigger is not available in roll mode (500 ms/div and slower). Use a faster time base to trigger.';
 const FRAME_VIEWS_REASON = 'XY, FFT, persistence, math and cursors need a captured record; not available in roll mode.';
@@ -256,6 +267,11 @@ test.describe('#25 pulse trigger', () => {
       },
     };
   };
+  /** Emits the pulse state and waits until the pulse-only Pulse width field is shown. */
+  const showPulse = async (page: Page) => {
+    await emit(page, 'instrument_changed', pulseState());
+    await expect(page.getByRole('textbox', { name: 'Pulse width' })).toBeVisible();
+  };
 
   test('given the Pulse type, when selected, then set_trigger carries kind pulse', async ({ page }) => {
     await openMain(page);
@@ -268,7 +284,7 @@ test.describe('#25 pulse trigger', () => {
     page,
   }) => {
     await openMain(page);
-    await emit(page, 'instrument_changed', pulseState());
+    await showPulse(page);
     for (const name of [
       'Positive pulse',
       'Negative pulse',
@@ -284,7 +300,7 @@ test.describe('#25 pulse trigger', () => {
 
   test('given the width field, when 500 us is typed, then one set_trigger carries widthText', async ({ page }) => {
     await openMain(page);
-    await emit(page, 'instrument_changed', pulseState());
+    await showPulse(page);
     const field = page.getByRole('textbox', { name: 'Pulse width' });
     await field.fill('250 us');
     await field.press('Enter');
@@ -297,7 +313,7 @@ test.describe('#25 pulse trigger', () => {
   }) => {
     const text = 'Invalid width. Enter a time such as 500 µs. Applied: 500 µs.';
     await openMain(page, scripted({ set_trigger: { error: text } }));
-    await emit(page, 'instrument_changed', pulseState());
+    await showPulse(page);
     const field = page.getByRole('textbox', { name: 'Pulse width' });
     await field.fill('abc');
     await field.press('Enter');
@@ -307,20 +323,123 @@ test.describe('#25 pulse trigger', () => {
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   });
 
-  test('given the Trigger group, when the Video type is read, then it is disabled and labelled experimental', async ({
+  test('given the Trigger group with edge and with pulse state, when the type is read, then only Edge and Pulse are offered and the Type row has no badge', async ({
     page,
   }) => {
     await openMain(page);
-    await expect(button(page, 'Video')).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('.badge', { hasText: /^\s*exp\b/i }).first()).toBeVisible();
+    await expectTypeOptions(page);
+    await showPulse(page);
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
   });
+
+  test('given a 1024 by 720 window and the Trigger tab, when edge and then pulse state is shown, then the Type row is one control high with a label and a selector', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await openMain(page);
+    await showTriggerGroup(page);
+    for (const pulse of [false, true]) {
+      if (pulse) await showPulse(page);
+      else await expect(button(page, 'Edge')).toBeVisible();
+      const row = typeRow(page);
+      const selector = page.getByRole('group', { name: 'Trigger type' });
+      const rowBox = await row.boundingBox();
+      const selectorBox = await selector.boundingBox();
+      expect(Math.abs(rowBox!.height - selectorBox!.height)).toBeLessThanOrEqual(1);
+      expect(await row.evaluate((element) => element.children.length)).toBe(2);
+    }
+  });
+
+  test('given the simulator stub, when Pulse is focused and Enter is pressed, then set_trigger carries kind pulse as the click does', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await button(page, 'Pulse').focus();
+    await page.keyboard.press('Enter');
+    const sent = await calls(page, 'set_trigger');
+    expect(sent.at(-1)?.args).toEqual({ patch: { kind: 'pulse' } });
+  });
+
+  test('given a pulse state, when Edge is focused and Space is pressed, then set_trigger carries kind edge', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await showPulse(page);
+    await button(page, 'Edge').focus();
+    await page.keyboard.press('Space');
+    await expect.poll(async () => (await calls(page, 'set_trigger')).at(-1)?.args).toEqual({ patch: { kind: 'edge' } });
+  });
+
+  test('given the keyboard only, when Tab is pressed from Edge, then focus goes to Pulse and then to source 1', async ({
+    page,
+    browserName,
+  }) => {
+    await openMain(page);
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await button(page, 'Edge').focus();
+    await page.keyboard.press(tab);
+    await expect(button(page, 'Pulse')).toBeFocused();
+    await page.keyboard.press(tab);
+    const source = page.getByRole('group', { name: 'Trigger source' });
+    await expect(source.getByRole('button', { name: '1', exact: true })).toBeFocused();
+  });
+
+  test('given a disconnected scope, when the type is read with edge and with pulse state, then only Edge and Pulse are offered and no badge shows', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await emit(
+      page,
+      'connection_changed',
+      connectionSnapshot({ revision: 2, state: 'disconnected', identity: null, source: null }),
+    );
+    const triggerOff = (state: ReturnType<typeof instrumentState>) => ({
+      ...state,
+      controls: { ...state.controls, trigger: { enabled: false, reason: 'Trigger needs a connected scope.' } },
+    });
+    await emit(page, 'instrument_changed', triggerOff(instrumentState({ revision: 2 })));
+    await expect(button(page, 'Edge')).toHaveAttribute('aria-disabled', 'true');
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
+    await emit(page, 'instrument_changed', triggerOff(pulseState()));
+    const field = page.getByRole('textbox', { name: 'Pulse width' });
+    await expect(field).toBeVisible();
+    await expect(button(page, 'Pulse')).toHaveAttribute('aria-disabled', 'true');
+    await expectTypeOptions(page);
+    await expect(typeRow(page).locator('.badge')).toHaveCount(0);
+    expect(await page.locator('body').innerHTML()).not.toMatch(/video|experimental/i);
+  });
+
+  for (const percent of [150, 200] as const) {
+    test(`given 1024 by 720 at ${percent} percent text, when edge and then pulse state is shown, then the Type selector stays on one line inside the dock`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1024, height: 720 });
+      await open(page, percent, scripted());
+      const tabs = page.getByRole('group', { name: 'Dock groups' });
+      if (await tabs.count()) await showTriggerGroup(page);
+      for (const pulse of [false, true]) {
+        if (pulse) await showPulse(page);
+        else await expect(button(page, 'Edge')).toBeVisible();
+        const selector = page.getByRole('group', { name: 'Trigger type' });
+        const edge = (await button(page, 'Edge').boundingBox())!;
+        const pulseButton = (await button(page, 'Pulse').boundingBox())!;
+        expect(Math.abs(edge.y - pulseButton.y)).toBeLessThanOrEqual(1);
+        const rowBox = (await typeRow(page).boundingBox())!;
+        const selectorBox = (await selector.boundingBox())!;
+        expect(Math.abs(rowBox.height - selectorBox.height)).toBeLessThanOrEqual(1);
+        expect(selectorBox.x + selectorBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
+      }
+    });
+  }
 
   test('given a rejected width, when the error shows, then the text appears once and stays inside the dock', async ({
     page,
   }) => {
     const text = 'Invalid width. Enter a time such as 500 µs. Applied: 500 µs.';
     await openMain(page, scripted({ set_trigger: { error: text } }));
-    await emit(page, 'instrument_changed', pulseState());
+    await showPulse(page);
     const field = page.getByRole('textbox', { name: 'Pulse width' });
     await field.fill('abc');
     await field.press('Enter');

@@ -7,7 +7,7 @@ import source from './Segmented.svelte?raw';
 const options = [
   { id: 'edge', label: 'Edge' },
   { id: 'pulse', label: 'Pulse' },
-  { id: 'video', label: 'Video', disabled: true, disabledReason: 'Experimental' },
+  { id: 'single', label: 'Single', disabled: true, disabledReason: 'Not available' },
 ];
 
 const setup = (extra = {}) => {
@@ -42,15 +42,15 @@ describe('Segmented', () => {
 
   it('AC-S1: given a disabled option, when selected by Enter, then onchange is not called', async () => {
     const onchange = setup();
-    screen.getByRole('button', { name: 'Video' }).focus();
+    screen.getByRole('button', { name: 'Single' }).focus();
     await userEvent.keyboard('{Enter}');
     expect(onchange).not.toHaveBeenCalled();
   });
 
   it('AC-S1: given a disabled option, when focused, then its reason shows', async () => {
     setup();
-    screen.getByRole('button', { name: 'Video' }).focus();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Experimental');
+    screen.getByRole('button', { name: 'Single' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Not available');
   });
 
   it('given the option button style, when read, then white-space is nowrap (jsdom has no component CSS, e2e checks the layout)', () => {

@@ -107,19 +107,22 @@ test.describe('Menu trigger and Tooltip through the real shell', () => {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('given the disabled Video option in the real Trigger group, when focused, then the control is described by the Tooltip that shows its reason', async ({
+  test('given the disabled source 4 in the real Trigger group, when focused, then the control is described by the Tooltip that shows its reason', async ({
     page,
   }) => {
     await openMain(page);
-    const video = page.locator('[data-region="trigger"]').getByRole('button', { name: /Video/ });
-    await video.focus();
+    const source4 = page
+      .locator('[data-region="trigger"]')
+      .getByRole('group', { name: 'Trigger source' })
+      .getByRole('button', { name: '4', exact: true });
+    await source4.focus();
     const tip = page.getByRole('tooltip');
     await expect(tip).toBeVisible();
     const id = await tip.getAttribute('id');
     expect(id).toBeTruthy();
-    expect(await video.getAttribute('aria-describedby')).toContain(id!);
+    expect(await source4.getAttribute('aria-describedby')).toContain(id!);
     await page.keyboard.press('Escape');
     await expect(tip).toHaveCount(0);
-    expect((await video.getAttribute('aria-describedby')) ?? '').not.toContain(id!);
+    expect((await source4.getAttribute('aria-describedby')) ?? '').not.toContain(id!);
   });
 });

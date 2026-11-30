@@ -160,7 +160,6 @@ test.describe('tokens at runtime', () => {
       ['SW', dark['color-status-info'], 'solid'],
       ['Offline', dark['color-status-offline'], 'solid'],
       ['Error', dark['color-status-error'], 'solid'],
-      ['Exp', dark['color-text-muted'], 'dotted'],
     ];
     for (const [index, [label, colour, borderStyle]] of expected.entries()) {
       const badge = badges.nth(index);
@@ -207,15 +206,24 @@ test.describe('controls', () => {
     await expect(options.nth(1)).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('given the Video option of Segmented, when focused, then it is disabled and shows its reason', async ({
+  test('given the disabled option C of Segmented, when focused, then it is disabled and shows its reason', async ({
     page,
   }) => {
-    const video = section(page, 'Segmented').getByRole('button', { name: /Video/ });
-    await expect(video).toHaveAttribute('aria-disabled', 'true');
-    await video.focus();
-    await expect(page.getByRole('tooltip').filter({ hasText: 'Video trigger is experimental' })).toBeVisible();
+    const option = section(page, 'Segmented')
+      .getByRole('group', { name: 'Disabled item example' })
+      .getByRole('button', { name: 'C', exact: true });
+    await expect(option).toHaveAttribute('aria-disabled', 'true');
+    await option.focus();
+    await expect(page.getByRole('tooltip').filter({ hasText: 'Not available (illustrative)' })).toBeVisible();
     await page.keyboard.press('Enter');
-    await expect(video).toHaveAttribute('aria-pressed', 'false');
+    await expect(option).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('given the gallery, when read, then no text mentions video or experimental and no Badge says Exp', async ({
+    page,
+  }) => {
+    expect(await page.locator('body').innerText()).not.toMatch(/video|experimental/i);
+    await expect(section(page, 'Badge').locator('.badge', { hasText: 'Exp' })).toHaveCount(0);
   });
 
   test('given a Stepper, when the wheel turns over it, then the page does not scroll and its value text is announced', async ({

@@ -239,17 +239,6 @@ describe('live main window model: horizontal and trigger', () => {
     });
   });
 
-  it('given facts with a rate and an interval, when read, then the rate note shows them', () => {
-    const { window, facts } = setup();
-    facts.set(instrumentFacts({ sampleRate: value('250', 'MS/s'), sampleInterval: value('4.00', 'ns') }));
-    expect(model(window).horizontal.rateNote).toBe('Fs 250 MS/s · Ts 4.00 ns · frame mode');
-  });
-
-  it('given no facts, when read, then the rate note shows dashes', () => {
-    const { window } = setup();
-    expect(model(window).horizontal.rateNote).toBe('Fs - · Ts - · frame mode');
-  });
-
   it('given a trigger level of plus 2 divisions on source 2, when read, then the marker sits at 0.75 of the screen', () => {
     const base = instrumentState();
     const { window } = setup({

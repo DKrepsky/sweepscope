@@ -128,7 +128,7 @@ one unit. Statuses mirror the driver's verification table. The application must 
 | **Trigger position accuracy about ±6 samples**, depends on channel count and time base. | Do not display trigger-relative time to sub-sample claims; document the uncertainty. Time cursors are relative to samples, not the trigger. |
 | **Volts accuracy: up to 2 to 3 counts (about 0.1 division) at extreme vertical positions**, ranges below 50 mV and above 1 V/div unchecked, one unit measured. | Show the accuracy summary in the tooltip of the calibration status in the status bar (no per-range verification markers, decided in M4). Provide a user zero-offset calibration using a shorted input. |
 | **An open input is not zero** (picks up neighbouring channels). | Zero-calibration wizard instructs to short the input. Never use an open input as reference. |
-| **Video trigger untested**, serial triggers, peak detect and alternate trigger not implemented. | Video trigger hidden or labelled experimental. |
+| **Video trigger untested**, serial triggers, peak detect and alternate trigger not implemented. | Video trigger not offered. |
 | **Re-enumeration**: after plug-in the device disappears about 1.2 s later and returns with a new address; opening in that window can fail or wedge the device until replug. | Use `DeviceMonitor` and never open devices by hand outside it. Connection state machine (section 7.1). |
 | **Roll streaming cannot detect lost data from the pointer**; the driver infers overruns from elapsed time. | Roll view must show a data-gap marker when the driver reports an overrun. |
 | **Some control requests stall** (`0xEA`, `0xE5`, `0xED`, `0xF4`), harmless. | Application never issues raw requests; goes through the driver API. |
@@ -174,7 +174,7 @@ Priority: **M** must (v1.0), **S** should (v1.x), **C** could (later).
 | HOR-2 | Zoom and pan inside the record, with a record overview bar. | S |
 | TRG-1 | Edge trigger: source, level (draggable marker), slope. | M |
 | TRG-2 | Pulse-width trigger: polarity, condition (>, <, =, ≠), width in time units. | S |
-| TRG-3 | Video trigger, enabled only after hardware verification. | C |
+| TRG-3 | Video trigger. Not planned (#55). | - |
 | TRG-4 | Trigger hold-off (software, if the hardware cannot do it). | C |
 
 ### 6.4 Display
@@ -430,7 +430,7 @@ Open questions:
 2. Should software features that the hardware lacks (hold-off, averaging, hi-res) be shown with an indicator that they are computed in software?
 3. Is the 10 × 8 graticule fixed, or should a user see the entire 16-division record by default?
 4. Licensing of the app: MIT like the driver, or GPL if sigrok-derived code is ever reused?
-5. Which driver changes are wanted: lower-latency readback, selectable record length, overrun reporting, video trigger verification?
+5. Which driver changes are wanted: lower-latency readback, selectable record length, overrun reporting?
 6. What accuracy statements are acceptable to publish given one measured unit?
 
 ## 11. Sources

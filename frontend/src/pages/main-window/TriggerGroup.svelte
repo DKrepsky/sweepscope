@@ -6,7 +6,6 @@
     PulseCondition,
     TriggerModel,
   } from '../../app/main-window';
-  import Badge from '../../ui/badge/Badge.svelte';
   import Icon from '../../ui/icon/Icon.svelte';
   import NumberField from '../../ui/number-field/NumberField.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
@@ -36,12 +35,6 @@
   const types = $derived([
     { id: 'edge', label: 'Edge', disabled: off, disabledReason: reason },
     { id: 'pulse', label: 'Pulse', disabled: off, disabledReason: reason },
-    {
-      id: 'video',
-      label: 'Video',
-      disabled: true,
-      disabledReason: 'Video trigger is untested on this hardware (experimental)',
-    },
   ]);
   const polarityNames = $derived(
     pulse
@@ -93,7 +86,6 @@
         ariaLabel="Trigger type"
       />
     </span>
-    <Badge kind="experimental" tooltip="Experimental: video triggers are untested">Exp</Badge>
   </div>
   <div class="line">
     <span class="ss-caps label">Source</span>

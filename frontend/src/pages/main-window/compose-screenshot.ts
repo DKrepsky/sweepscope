@@ -8,7 +8,7 @@ const NO_VALUE = '—';
 const isTimeView = ({ graph }: MainWindowModel): boolean => graph.view === 'yt';
 
 function headerLines(model: MainWindowModel): string[] {
-  const { horizontal, trigger, cursors, graph, math } = model;
+  const { horizontal, trigger, cursors, graph, math, status } = model;
   const timeView = isTimeView(model);
   const channels = model.channels
     .filter((channel) => channel.enabled)
@@ -16,7 +16,7 @@ function headerLines(model: MainWindowModel): string[] {
       const coupling = c.coupling.toUpperCase();
       return `CH${c.number}  ${c.voltsPerDiv.value} ${c.voltsPerDiv.unit}  ${coupling}  probe ${c.probe}  position ${c.position.value} ${c.position.unit}`;
     });
-  const time = `Time  ${horizontal.timePerDiv.value} ${horizontal.timePerDiv.unit}  ${horizontal.rateNote}`;
+  const time = `Time  ${horizontal.timePerDiv.value} ${horizontal.timePerDiv.unit}  Fs ${status.sampleRate.value}`;
   const level = `${trigger.level.value} ${trigger.level.unit}`;
   const edge = `Trigger  CH${trigger.source}  ${trigger.slope}  ${level}  ${trigger.sweep}`;
   const values = cursors.values.map((v) => `${v.label} ${v.value}`).join('  ');
