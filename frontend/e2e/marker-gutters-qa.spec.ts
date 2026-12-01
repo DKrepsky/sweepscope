@@ -236,6 +236,9 @@ test.describe('disabled reasons with the backend texts', () => {
   }
 });
 
+const expectNoSidewaysOverflow = (page: Page) =>
+  expect.poll(() => page.locator(STAGE).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+
 test.describe('view geometry', () => {
   for (const [width, height] of [
     [1024, 720],
@@ -276,6 +279,26 @@ test.describe('view geometry', () => {
       expect(screen.y - stage.y).toBeGreaterThanOrEqual(32 - 1);
       expect(stage.y + stage.height - screen.y - screen.height).toBeGreaterThanOrEqual(24 - 1);
       expect(await page.locator(STAGE).evaluate((el) => el.scrollLeft)).toBe(0);
+      await expectNoSidewaysOverflow(page);
+    });
+  }
+
+  for (const [width, height, scale] of [
+    [1024, 720, 100],
+    [1440, 1400, 100],
+    [1536, 1580, 150],
+    [2880, 2800, 200],
+  ] as const) {
+    test(`given ${width} x ${height} (${scale} %), when Yt, FFT, XY and Yt are shown in turn, then no view has hidden sideways overflow and the level handle returns whole`, async ({
+      page,
+    }) => {
+      await openAt(page, width, height, scale);
+      await show(page, { levelDivisions: 4 });
+      for (const view of ['Yt', 'FFT', 'XY', 'Yt'] as const) {
+        await selectView(page, view);
+        await expectNoSidewaysOverflow(page);
+      }
+      await expectWhole(page, LEVEL);
     });
   }
 });

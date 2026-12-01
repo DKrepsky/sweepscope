@@ -2,7 +2,8 @@
 
 ## Scope and risks
 Frontend layout (gutter tokens, Graph gutters, ScopeStage grid and measure box, Marker label and tooltip side, height
-tiers) and one backend rounding of the trigger level. Under test: commit c95c4e5.
+tiers) and one backend rounding of the trigger level. Under test: commit c95c4e5, then the fix round 2791500
+(T25 to T28; final state 5aaee2d).
 
 Risks: label fit with real platform fonts (little spare at 100 %); pointer drag after the gutter boxes changed; the
 wider right gutter in views that do not use it (FFT); backend reason texts longer than the test texts; graticule moving
@@ -44,6 +45,10 @@ and WebKit with the IPC stub. "Real" = the app in WebKitGTK under Xvfb with the 
 | T22 | Height tier thresholds | `tiers.spec`, unit | design D | no |
 | T23 | Level text after steps up and down returns to `0.00 V`; real label lengths | Rust domain tests | impl decision 2 | no |
 | T24 | Full e2e suite, unit tests | auto | regression | no |
+| T25 | Saved setup reloads its level (rounded to 1e-6 div): same text, stable on a second round trip, across ranges, probes, positions | Rust tests, temporary probe, real app | fix round | no |
+| T26 | Float-residue level from a setup file or an autoset plan shows `0.00 V`; autoset in the app | Rust tests, real app | fix round | no |
+| T27 | FFT stage has no hidden horizontal overflow; back in Yt the level handle is whole | e2e MG and QA | fix round | no |
+| T28 | Disabled-reason placement identical before and after (every handle, ends and middle, both engines) | temporary e2e probe on c95c4e5 and 2791500 | fix round | no |
 
 ## Environment
 Linux, simulated backend only (no 6254BC used, `SWEEPSCOPE_NO_HARDWARE=1`, USB hidden). Playwright Chromium and

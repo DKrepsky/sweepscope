@@ -1,7 +1,8 @@
 # QA report: Graph handles are cut off at the edges of the display (#62)
 
-Build or commit: c95c4e5 (`fix/62-trigger-position-handle-is-cut-off-at-the-top-of-the-graph`), compared with `main`
-where stated.
+Build or commit: 5aaee2d (fix round 2791500 on top of c95c4e5), branch
+`fix/62-trigger-position-handle-is-cut-off-at-the-top-of-the-graph`, compared with `main` where stated. T01 to T24 ran
+on c95c4e5; T25 to T28 and the final full run on 5aaee2d.
 Date: 2026-11-30
 
 ## Summary
@@ -45,7 +46,11 @@ MG = `marker-gutters.spec.ts`, QA = `marker-gutters-qa.spec.ts` (new, added by Q
 | T19, T20 | pass | Real app: Tab reaches ground, level, position; Alt+arrow nudges |
 | T21, T22 | pass | |
 | T23 | pass | Acquisition tests pass; one unrelated test is flaky, see existing problem 5 |
-| T24 | pass after rerun | Full e2e (before the QA spec was added): 852 passed, 1 skipped (clipboard, Chromium only), 3 failed under load (graph frame budget on both engines, WebKit badge tooltip timing; #59); those pass alone. Gutter and tier specs afterwards: 346 passed. `npm test` and `npm run check` pass |
+| T25 | pass | 23877 level, range, probe and position combinations: same level text after reload, at most 5e-7 div apart, second round trip identical. Real app: saved 0.0123456789 V reloads as `12.3 mV`. See note 1 |
+| T26 | pass | Real app: saved 5.6e-17 V loads as `0.00 V`; autoset ends at `0.00 V` and saves 0.0. The residue autoset plan itself: Rust test only |
+| T27 | pass | No sideways overflow at 1024x720, 1024x1200, 1440x1400, 1920x1080, 1536x1580 (150 %), 2880x2800 (200 %); level handle whole back in Yt; real app FFT and Yt at 1440x1400 look right. Without a peak marker label at the right edge (existing problem 2) |
+| T28 | pass | 90 placements per engine, c95c4e5 against 2791500: no difference |
+| T24 | pass after rerun | Final state 5aaee2d plus the 8 new T27 cases: full e2e 936 passed, 1 skipped (clipboard, Chromium only), 3 failed under load (graph frame budget on both engines, WebKit badge tooltip timing; #59); all pass when run alone. `npm test`, the `npm run check` gate, `cargo deny`, `cargo audit` and `npm audit` pass (one `npm test` run hit existing problem 5; the rerun passed) |
 
 ## Bugs
 No bug of this change.
@@ -60,11 +65,14 @@ Existing problems (seen on `main` too unless stated), handed to the product mana
 | 4 | At 1024x720 the content region overflows by about 1 px: a scrollbar thumb appears and the wheel moves the content | low | handed off |
 | 5 | Rust test `given_a_stopped_scope_when_autoset_fails_then_capturing_is_switched_off_again` fails now and then (2 of 7 runs). The diff does not touch its path; cause is a hypothesis (timing); not run on `main` | low | handed off |
 
-Observations, no user effect found:
-1. In FFT at a width-limited size the empty right gutter box (136 px) is wider than the 64 px stage padding, so the
-   stage has 72 px of hidden horizontal overflow (new with this change). A drag past the edge did not scroll it.
-2. After a handle loses focus, the real app once or twice left a thin sliver of the focus colour beside its label until
-   the next repaint (Xvfb, software rendering; not checked on `main`).
+| 6 | After a handle loses keyboard focus, a thin blue line (about 2 px, the height of the label) can stay at the outer edge of its value label, as if part of the focus ring was not erased. It is visible to the user and cosmetic only. It does not happen every time; in the one timed case it was gone about 35 s later without input. Seen on `main` too. Only seen in the app under a virtual display with software rendering, so a normal desktop is not confirmed | low | handed off |
+
+Fixed in 2791500 and retested: the hidden FFT overflow of the first round (T27).
+
+Notes, no action needed for this change:
+1. The fix commit and the round-trip test comment say a reloaded level differs by about 1e-9 V. The rounding step is
+   1e-6 division, so the bound is half of that times V/div and probe (up to 5 uV at 10 V/div, 1x), and the test accepts
+   1e-6 V. The shown text did not change in any T25 case.
 
 ## Not tested and why
 - "Waiting for confirmation" (`...`) in a browser: not reachable in the app.
@@ -73,8 +81,10 @@ Observations, no user effect found:
 - Real 6254BC: not needed (layout and rounding only); hardware was blocked in every app run.
 - Disabled X ground reason in the real app (XY is not reachable in roll or offline): e2e only.
 - The Trigger tab scroll amounts at the h4 tier (design D) were not measured separately.
+- Fix round: loading a setup through the File menu in the real app (the start-up reload uses the saved setup file).
 
 ## Screenshots and logs
 Kept in `.claude/tmp/62/qa/` (not committed): `real-*.png` (branch), `main-*.png` (before), `e2e-full.log`,
 `e2e-qa-new.log` (first run, shows the cancelled drags), `e2e-qa-new2.log`, `e2e-gutters-final.log`,
-`main-drag-probe.txt`.
+`main-drag-probe.txt`; fix round: `r2-*.png` (`r2-sliver*.png` for existing problem 6), `e2e-full-final.log`,
+`e2e-final-rerun.log`, `npm-test-final.log`, `npm-check-final.log`.
