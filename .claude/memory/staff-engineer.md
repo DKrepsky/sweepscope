@@ -10,6 +10,7 @@ Rules: workflow section 5. Decisions live in `docs/adr/` and `docs/architecture.
 - The first package creates shared stubs (`mod` lines, empty files, call sites) so packages stay disjoint; a renamed kernel struct field or new shared type forces a first sequential package. No `ui` barrel file; no empty crates for unbuilt features.
 - ts-rs files are committed by the package changing the type; `commands.ts`/`StateSnapshot.ts` only by the shell package. A new slice in `StateSnapshot` touches the shell.
 - Spec review rulings go into an appended section, not rewrites of approved text.
+- Stepped values keep float residue near zero, which formats as a long `pV` text: check "longest text" claims against arithmetic, not only ranges. Height thresholds live in `layout-tier.ts`, not in design.md.
 - Check each formatted example against the AC's digit count; digits belong to the quantity enum in `libs/engineering-format` (a tighter AC gets its own variant).
 - Anything new on screen must be planned for the PNG too (`compose-screenshot.ts` draws its own picture and has known gaps: dimming of stopped traces, no persistence ghosts).
 - Removing a control: e2e often uses it as the fixture for generic behaviour (disabled reason, menu badge), so repoint rather than delete; `docs/design-prototype/main-window.png` is a rendering that goes stale too.
