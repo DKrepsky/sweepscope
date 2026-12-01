@@ -70,12 +70,13 @@
   const view = $derived(graph.view);
   const problem = $derived(view === 'xy' ? views.xy.problem : view === 'fft' ? views.fft.problem : undefined);
 
-  let stageSize = $state({ width: 0, height: 0 });
-  let stage: HTMLElement;
+  /** Room for the screen: the stage minus the gutters, measured on the invisible `.measure` box. */
+  let screenArea = $state({ width: 0, height: 0 });
+  let measure: HTMLElement;
 
   const screen = $derived.by(() => {
     const minimum = screenMinimumPx(rootFontPx);
-    const fitted = fitScreen(stageSize, rootFontPx);
+    const fitted = fitScreen(screenArea, rootFontPx);
     return { width: Math.max(fitted.width, minimum.width), height: Math.max(fitted.height, minimum.height) };
   });
   const enabled = $derived(channels.filter((channel) => channel.enabled));
@@ -106,20 +107,15 @@
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) stageSize = { width: entry.contentRect.width, height: entry.contentRect.height };
+      if (entry) screenArea = { width: entry.contentRect.width, height: entry.contentRect.height };
     });
-    observer.observe(stage);
+    observer.observe(measure);
     return () => observer.disconnect();
   });
 </script>
 
-<section
-  class="stage"
-  class:axis-labels={view === 'fft'}
-  data-region="scope"
-  aria-label="Waveform display"
-  bind:this={stage}
->
+<section class="stage" class:axis-labels={view === 'fft'} data-region="scope" aria-label="Waveform display">
+  <div class="measure" bind:this={measure} aria-hidden="true"></div>
   <!-- The screen is a Tab stop for keyboard gestures (design 10.4). -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
@@ -262,19 +258,37 @@
 </section>
 
 <style>
+  /* The gutters hold the handles and labels around the screen (design #62). The screen is centred in column 2; the
+     side columns keep their minimum, so the screen shifts left only when the right gutter needs the room. */
   .stage {
+    --gutter-top: var(--ss-size-gutter-marker);
+    --gutter-bottom: var(--ss-size-gutter-marker-bottom);
+    --gutter-start: var(--ss-size-gutter-marker);
+    --gutter-end: var(--ss-size-gutter-level);
+    --graph-gutter-right: var(--gutter-end);
+    position: relative;
     display: grid;
+    grid-template-columns: minmax(var(--gutter-start), 1fr) auto minmax(var(--gutter-end), 1fr);
     place-items: center;
     min-block-size: 0;
     min-inline-size: 0;
     overflow: hidden;
-    padding: 1.25rem 2rem 1rem;
+    padding-block: var(--gutter-top) var(--gutter-bottom);
     background: var(--ss-color-bg-scope);
   }
   .stage.axis-labels {
-    padding-inline: var(--ss-size-gutter-axis);
+    --gutter-start: var(--ss-size-gutter-axis);
+    --gutter-end: var(--ss-size-gutter-axis);
+  }
+  .measure {
+    position: absolute;
+    inset-block: var(--gutter-top) var(--gutter-bottom);
+    inset-inline: var(--gutter-start) var(--gutter-end);
+    visibility: hidden;
+    pointer-events: none;
   }
   .screen {
+    grid-column: 2;
     position: relative;
     flex: none;
   }

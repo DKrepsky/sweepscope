@@ -33,7 +33,8 @@ Rules: workflow section 5. Shell, worktree, port and check pitfalls: `.claude/te
 - Screen and PNG (`ui/screenshot`, `compose-screenshot.ts`) are two renderers: add new content to both and share rules (`pages/main-window/trace-state.ts`).
 - Only disconnected/offline dims the graph. `canvas.width =` clears even with an equal value. Grid shells need `grid-template-columns: minmax(0,1fr)`.
 - Menu/dialog/popover must restore opener focus; window-level shortcuts must ignore keys while a modal is open. Dialog step focus: parent `$effect` after `showModal`.
-- Layout tiers: calibration in `docs/specs/scaffold-and-design-system/layout-calibration.md`; recheck toolbar overflow at 1024/1280/1440 (Yt, roll, FFT, XY) after toolbar changes.
+- Layout tiers: calibration in `docs/specs/scaffold-and-design-system/layout-calibration.md`; recheck toolbar overflow at 1024/1280/1440 (Yt, roll, FFT, XY) after toolbar changes. Row M (`[data-math]`) is in the Vertical group and absent at h3/h4: use h2 or taller in row tests.
+- Stage sizing: `ResizeObserver` `contentRect` excludes padding, so size the screen from an invisible absolute box inset by the gutter tokens (`ScopeStage` `.measure`). A grid centres only while both side columns keep their minimum: centring tests need room on both sides.
 
 ## Frontend tests
 - jsdom lacks `matchMedia`, `ResizeObserver`, pointer capture, layout sizes, dialog `showModal`, component CSS (assert CSS via `./X.svelte?raw` plus Playwright). Canvas: `ui/graph/recording-context.ts`.

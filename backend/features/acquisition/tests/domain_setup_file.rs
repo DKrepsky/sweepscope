@@ -1,6 +1,6 @@
 mod domain_support;
 
-use domain_support::{capabilities, enable_all, patch_position, ready_instrument};
+use domain_support::{assert_close, capabilities, enable_all, patch_position, ready_instrument};
 use serde_json::{json, Value};
 use sweepscope_acquisition::{
     ChannelPatch, Defaults, Instrument, SettingTarget, SetupFile, TriggerKindName, TriggerPatch,
@@ -97,9 +97,23 @@ fn given_a_saved_setup_and_a_changed_instrument_when_loaded_then_the_instrument_
     let report = other.apply_setup_file(&file).unwrap();
 
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
-    assert_eq!(state_of(&other), state_of(&original));
-    assert_eq!(other.setup(), original.setup());
-    assert_eq!(other.to_setup_file(), Some(file));
+    // The level is rounded to 1e-6 division on load (design #62), so it matches to a tolerance; the rest matches exactly.
+    let level = state_of(&other).trigger.level.value;
+    assert_close(level, state_of(&original).trigger.level.value);
+    let mut expected = state_of(&original);
+    expected.trigger.level.value = level;
+    assert_eq!(state_of(&other), expected);
+    let mut expected_setup = original.setup().unwrap().clone();
+    expected_setup.trigger.level_volts = other.setup().unwrap().trigger.level_volts;
+    assert_eq!(other.setup(), Some(&expected_setup));
+    let (mut reloaded, mut saved_once) = (saved(&other), saved(&original));
+    assert_close(
+        reloaded["trigger"]["level_volts"].as_f64().unwrap(),
+        saved_once["trigger"]["level_volts"].as_f64().unwrap(),
+    );
+    reloaded["trigger"]["level_volts"] = Value::Null;
+    saved_once["trigger"]["level_volts"] = Value::Null;
+    assert_eq!(reloaded, saved_once);
 }
 
 #[test]
@@ -333,4 +347,15 @@ fn given_a_new_notice_when_raised_again_then_it_gets_a_new_id() {
 
     let notice = state_of(&instrument).setup_notice.unwrap();
     assert_eq!((notice.id, notice.text.as_str()), (2, "second"));
+}
+
+#[test]
+fn given_a_setup_file_with_a_level_residue_when_applied_then_the_level_is_exactly_zero() {
+    let mut value = saved(&ready_instrument());
+    value["trigger"]["level_volts"] = json!(5.551_115_123_125_783e-17);
+    let mut instrument = ready_instrument();
+
+    instrument.apply_setup_file(&parsed(&value)).unwrap();
+
+    assert_eq!(instrument.setup().unwrap().trigger.level_volts, 0.0);
 }

@@ -7,7 +7,7 @@ use sweepscope_kernel::contracts::{Capabilities, Coupling, PulseCondition, Slope
 use sweepscope_kernel::KernelError;
 
 use super::instrument::{PROBES, SCREEN_HALF_HEIGHT_DIVS};
-use super::model::{Model, CHANNELS};
+use super::model::{rounded, Model, CHANNELS};
 use super::pulse;
 
 pub const FORMAT: &str = "sweepscope-setup";
@@ -72,7 +72,7 @@ impl SetupFile {
                 slope: trigger.slope,
                 sweep: trigger.sweep,
                 level_volts: trigger.level_volts,
-                position_percent: round6(model.trigger_fraction * 100.0),
+                position_percent: rounded(model.trigger_fraction * 100.0),
                 pulse: pulse_entry(trigger.kind),
             },
         })
@@ -237,9 +237,8 @@ fn apply_trigger(entry: &TriggerEntry, caps: &Capabilities, model: &mut Model, w
     let trigger = &mut model.setup.trigger;
     trigger.slope = entry.slope;
     trigger.sweep = entry.sweep;
-    trigger.level_volts = entry.level_volts;
     trigger.source = entry.source - 1;
-    model.trigger_fraction = round6(entry.position_percent / 100.0).clamp(0.0, 1.0);
+    model.trigger_fraction = rounded(entry.position_percent / 100.0).clamp(0.0, 1.0);
     let asked = model.setup.trigger.source;
     model.keep_source_enabled();
     if model.setup.trigger.source != asked {
@@ -249,6 +248,7 @@ fn apply_trigger(entry: &TriggerEntry, caps: &Capabilities, model: &mut Model, w
             model.setup.trigger.source + 1
         ));
     }
+    model.set_level_volts(caps, entry.level_volts);
     let divisions = model.level_divisions(caps);
     if divisions.abs() > SCREEN_HALF_HEIGHT_DIVS {
         let limited = divisions.clamp(-SCREEN_HALF_HEIGHT_DIVS, SCREEN_HALF_HEIGHT_DIVS);
@@ -295,8 +295,4 @@ fn unavailable(what: &str, wanted: f64, quantity: Quantity, kept: f64) -> String
 fn shown(value: f64, quantity: Quantity) -> String {
     let formatted = format(value, quantity);
     format!("{} {}", formatted.text, formatted.unit)
-}
-
-fn round6(value: f64) -> f64 {
-    (value * 1e6).round() / 1e6
 }

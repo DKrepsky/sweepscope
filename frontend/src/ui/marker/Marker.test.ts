@@ -261,3 +261,33 @@ describe('Marker peak and x-axis kinds', () => {
     expect(oncommit).not.toHaveBeenCalled();
   });
 });
+
+describe('Marker flipped side', () => {
+  it('given a trigger position marker at 0.5, when nudged right, then it is flipped, and when nudged back, then it is not', async () => {
+    const { marker } = setup({ kind: 'trigger-position', step: 0.1, position: 0.5 });
+    marker.focus();
+    await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}');
+    expect(marker).toHaveClass('flipped');
+    await userEvent.keyboard('{Alt>}{ArrowLeft}{/Alt}');
+    expect(marker).not.toHaveClass('flipped');
+  });
+
+  it.each([
+    ['trigger position', { kind: 'trigger-position' }, 0.25, false],
+    ['trigger position', { kind: 'trigger-position' }, 0.75, true],
+    ['trigger level', { kind: 'trigger-level' }, 0.25, true],
+    ['trigger level', { kind: 'trigger-level' }, 0.75, false],
+    ['Y ground', { kind: 'ground' }, 0.25, true],
+    ['Y ground', { kind: 'ground' }, 0.75, false],
+    ['X ground', { kind: 'ground', axis: 'x' }, 0.25, false],
+    ['X ground', { kind: 'ground', axis: 'x' }, 0.75, true],
+  ] as const)(
+    'given a disabled %s marker at %s, when focused, then the marker is flipped only when %s and its tooltip is shown',
+    async (_handle, props, position, flipped) => {
+      const { marker } = setup({ ...props, position, disabled: true, disabledReason: 'why' });
+      await userEvent.tab();
+      expect(marker.classList.contains('flipped')).toBe(flipped);
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    },
+  );
+});

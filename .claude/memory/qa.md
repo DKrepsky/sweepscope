@@ -14,6 +14,10 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - Debug build loads the baked devUrl (default 5173): `TAURI_CONFIG='{"build":{"devUrl":"http://localhost:5373"}}' cargo build -p sweepscope-app` with vite on 5373. Rebuild after every merge. Window appears after up to 30 s; early clicks are lost. No wait loop in launch scripts: start Xvfb as its own background task, check `xdotool getmouselocation`, then openbox/app, then `xdotool search --sync --onlyvisible --name SweepScope`. Native `title` tooltips show only in a screenshot taken in a later call. PNG header check: save from the camera button (Return can be lost; click Save). Without `SWEEPSCOPE_SIMULATOR=1` and USB hidden you get the real disconnected state.
 - Drive the window with `xdotool` + screenshots: a script-injection bridge (vite plugin eval) was refused by the permission classifier (#55); do not retry it. Read button coordinates from a fresh full screenshot (Pulse state shifts the dock). Click by `mousemove`, then `click`.
 - Useful invokes: `set_running{running:true}` (app starts stopped), `get_snapshot`, `use_simulator{enabled}` (unplug/replug), `step_setting{target:{kind:'timeBase'|'range',channel},direction}`, `set_channel{channel,patch:{probe}}`.
+- WebKitGTK can leave a 2 px focus-colour line at a marker label after blur (on main too, handed off at #62): not a new bug.
+- Check a layout move did not change tooltip or handle placement by dumping rects on both commits (`git archive` the old one) and diffing.
+- Screenshots lag input by one call: capture in a separate call, and do not judge a drag from the first shot. Under load the window can take minutes.
+- Before/after on the same binary: `git archive main frontend` into scratch, symlink `node_modules`, set vite `server.fs.strict=false`, serve it on the devUrl port.
 - Capture: `import -window root` on the Xvfb display only (`-crop`, then `convert -scale`). Native Save dialog: `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, ctrl+a, absolute path, Return; keys sent before focus hit the main window. Resize: `xdotool windowsize <id> 1024 720`. OS scale: `GDK_SCALE=2` on a bigger Xvfb.
 - Config folder: `$HOME/.config/io.github.dkrepsky.sweepscope` (`settings.json`, `last-setup.json`, `zero-offsets.json`; delete between runs).
 
@@ -25,6 +29,9 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 
 ## E2E stub and layout
 - `e2e/support/tauri-stub.ts`: `stubTauri(page, settings, { commands: {name:{result|error}}, zero })`, `emit(page,event,payload)`, `sendFrame`/`wireFrame`, `sendSpectrumFrame`/`wireSpectrum` (wait for the open_*_stream call first); settings persist in sessionStorage. Wrap `invoke` after `stubTauri` and `goto` yourself (`openMain` re-adds the stub).
+- Repeated handle drags: a drag selects page text and the next press can be cancelled (existing, handed off at #62); call `getSelection().removeAllRanges()` first.
+- Rust `autoset_run` "stopped scope ... capturing is switched off" is intermittent: rerun, and use `--no-fail-fast`.
+- Real disabled reasons are long (`domain/view.rs`): test tooltips with them, not short stand-ins.
 - `page.clock` does not drive Svelte timers; time toasts inside the page (MutationObserver). Transitions: wait 200 ms before reading colours. axe flags of disabled/dim controls are excluded.
 - Modal `<dialog>`: Tab may go to body; assert it never reaches the page behind. To check PNG text wrap `fillText` and decode `save_screenshot` args (`fft-axis-labels.spec.ts`).
 - Weak spots: toolbar overflow (scrollWidth vs clientWidth at 1024 and 1440, Yt/roll/FFT/XY), dock at 720 px high uses channel tabs, 150/200 % text enters the scroll tier, marker alignment against canvas centre, stale data while stopped. Rerun `tiers.spec.ts` after dock or toolbar changes. Screen minimum is measured against `[data-region="scope"]`.

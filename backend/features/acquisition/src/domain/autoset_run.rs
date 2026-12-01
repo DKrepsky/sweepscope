@@ -217,7 +217,7 @@ pub fn apply_plan(caps: &Capabilities, model: &mut Model, plan: &Plan) {
     }
     model.setup.time_base_index = plan.time_base_index;
     model.setup.trigger.source = plan.trigger_source;
-    model.setup.trigger.level_volts = plan.trigger_level_volts;
+    model.set_level_volts(caps, plan.trigger_level_volts);
     model.setup.trigger.slope = Slope::Rising;
     model.setup.trigger.sweep = Sweep::Auto;
     model.set_pulse(false);

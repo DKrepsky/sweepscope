@@ -177,6 +177,19 @@ impl Model {
     pub fn set_level_divisions(&mut self, caps: &Capabilities, divisions: f64) {
         let source = usize::from(self.setup.trigger.source);
         let position = self.setup.channels[source].position_divs;
-        self.setup.trigger.level_volts = (divisions - position) * self.source_range_volts(caps);
+        self.setup.trigger.level_volts = rounded(divisions - position) * self.source_range_volts(caps);
     }
+
+    /// A level given in volts (a restored or planned level). It goes through `set_level_divisions`, like every level write.
+    pub fn set_level_volts(&mut self, caps: &Capabilities, volts: f64) {
+        let source = usize::from(self.setup.trigger.source);
+        let position = self.setup.channels[source].position_divs;
+        self.set_level_divisions(caps, volts / self.source_range_volts(caps) + position);
+    }
+}
+
+/// Rounds to 1e-6. Float residue from repeated steps would otherwise show as a long level text (design #62).
+/// The `+ 0.0` turns a rounded negative zero into zero.
+pub(super) fn rounded(value: f64) -> f64 {
+    (value * 1e6).round() / 1e6 + 0.0
 }

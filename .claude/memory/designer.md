@@ -22,3 +22,5 @@ Rules: workflow section 5. Canonical token values: `docs/design-prototype/tokens
 - Layout: window tiers by rem width and height, content floor 64x45 rem (below it scrolls), screen locked 10:8, never clipped (design.md 3.2).
 - Prototypes: link `docs/design-prototype` css relatively, generate from index.html with a scratch script, avoid generic class names (`.ok`, `.sw`), use `minmax(0,1fr)` in grids.
 - Screenshots: `google-chrome --headless=new --no-sandbox --disable-gpu --window-size=W,H --screenshot=out.png file://...`.
+- Gutter items must fit the stage padding including label and focus ring, at position 0, 50, 100 % and with a width-limited as well as a height-limited screen. Measure layout bugs in a browser (temporary Playwright config on spare ports, CSS injected to try the fix).
+- Changing vertical space around the graph changes height tiers: current thresholds are in `app/layout/layout-tier.ts` and layout-calibration.md (measured with the Pulse trigger), and `MainWindow.svelte` hard-codes the stage minimum. Check code, not only design.md.

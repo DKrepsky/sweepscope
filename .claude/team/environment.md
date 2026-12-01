@@ -13,6 +13,8 @@
 - Other agents edit and test concurrently: never `git stash`, format only your own paths, rerun transient failures. Check `git status` for strays before committing.
 - Dev ports 5173/4173 are hardcoded and often taken: copy `playwright.config.ts` to an untracked temp config (e.g. 5273/4273, `npx vite --port N --strictPort`, `reuseExistingServer: false`), set `E2E_PREVIEW_PORT` (csp.spec), delete the copy and report folders after (eslint lints them).
 
+- The session scratchpad is shared by agents running in parallel: write under your own subfolder (including Playwright `outputDir` and build `outDir`).
+
 ## Checks
 - Full gate: `npm run check` and `npm test` at the repo root (`frontend/` has no `check`). E2E: `npm --prefix frontend run test:e2e`, about 6 min, run in background, read the log.
 - Prettier: run from `frontend/` (`npx prettier --write <paths>`); it does not cover the root README.

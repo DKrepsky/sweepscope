@@ -12,7 +12,7 @@ use super::autoset_run::{self, Plan, Start};
 use super::defaults::Defaults;
 use super::math;
 use super::meter::CaptureMeter;
-use super::model::{nearest_index, Model, CHANNELS};
+use super::model::{nearest_index, rounded, Model, CHANNELS};
 use super::offsets::{self, Corrected};
 use super::pulse;
 use super::setup_file::{self, SetupFile};
@@ -580,8 +580,4 @@ fn step_time_base(caps: &Capabilities, model: &mut Model, direction: i8) {
 
 fn set_level(caps: &Capabilities, model: &mut Model, divisions: f64) {
     model.set_level_divisions(caps, divisions.clamp(-SCREEN_HALF_HEIGHT_DIVS, SCREEN_HALF_HEIGHT_DIVS));
-}
-
-fn rounded(value: f64) -> f64 {
-    (value * 1e6).round() / 1e6
 }

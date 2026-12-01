@@ -112,6 +112,9 @@
   --ss-size-marker: 1rem; /* 16 */
   --ss-size-icon: 1rem; /* 16 */
   --ss-size-gutter-axis: 4rem; /* 64 */
+  --ss-size-gutter-marker: 2rem; /* 32 */
+  --ss-size-gutter-marker-bottom: 1.5rem; /* 24 */
+  --ss-size-gutter-level: 8.5rem; /* 136 */
 
   /* Shape */
   --ss-radius-none: 0;

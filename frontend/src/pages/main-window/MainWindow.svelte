@@ -44,8 +44,8 @@
   const textScale = $derived($textScaleStore);
   const notifications = $derived($notificationsStore);
   const collapse = $derived(heightCollapse(tier.height));
-  // Gutters above and below the screen are 1.25 + 1 rem (design 3.3).
-  const stageMinimumPx = $derived(screenMinimumPx(tier.rootFontPx).height + 2.25 * tier.rootFontPx);
+  // Gutters above and below the screen are 2 + 1.5 rem (design #62, tokens size-gutter-marker and -bottom).
+  const stageMinimumPx = $derived(screenMinimumPx(tier.rootFontPx).height + 3.5 * tier.rootFontPx);
 
   const compact = $derived(tier.width === 'w3' || tier.width === 'scroll');
   let drawerRequested = $state(false);

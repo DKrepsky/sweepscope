@@ -51,6 +51,8 @@
   let lastPosition: number | null = null;
   let keyPosition = $state<number | null>(null);
   const shown = $derived(dragPosition ?? keyPosition ?? position);
+  /** Past the middle of the track, the label and the disabled reason move to the other side (design #62). */
+  const flipped = $derived(axis === 'horizontal' ? shown > 0.5 : shown < 0.5);
   const placement = $derived(
     axis === 'vertical'
       ? `top: ${(1 - shown) * 100}%`
@@ -108,6 +110,7 @@
 <div
   class="marker {kind}"
   class:axis-x={screenAxis === 'x'}
+  class:flipped
   class:pending
   class:dragging={dragPosition !== null}
   class:disabled
@@ -178,6 +181,7 @@
   .marker.ground.axis-x {
     inset-inline-end: auto;
     inset-block-start: 0;
+    padding-block: var(--ss-space-2);
     cursor: ew-resize;
     transform: translateX(-50%);
   }
@@ -264,10 +268,11 @@
     pointer-events: none;
   }
 
+  /* The reason opens towards the screen centre; the rules below turn it to the side that stays inside the stage. */
   .reason {
     position: absolute;
     inset-block-start: 100%;
-    inset-inline-start: 0;
+    inset-inline: 0 auto;
     z-index: var(--ss-z-popover);
     inline-size: max-content;
     max-inline-size: 18rem;
@@ -281,7 +286,18 @@
     pointer-events: none;
   }
 
-  .ground .reason {
+  .trigger-level .reason {
+    inset-inline: auto 0;
+  }
+
+  .trigger-level.flipped .reason,
+  .ground:not(.axis-x).flipped .reason,
+  .ground.axis-x .reason {
+    inset-block: auto 100%;
+  }
+
+  .trigger-position.flipped .reason,
+  .ground.axis-x.flipped .reason {
     inset-inline: auto 0;
   }
 
@@ -305,7 +321,9 @@
 
   .trigger-position .tag {
     inset-inline-start: 100%;
-    inset-block-start: 0;
-    transform: none;
+  }
+
+  .trigger-position.flipped .tag {
+    inset-inline: auto 100%;
   }
 </style>
