@@ -51,13 +51,13 @@ test.describe('width tiers (design 3.2)', () => {
 });
 
 test.describe('height tiers (design 3.2)', () => {
-  // Calibrated thresholds (layout-calibration.md), wide column at 1440 px: h1 from 50 rem (800 px), h2 from 48.75 rem (780 px), h4 from the floor.
+  // Calibrated thresholds (layout-calibration.md, #62), wide column at 1440 px: h1 from 51.25 rem (820 px), h2 from 50 rem (800 px), h4 from the floor.
   const heights: [number, string][] = [
     [900, 'h1'],
-    [800, 'h1'],
-    [799, 'h2'],
-    [780, 'h2'],
-    [779, 'h4'],
+    [820, 'h1'],
+    [819, 'h2'],
+    [800, 'h2'],
+    [799, 'h4'],
     [720, 'h4'],
     [576, 'scroll'],
   ];
@@ -150,7 +150,7 @@ test.describe('layout per width tier', () => {
     await openMain(page);
     const overview = page.locator('[data-region="readout"] .overview');
     const before = await overview.count();
-    await page.setViewportSize({ width: 1440, height: 790 });
+    await page.setViewportSize({ width: 1440, height: 810 });
     await expect(shell(page)).toHaveAttribute('data-height-tier', 'h2');
     expect(before).toBeGreaterThan(0);
     await expect(overview).toHaveCount(0);
@@ -360,27 +360,27 @@ test.describe('content floor (AC-L1 to AC-L3)', () => {
 test.describe('AC-L1 at every calibrated height threshold and one pixel below it', () => {
   // [width, scale, height in px, expected height tier]; rem thresholds from layout-calibration.md, px = rem x 16 x scale.
   const rows: [number, TextScale, number, string][] = [
-    // wide column (1440 px, W1): h1 50 rem, h2 48.75 rem, h4 from the floor 45 rem.
-    [1440, 100, 800, 'h1'],
-    [1440, 100, 799, 'h2'],
-    [1440, 100, 780, 'h2'],
-    [1440, 100, 779, 'h4'],
+    // wide column (1440 px, W1): h1 51.25 rem, h2 50 rem, h4 from the floor 45 rem.
+    [1440, 100, 820, 'h1'],
+    [1440, 100, 819, 'h2'],
+    [1440, 100, 800, 'h2'],
+    [1440, 100, 799, 'h4'],
     [1440, 100, 720, 'h4'],
-    // narrow column (1024 px, W3): h1 62.5 rem, h2 60 rem, h3 52.75 rem, h4 from the floor.
-    [1024, 100, 1000, 'h1'],
-    [1024, 100, 999, 'h2'],
-    [1024, 100, 960, 'h2'],
-    [1024, 100, 959, 'h3'],
-    [1024, 100, 844, 'h3'],
-    [1024, 100, 843, 'h4'],
+    // narrow column (1024 px, W3): h1 63.75 rem, h2 61.25 rem, h3 54 rem, h4 from the floor.
+    [1024, 100, 1020, 'h1'],
+    [1024, 100, 1019, 'h2'],
+    [1024, 100, 980, 'h2'],
+    [1024, 100, 979, 'h3'],
+    [1024, 100, 864, 'h3'],
+    [1024, 100, 863, 'h4'],
     [1024, 100, 720, 'h4'],
     // the same thresholds in rem at text scale 125 % (1280 px = 64 rem, W3): px = rem x 20.
-    [1280, 125, 1250, 'h1'],
-    [1280, 125, 1249, 'h2'],
-    [1280, 125, 1200, 'h2'],
-    [1280, 125, 1199, 'h3'],
-    [1280, 125, 1055, 'h3'],
-    [1280, 125, 1054, 'h4'],
+    [1280, 125, 1275, 'h1'],
+    [1280, 125, 1274, 'h2'],
+    [1280, 125, 1225, 'h2'],
+    [1280, 125, 1224, 'h3'],
+    [1280, 125, 1080, 'h3'],
+    [1280, 125, 1079, 'h4'],
     [1280, 125, 900, 'h4'],
   ];
   for (const [width, scale, height, expected] of rows) {
@@ -433,11 +433,11 @@ async function showPulseTrigger(page: Page) {
 
 test.describe('AC-L1 with the Pulse trigger layout', () => {
   const rows: [number, number, string][] = [
-    [1440, 800, 'h1'],
-    [1440, 780, 'h2'],
-    [1024, 1000, 'h1'],
-    [1024, 960, 'h2'],
-    [1024, 844, 'h3'],
+    [1440, 820, 'h1'],
+    [1440, 800, 'h2'],
+    [1024, 1020, 'h1'],
+    [1024, 980, 'h2'],
+    [1024, 864, 'h3'],
   ];
   for (const [width, height, expected] of rows) {
     test(`given the Pulse layout at ${width} x ${height}, when loaded, then the tier is ${expected} and nothing scrolls`, async ({
@@ -472,7 +472,7 @@ test.describe('AC-L1 with the Pulse trigger layout', () => {
 test.describe('row M stays one line', () => {
   const rows: [number, number, number, TextScale][] = [
     [1440, 900, 1440, 100],
-    [1440, 780, 1440, 100],
+    [1440, 810, 1440, 100],
     [1024, 1000, 1024, 100],
     [3840, 2160, 3840, 200],
   ];

@@ -53,3 +53,25 @@ Known limit, not changed here: at h4 the Trigger tab is taller than the default 
 720 px the content region scrolls by 22 px (edge) or 83 px (Pulse) while that tab is shown; the thresholds above are measured on the
 default tab, as before.
 Verification: `e2e/tiers.spec.ts` (every threshold and one pixel below it, Pulse layout at each tier, row M height), both engines, no failures.
+
+## Recalibration for #62 (handles inside the gutters)
+
+Date: 2026-11-30. Text scale 100 % (and 125 % for the tier rows), Chromium and WebKit, identical numbers. The gutters grew (top 2 rem, bottom
+1.5 rem, right 8.5 rem in Yt and XY), so the stage needs 1.25 rem more height at the minimum screen. The thresholds moved up by the same
+amount and were not measured again: each is the old value plus 1.25 rem (design #62, part D).
+
+| Column | Tier | Threshold (rem) | Previous (rem) | At 100 % (px) |
+|---|---|---|---|---|
+| wide | h1 | 51.25 | 50 | 820 |
+| wide | h2 | 50 | 48.75 | 800 |
+| wide | h4 (floor) | 45 | 45 | 720 |
+| narrow | h1 | 63.75 | 62.5 | 1020 |
+| narrow | h2 | 61.25 | 60 | 980 |
+| narrow | h3 | 54 | 52.75 | 864 |
+| narrow | h4 (floor) | 45 | 45 | 720 |
+
+Verification: `e2e/tiers.spec.ts` checks every threshold and one pixel below it (AC-L1: screen whole, nothing scrolls, essentials visible),
+the Pulse layout at each tier, and row M at h2. Both engines, no failures. No threshold needed recalibration.
+Known limit, not changed here: at h4 the Trigger tab is taller than the default Vertical tab, so at 720 px the content region scrolls by
+42 px (edge) or 103 px (Pulse) while that tab is shown (measured at 1024 and 1440 px, both engines; it was 22 px and 83 px before #62).
+The thresholds are measured on the default tab, as before.

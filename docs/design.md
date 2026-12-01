@@ -122,13 +122,13 @@ Height tiers (window height in rem; thresholds are minimum heights, calibrated b
 
 | Tier | wide (W1, W2) | narrow (W3, Scroll) | Layout |
 |---|---|---|---|
-| **H1 Full** | >= 47.25 rem | >= 59 rem | Prototype layout. |
-| **H2 Tight** | 46.25 to < 47.25 rem | 57 to < 59 rem | Dock row height 22 px (`size-control-sm`), record overview hidden (the readout stays). |
-| **H3 Compact** | not used (same need as H2) | 50.25 to < 57 rem | Vertical group shows only the selected channel's row with channel tabs 1 to 4; scale strip remains. |
-| **H4 Tabs** | 45 to < 46.25 rem | 45 to < 50.25 rem | The three dock groups become tabs `Vertical | Horizontal | Trigger`, one group visible at a time, same order. The scale strip shows a **trigger summary** (source, slope, level, mode) so the trigger state stays visible; the Trigger tab is one click away. |
+| **H1 Full** | >= 51.25 rem | >= 63.75 rem | Prototype layout. |
+| **H2 Tight** | 50 to < 51.25 rem | 61.25 to < 63.75 rem | Dock row height 22 px (`size-control-sm`), record overview hidden (the readout stays). |
+| **H3 Compact** | not used (same need as H2) | 54 to < 61.25 rem | Vertical group shows only the selected channel's row with channel tabs 1 to 4; scale strip remains. |
+| **H4 Tabs** | 45 to < 50 rem | 45 to < 54 rem | The three dock groups become tabs `Vertical | Horizontal | Trigger`, one group visible at a time, same order. The scale strip shows a **trigger summary** (source, slope, level, mode) so the trigger state stays visible; the Trigger tab is one click away. |
 | **Scroll** | < 45 rem | < 45 rem | Content keeps the floor size inside a scroll container (above). |
 
-These are the final thresholds (they replace the provisional 56 / 50 / 45 rem values). The measured values differ from the early estimates because the W3 dock is 20.9 rem high, not 16.25. Consequence: a 1366 x 768 laptop (48 rem) at W1 or W2 gets H1; at W3 it gets H4 (tabs), because two dock rows plus a two-line status bar do not fit above the 720 px floor.
+These are the thresholds of the M3 recalibration (`specs/scaffold-and-design-system/layout-calibration.md`) plus 1.25 rem for the larger graph gutters (#62, 3.3). Consequence: a 1366 x 768 laptop (48 rem) gets H4 (tabs).
 
 **Known limit:** banners (for example the notifications stack) are not counted in the height thresholds. Near a threshold a visible banner can take height the table did not budget and cause slight scrolling of the content region, even though the window is above the threshold. Toolbar and status bar stay pinned; the screen keeps its minimum size.
 
@@ -157,12 +157,16 @@ Text scale and OS scale are independent: the OS scale changes device pixels per 
 ### 3.3 Scope screen sizing
 
 - The graticule is **10 x 8 divisions with square divisions** (aspect 10:8, locked).
-- Size = the largest 10:8 rectangle that fits the stage (the stage is the region minus the gutters: 2 rem left, 2 rem right, 1.25 rem top, 1 rem bottom). Width limited: `min(stage width, 1.25 x stage height)`.
+- Size = the largest 10:8 rectangle that fits the stage (the stage is the region minus the gutters: 2 rem left, 8.5 rem right, 2 rem top, 1.5 rem bottom). Width limited: `min(stage width, 1.25 x stage height)`.
 - **Minimum size 32 rem x 25.6 rem** (512 x 410 px at 100 %; the minimum is in rem, so at 150 % text it is 768 x 614 px). There is no maximum; it grows to 4K.
 - **Never clipped:** at every window size at or above the content floor (3.2) the whole screen, frame included, lies inside the stage. Below the floor the stage scrolls instead.
-- Spare space on the long axis is empty stage background, centred.
+- Spare space on the long axis is empty stage background, centred. Horizontally the screen is centred in the whole stage and moves left only as far as needed to keep the right gutter (#62).
 - Gutter content (ground markers, trigger markers, FFT axis labels) always lies outside the graticule and never overlaps it.
-- FFT view only (#52): the left and right gutters are `size-gutter-axis` (4 rem) instead of 2 rem, for the axis labels; top and bottom are unchanged.
+- The top gutter is `size-gutter-marker` (2 rem: `size-marker` plus the 8 px hit margin on both sides), so the trigger position handle, its label and its focus ring are never clipped (#62). It is the same in every view, so the graticule does not move when the view changes.
+- Right gutter `size-gutter-level` (8.5 rem: handle box plus the longest trigger level label, 13 characters), in Yt and XY. Bottom gutter `size-gutter-marker-bottom` (1.5 rem) in every view; the X-axis ground marker has a 4 px hit margin above and below (24 px target). (#62)
+- A disabled-reason tooltip of a handle opens inward: right-gutter handle leftwards, bottom-gutter handle upwards (#62).
+- Trigger position label (#62): vertically centred on the handle; right of the handle up to 50 %, left of it above 50 %, so it never reaches past the screen sides. It follows the shown position during drag and keyboard nudges; the disabled-reason tooltip aligns to the same side.
+- FFT view only (#52): the left and right gutters are both `size-gutter-axis` (4 rem), for the axis labels; top and bottom are as above.
 
 ### 3.4 Scope of this step (scaffold) and deferrals
 
@@ -296,7 +300,7 @@ All sizes are rem. Numerics are right-aligned in cells so decimal points line up
 
 ### 5.7 Spacing and size
 
-4 px grid: `space-1..7` = 2, 4, 6, 8, 12, 16, 24 px. Controls: `size-control-sm` 20, `-md` 24, `-lg` 32 px. `size-toolbar` 44, `size-statusbar` 24, `size-sidebar` 344, `size-marker` 16, `size-icon` 16 px. Groups are separated by 1 px borders, not space. Minimum click target 24 x 24 px (20 px only for secondary clear and close).
+4 px grid: `space-1..7` = 2, 4, 6, 8, 12, 16, 24 px. Controls: `size-control-sm` 20, `-md` 24, `-lg` 32 px. `size-toolbar` 44, `size-statusbar` 24, `size-sidebar` 344, `size-marker` 16, `size-icon` 16, `size-gutter-marker` 32, `size-gutter-marker-bottom` 24, `size-gutter-level` 136, `size-gutter-axis` 64 px. Groups are separated by 1 px borders, not space. Minimum click target 24 x 24 px (20 px only for secondary clear and close).
 
 ### 5.8 Shape, elevation, motion, layers
 

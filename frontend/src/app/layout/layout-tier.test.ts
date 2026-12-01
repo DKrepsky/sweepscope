@@ -52,10 +52,10 @@ describe('layoutTierFor', () => {
   });
 
   it.each([
-    [50, 'h1'],
-    [49.99, 'h2'],
-    [48.75, 'h2'],
-    [48.74, 'h4'],
+    [51.25, 'h1'],
+    [51.24, 'h2'],
+    [50, 'h2'],
+    [49.99, 'h4'],
     [45, 'h4'],
     [44.99, 'scroll'],
   ])('given a wide window %s rem high, when the tier is computed, then it is %s', (rem, tier) => {
@@ -63,12 +63,12 @@ describe('layoutTierFor', () => {
   });
 
   it.each([
-    [62.5, 'h1'],
-    [62.49, 'h2'],
-    [60, 'h2'],
-    [59.99, 'h3'],
-    [52.75, 'h3'],
-    [52.74, 'h4'],
+    [63.75, 'h1'],
+    [63.74, 'h2'],
+    [61.25, 'h2'],
+    [61.24, 'h3'],
+    [54, 'h3'],
+    [53.99, 'h4'],
     [45, 'h4'],
     [44.99, 'scroll'],
   ])('given a narrow window %s rem high, when the tier is computed, then it is %s', (rem, tier) => {

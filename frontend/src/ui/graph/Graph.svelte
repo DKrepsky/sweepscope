@@ -136,24 +136,24 @@
   .gutter.left {
     inset-block: 0;
     inset-inline-end: 100%;
-    inline-size: calc(var(--ss-space-7) + var(--ss-space-4));
+    inline-size: var(--ss-size-gutter-marker);
   }
 
   .gutter.right {
     inset-block: 0;
     inset-inline-start: 100%;
-    inline-size: calc(var(--ss-space-7) + var(--ss-space-4));
+    inline-size: var(--ss-size-gutter-level);
   }
 
   .gutter.bottom {
     inset-inline: 0;
     inset-block-start: 100%;
-    block-size: calc(var(--ss-space-6) + var(--ss-space-2));
+    block-size: var(--ss-size-gutter-marker-bottom);
   }
 
   .gutter.top {
     inset-inline: 0;
     inset-block-end: 100%;
-    block-size: calc(var(--ss-space-6) + var(--ss-space-2));
+    block-size: var(--ss-size-gutter-marker);
   }
 </style>

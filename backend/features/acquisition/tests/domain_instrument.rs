@@ -319,6 +319,34 @@ fn given_a_trigger_level_when_stepped_then_it_moves_0_2_division() {
 }
 
 #[test]
+fn given_a_level_at_zero_when_stepped_up_three_times_and_down_three_times_then_the_level_is_exactly_zero() {
+    let mut instrument = ready_instrument();
+
+    for _ in 0..3 {
+        instrument.step(SettingTarget::TriggerLevel, 1).unwrap();
+    }
+    for _ in 0..3 {
+        instrument.step(SettingTarget::TriggerLevel, -1).unwrap();
+    }
+
+    assert_eq!(instrument.setup().unwrap().trigger.level_volts, 0.0);
+}
+
+#[test]
+fn given_a_level_at_zero_when_stepped_down_three_times_and_up_three_times_then_the_level_is_not_negative_zero() {
+    let mut instrument = ready_instrument();
+
+    for _ in 0..3 {
+        instrument.step(SettingTarget::TriggerLevel, -1).unwrap();
+    }
+    for _ in 0..3 {
+        instrument.step(SettingTarget::TriggerLevel, 1).unwrap();
+    }
+
+    assert!(instrument.setup().unwrap().trigger.level_volts.is_sign_positive());
+}
+
+#[test]
 fn given_changed_settings_when_reset_then_the_defaults_return() {
     let caps = capabilities();
     let mut instrument = ready_instrument();

@@ -111,6 +111,9 @@
   --ss-size-marker:     1rem;     /* 16 */
   --ss-size-icon:       1rem;     /* 16 */
   --ss-size-gutter-axis: 4rem;  /* 64  room beside a graph with axis labels */
+  --ss-size-gutter-marker: 2rem;  /* 32  room above a graph for a marker handle */
+  --ss-size-gutter-marker-bottom: 1.5rem;  /* 24  room below a graph for an axis marker */
+  --ss-size-gutter-level: 8.5rem;  /* 136 room beside a graph for a handle with a value label */
 
   /* Shape */
   --ss-radius-none: 0;
