@@ -145,7 +145,7 @@
     <span class="tag">{@render tag()}</span>
   {/if}
   {#if showReason}
-    <span class="reason" class:flipped role="tooltip" id={reasonId}>{disabledReason}</span>
+    <span class="reason" role="tooltip" id={reasonId}>{disabledReason}</span>
   {/if}
 </div>
 

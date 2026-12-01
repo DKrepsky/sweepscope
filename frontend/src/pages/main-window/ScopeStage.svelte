@@ -265,6 +265,7 @@
     --gutter-bottom: var(--ss-size-gutter-marker-bottom);
     --gutter-start: var(--ss-size-gutter-marker);
     --gutter-end: var(--ss-size-gutter-level);
+    --graph-gutter-right: var(--gutter-end);
     position: relative;
     display: grid;
     grid-template-columns: minmax(var(--gutter-start), 1fr) auto minmax(var(--gutter-end), 1fr);

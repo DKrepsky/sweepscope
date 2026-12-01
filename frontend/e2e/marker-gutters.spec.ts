@@ -5,6 +5,7 @@ import { emit } from './support/tauri-stub';
 
 // Handles and labels stay whole in the gutters around the screen (#62). Design: design-spec.md in docs/specs/62-*.
 
+const STAGE_SELECTOR = '[data-region="scope"]';
 const REM = (scale: TextScale) => (16 * scale) / 100;
 
 interface Rect {
@@ -114,6 +115,10 @@ async function showYt(page: Page, trigger: YtTrigger): Promise<void> {
   await expect(page.getByRole('slider', { name: 'Trigger position' })).toHaveAttribute(
     'aria-valuenow',
     String(trigger.position),
+  );
+  // The level tag text is rendered after the level value; wait for it, the handle is measured with the tag.
+  await expect(page.locator('[role="slider"][aria-label="Trigger level"] .tag')).toHaveText(
+    trigger.levelTag ?? base.trigger.levelTag,
   );
 }
 
@@ -335,5 +340,19 @@ test.describe('roll and offline states', () => {
       await page.getByRole('slider', { name: 'Trigger position' }).focus();
       await expectReasonInside(page, 'Trigger position');
     }
+  });
+});
+
+test.describe('FFT stage', () => {
+  test('given FFT at 1440 x 1400, when the width limits the screen, then the stage has no hidden horizontal overflow', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1400 });
+    await openMain(page);
+    await showYt(page, { position: 0.5, levelDivisions: 0 });
+    await page.getByRole('button', { name: /FFT/ }).click();
+    await expect(page.locator(`${STAGE_SELECTOR}.axis-labels`)).toBeVisible();
+    const overflow = await page.locator(STAGE_SELECTOR).evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });

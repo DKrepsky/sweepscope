@@ -282,12 +282,12 @@ describe('Marker flipped side', () => {
     ['X ground', { kind: 'ground', axis: 'x' }, 0.25, false],
     ['X ground', { kind: 'ground', axis: 'x' }, 0.75, true],
   ] as const)(
-    'given a disabled %s marker at %s, when focused, then the tooltip carries the flipped class only when %s',
+    'given a disabled %s marker at %s, when focused, then the marker is flipped only when %s and its tooltip is shown',
     async (_handle, props, position, flipped) => {
-      setup({ ...props, position, disabled: true, disabledReason: 'why' });
+      const { marker } = setup({ ...props, position, disabled: true, disabledReason: 'why' });
       await userEvent.tab();
-      const tip = screen.getByRole('tooltip');
-      expect(tip.classList.contains('flipped')).toBe(flipped);
+      expect(marker.classList.contains('flipped')).toBe(flipped);
+      expect(screen.getByRole('tooltip')).toBeInTheDocument();
     },
   );
 });

@@ -1,6 +1,6 @@
 # Implementation spec: Graph handles are cut off at the edges of the display (#62)
 
-Status: draft, awaiting G3
+Status: approved (G3).
 Links: issue #62, `design-spec.md` (parts A to D, approved), `work-plan.md`. No ADR: layout and one rounding fix, no rule is bent.
 
 ## Scope

@@ -1,6 +1,6 @@
 # Design spec: Graph handles are cut off at the edges of the display (#62)
 
-G2: part A (top handle) approved, with the corrections in "Corrections to part A". Parts B, C and D are awaiting approval. (The folder keeps the slug of the first issue title, like the branch.)
+G2: approved, all parts A to D, with the corrections in "Corrections to part A".
 
 ## Goal and user journey
 A bench user reads or drags a handle at the edge of the graph: trigger position (top, Yt), trigger level (right, Yt) or X-axis ground (bottom, XY). Handle and value label must be whole at every position, without covering the graticule.

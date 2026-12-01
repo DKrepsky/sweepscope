@@ -426,3 +426,20 @@ fn given_a_trigger_patch_when_applied_then_slope_and_sweep_change() {
     assert!(change.setup_changed);
     assert_eq!((trigger.slope, trigger.sweep), (Slope::Falling, Sweep::Normal));
 }
+
+#[test]
+fn given_an_autoset_plan_with_a_level_residue_when_applied_then_the_level_is_exactly_zero() {
+    let mut instrument = ready_instrument();
+    let setup = instrument.setup().unwrap().clone();
+    let plan = autoset::Plan {
+        range_index: setup.channels.each_ref().map(|c| c.range_index),
+        position_divs: setup.channels.each_ref().map(|c| c.position_divs),
+        time_base_index: setup.time_base_index,
+        trigger_source: setup.trigger.source,
+        trigger_level_volts: 5.551_115_123_125_783e-17,
+    };
+
+    instrument.autoset_apply(&plan).unwrap();
+
+    assert_eq!(instrument.setup().unwrap().trigger.level_volts, 0.0);
+}
