@@ -8,7 +8,7 @@ import {
   spectrumState,
 } from '../src/app/instrument/test-data';
 import type { Tick } from '../src/api/generated/Tick';
-import { openMain, SCOPE_SCREEN, type TextScale } from './support/app';
+import { openMain, SCOPE_SCREEN } from './support/app';
 import { sine, wireFrame, wireSpectrum } from './support/frames';
 import { emit, ipcLog, sendFrame, sendSpectrumFrame } from './support/tauri-stub';
 
@@ -30,8 +30,8 @@ const options = {
   },
 };
 
-async function open(page: Page, percent: TextScale = 100): Promise<void> {
-  await openMain(page, percent, options);
+async function open(page: Page): Promise<void> {
+  await openMain(page, options);
   await expect.poll(async () => (await ipcLog(page)).some((c) => c.command === 'open_frame_stream')).toBe(true);
   await sendFrame(page, wireFrame({ mask: 0b0011, count: 2501, value: sine }));
   await expect(page.locator('.graph')).toHaveAttribute('data-state', 'live');
@@ -44,8 +44,8 @@ const sendSpectrum = (page: Page, ticksY: Tick[] = DBV, ticksX: Tick[] = FREQ) =
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 
-async function openFft(page: Page, percent: TextScale = 100): Promise<void> {
-  await open(page, percent);
+async function openFft(page: Page): Promise<void> {
+  await open(page);
   await button(page, /FFT/).click();
   await sendSpectrum(page);
   await expect(page.locator('.axis[data-edge="left"] .label')).toHaveCount(9);
@@ -190,17 +190,6 @@ test.describe('#52 FFT axis labels on screen', () => {
         await expect(page.locator('.axis[data-edge="left"]')).toContainText('87.5 mV');
         await expectLabelsPlaced(page);
       });
-    });
-  }
-
-  // In-app text scale at the content floor of 64 x 45 rem; below it the shell scrolls in every view.
-  for (const percent of [125, 150, 200] as const) {
-    test(`given text scale ${percent} % at the content floor, when FFT is shown, then no label is clipped or overlapping`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: (1024 * percent) / 100, height: (720 * percent) / 100 });
-      await openFft(page, percent);
-      await expectLabelsPlaced(page);
     });
   }
 

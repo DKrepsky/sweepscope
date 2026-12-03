@@ -7,23 +7,6 @@ export type HeightTier = 'h1' | 'h2' | 'h3' | 'h4' | 'scroll';
 export interface LayoutTier {
   width: WidthTier;
   height: HeightTier;
-  /** Computed root font size in px: 1 rem. Layout code converts rem to px with it. */
-  rootFontPx: number;
-}
-
-export interface PixelSize {
-  width: number;
-  height: number;
-}
-
-/** Design 3.3: the scope screen never gets smaller than this, whatever the text scale. */
-export const SCREEN_MINIMUM_REM = { width: 32, height: 25.6 } as const;
-
-export function screenMinimumPx(rootFontPx: number): PixelSize {
-  return {
-    width: Math.ceil(SCREEN_MINIMUM_REM.width * rootFontPx),
-    height: Math.ceil(SCREEN_MINIMUM_REM.height * rootFontPx),
-  };
 }
 
 export interface ViewportSize {
@@ -36,11 +19,8 @@ export interface ViewportSource {
   subscribe(listener: (size: ViewportSize) => void): () => void;
 }
 
-interface ScaleSource {
-  subscribe(listener: (percent: number) => void): () => void;
-}
-
-const BASE_FONT_PX = 16;
+/** Design 3.2 thresholds are in rem; the window is measured in px, so one rem is converted with this. */
+const REM_PX = 16;
 
 /** Thresholds of design 3.2, in rem. This is the only place they live. */
 const WIDTH_TIERS: readonly [number, WidthTier][] = [
@@ -70,48 +50,29 @@ function pick<T>(rem: number, tiers: readonly (readonly [number, T])[], fallback
   return tiers.find(([minimum]) => rem >= minimum)?.[1] ?? fallback;
 }
 
-export function layoutTierFor(widthPx: number, heightPx: number, rootFontPx: number): LayoutTier {
-  const width = pick(widthPx / rootFontPx, WIDTH_TIERS, 'scroll');
+export function layoutTierFor(widthPx: number, heightPx: number): LayoutTier {
+  const width = pick(widthPx / REM_PX, WIDTH_TIERS, 'scroll');
   const heights = width === 'w1' || width === 'w2' ? HEIGHT_TIER_REM.wide : HEIGHT_TIER_REM.narrow;
-  return { width, height: pick(heightPx / rootFontPx, heights, 'scroll'), rootFontPx };
+  return { width, height: pick(heightPx / REM_PX, heights, 'scroll') };
 }
 
-export const INITIAL_TIER: LayoutTier = { width: 'w1', height: 'h1', rootFontPx: BASE_FONT_PX };
+export const INITIAL_TIER: LayoutTier = { width: 'w1', height: 'h1' };
 
-const sameTier = (a: LayoutTier, b: LayoutTier) =>
-  a.width === b.width && a.height === b.height && a.rootFontPx === b.rootFontPx;
+const sameTier = (a: LayoutTier, b: LayoutTier) => a.width === b.width && a.height === b.height;
 
 export interface LayoutTierDeps {
   viewport: ViewportSource;
-  /** Text scale in percent; the tier is re-evaluated when it changes (ADR 0005). */
-  textScale: ScaleSource;
 }
 
-export function createLayoutTierStore({ viewport, textScale }: LayoutTierDeps): Readable<LayoutTier> {
+export function createLayoutTierStore({ viewport }: LayoutTierDeps): Readable<LayoutTier> {
   return readable<LayoutTier>(INITIAL_TIER, (set) => {
-    let size: ViewportSize | null = null;
-    let percent = 100;
     let current = INITIAL_TIER;
 
-    const update = () => {
-      if (!size) return;
-      const next = layoutTierFor(size.width, size.height, (BASE_FONT_PX * percent) / 100);
+    return viewport.subscribe((size) => {
+      const next = layoutTierFor(size.width, size.height);
       if (sameTier(next, current)) return;
       current = next;
       set(next);
-    };
-
-    const stopScale = textScale.subscribe((value) => {
-      percent = value;
-      update();
     });
-    const stopViewport = viewport.subscribe((value) => {
-      size = value;
-      update();
-    });
-    return () => {
-      stopScale();
-      stopViewport();
-    };
   });
 }

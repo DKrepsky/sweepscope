@@ -38,7 +38,7 @@ const scripted = (extra: StubOptions['commands'] = {}): StubOptions => ({
 });
 
 async function openMain(page: Page, options: StubOptions = scripted()): Promise<void> {
-  await open(page, 100, options);
+  await open(page, options);
   await expect.poll(async () => (await ipcLog(page)).some((call) => call.command === 'open_frame_stream')).toBe(true);
 }
 
@@ -411,12 +411,15 @@ test.describe('#25 pulse trigger', () => {
     expect(await page.locator('body').innerHTML()).not.toMatch(/video|experimental/i);
   });
 
-  for (const percent of [150, 200] as const) {
-    test(`given 1024 by 720 at ${percent} percent text, when edge and then pulse state is shown, then the Type selector stays on one line inside the dock`, async ({
+  for (const [width, height] of [
+    [683, 480],
+    [512, 360],
+  ] as const) {
+    test(`given a ${width} by ${height} window, when edge and then pulse state is shown, then the Type selector stays on one line inside the dock`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 1024, height: 720 });
-      await open(page, percent, scripted());
+      await page.setViewportSize({ width, height });
+      await open(page, scripted());
       const tabs = page.getByRole('group', { name: 'Dock groups' });
       if (await tabs.count()) await showTriggerGroup(page);
       for (const pulse of [false, true]) {
@@ -515,10 +518,9 @@ test.describe('#27 roll mode availability', () => {
         expect(overflow).toBeLessThanOrEqual(0);
         if (width === 1024) {
           const drawer = await page.getByRole('button', { name: 'Measurements drawer' }).boundingBox();
-          const settings = await button(page, 'Settings').boundingBox();
-          expect((drawer?.x ?? 0) + (drawer?.width ?? 0)).toBeLessThanOrEqual(settings?.x ?? 0);
+          expect((drawer?.x ?? 0) + (drawer?.width ?? 0)).toBeLessThanOrEqual(width);
         }
-        for (const name of [/^File/, 'Screenshot', 'Settings']) {
+        for (const name of [/^File/, 'Screenshot']) {
           const box = await button(page, name).boundingBox();
           expect(box && box.x + box.width).toBeLessThanOrEqual(width);
         }

@@ -42,7 +42,6 @@ function renderStage(patch: Patch = {}) {
       roll: { ...model.roll, ...patch.roll },
       dots: false,
       actions,
-      rootFontPx: 16,
     },
   });
   return { actions, container, user: userEvent.setup() };

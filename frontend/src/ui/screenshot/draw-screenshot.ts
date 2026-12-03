@@ -64,7 +64,7 @@ const MONO = tokens['font-mono'];
 const CURSOR_DASH = [6, 4];
 const TAG_PADDING = 4;
 const TEXT_SIZE = 12;
-/** The scale tag of the screen at text scale 100 %. */
+/** The scale tag of the screen. */
 const TAG = { inset: 6, padX: 6, padY: 2, border: 1, size: 11 };
 const BOLD = 650;
 

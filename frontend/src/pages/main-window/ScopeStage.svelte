@@ -19,7 +19,6 @@
   import Button from '../../ui/button/Button.svelte';
   import Graph from '../../ui/graph/Graph.svelte';
   import type { GraphFrame } from '../../ui/graph/graph-frame';
-  import { screenMinimumPx } from '../../app/layout';
   import { fitScreen } from '../../ui/graph/fit-screen';
   import Marker from '../../ui/marker/Marker.svelte';
   import ScreenNote from '../../ui/screen-note/ScreenNote.svelte';
@@ -40,8 +39,6 @@
     /** Wins over `dots` when given: the badge names the mode. */
     interpolation?: Interpolation;
     actions: MainWindowActions;
-    /** 1 rem in px (layout store): the screen minimum is in rem. */
-    rootFontPx: number;
     /** Milliseconds; persistence ghosts age by it, only while acquisition runs. */
     clock?: () => number;
   }
@@ -57,7 +54,6 @@
     dots,
     interpolation,
     actions: windowActions,
-    rootFontPx,
     clock = () => performance.now(),
   }: Props = $props();
 
@@ -74,11 +70,7 @@
   let screenArea = $state({ width: 0, height: 0 });
   let measure: HTMLElement;
 
-  const screen = $derived.by(() => {
-    const minimum = screenMinimumPx(rootFontPx);
-    const fitted = fitScreen(screenArea, rootFontPx);
-    return { width: Math.max(fitted.width, minimum.width), height: Math.max(fitted.height, minimum.height) };
-  });
+  const screen = $derived(fitScreen(screenArea));
   const enabled = $derived(channels.filter((channel) => channel.enabled));
   const groundMarkers = $derived(
     view === 'yt' ? enabled : view === 'xy' ? enabled.filter((channel) => channel.number === views.xy.y) : [],

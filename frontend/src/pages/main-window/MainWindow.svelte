@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Readable } from 'svelte/store';
-  import { heightCollapse, screenMinimumPx, type LayoutTier } from '../../app/layout';
+  import { heightCollapse, type LayoutTier } from '../../app/layout';
   import type { Notification } from '../../app/notifications';
   import type { MainWindowActions, MainWindowModel } from '../../app/main-window';
-  import type { TextScalePercent } from '../../app/text-scale';
   import Banner from '../../ui/banner/Banner.svelte';
   import Button from '../../ui/button/Button.svelte';
+  import { SCREEN_MINIMUM_PX } from '../../ui/graph/fit-screen';
   import Toast from '../../ui/toast/Toast.svelte';
   import CalibrationDialog from './CalibrationDialog.svelte';
   import FrontPanelDock from './FrontPanelDock.svelte';
@@ -21,31 +21,26 @@
     model: Readable<MainWindowModel>;
     actions: MainWindowActions;
     tier: Readable<LayoutTier>;
-    textScale: Readable<TextScalePercent>;
     notifications: Readable<Notification[]>;
     onnotificationdismiss: (id: number) => void;
-    ontextscale: (percent: TextScalePercent) => void;
   }
 
   const {
     model: modelStore,
     actions: windowActions,
     tier: tierStore,
-    textScale: textScaleStore,
     notifications: notificationsStore,
     onnotificationdismiss,
-    ontextscale,
   }: Props = $props();
 
   const MAX_BANNERS = 2;
 
   const model = $derived($modelStore);
   const tier = $derived($tierStore);
-  const textScale = $derived($textScaleStore);
   const notifications = $derived($notificationsStore);
   const collapse = $derived(heightCollapse(tier.height));
   // Gutters above and below the screen are 2 + 1.5 rem (design #62, tokens size-gutter-marker and -bottom).
-  const stageMinimumPx = $derived(screenMinimumPx(tier.rootFontPx).height + 3.5 * tier.rootFontPx);
+  const STAGE_MINIMUM_PX = SCREEN_MINIMUM_PX.height + 56;
 
   const compact = $derived(tier.width === 'w3' || tier.width === 'scroll');
   let drawerRequested = $state(false);
@@ -76,7 +71,7 @@
     data-testid="main-window"
     data-width-tier={tier.width}
     data-height-tier={tier.height}
-    style:--stage-min-block="{stageMinimumPx}px"
+    style:--stage-min-block="{STAGE_MINIMUM_PX}px"
   >
     <Toolbar
       toolbar={model.toolbar}
@@ -88,7 +83,6 @@
       runLabels={!compact}
       drawerButton={compact}
       {drawerOpen}
-      {textScale}
       ontogglerun={windowActions.toggleRun}
       onforce={windowActions.forceTrigger}
       onarmsingle={windowActions.armSingle}
@@ -101,7 +95,6 @@
       onstoprecording={windowActions.stopRecording}
       ontogglecursors={windowActions.toggleCursors}
       ontoggledrawer={() => (drawerRequested = !drawerRequested)}
-      {ontextscale}
       onfile={(action) => windowActions[action]()}
     />
     <div class="content" data-region="content">
@@ -127,7 +120,6 @@
               showOverview={collapse.recordOverview}
             />
             <ScopeStage
-              rootFontPx={tier.rootFontPx}
               graph={model.graph}
               channels={model.channels}
               trigger={model.trigger}

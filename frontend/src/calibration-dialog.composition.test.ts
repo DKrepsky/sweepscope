@@ -6,12 +6,11 @@ import { createFakeClient } from './api';
 import { createLiveApp } from './app/main-window';
 import type { LayoutTier } from './app/layout';
 import { stateSnapshot } from './app/instrument/test-data';
-import type { TextScalePercent } from './app/text-scale';
 import MainWindow from './pages/main-window/MainWindow.svelte';
 import { createRecordingContext } from './ui/graph/recording-context';
 
 // The real stack as main.ts composes it, with the fake backend client playing the calibration session.
-const tier: LayoutTier = { width: 'w1', height: 'h1', rootFontPx: 16 };
+const tier: LayoutTier = { width: 'w1', height: 'h1' };
 
 beforeEach(() => {
   window.matchMedia = (() => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never;
@@ -43,10 +42,8 @@ async function openWindow() {
       model: app.model,
       actions: app.model,
       tier: writable(tier),
-      textScale: writable<TextScalePercent>(100),
       notifications: writable([]),
       onnotificationdismiss: () => {},
-      ontextscale: () => {},
     },
   });
   return { client, app };

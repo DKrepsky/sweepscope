@@ -35,10 +35,8 @@ export function renderToolbar(
       runLabels: true,
       drawerButton: false,
       drawerOpen: false,
-      textScale: 100,
       onforce: () => {},
       ontoggledrawer: () => {},
-      ontextscale: () => {},
       ...calls,
     },
   });

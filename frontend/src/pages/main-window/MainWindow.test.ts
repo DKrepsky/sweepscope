@@ -1,22 +1,21 @@
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { get, writable, type Readable } from 'svelte/store';
+import { writable, type Readable } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LayoutTier } from '../../app/layout';
 import type { Notification } from '../../app/notifications';
 import { createMockMainWindow, type MainWindowModel } from '../../app/main-window';
-import { createTextScaleStore, setTextScale, type TextScalePercent } from '../../app/text-scale';
 import { createRecordingContext } from '../../ui/graph/recording-context';
 import MainWindow from './MainWindow.svelte';
 import { spyActions } from './test-support';
 
 const tiers = {
-  w1: { width: 'w1', height: 'h1', rootFontPx: 16 },
-  w2: { width: 'w2', height: 'h1', rootFontPx: 16 },
-  w3: { width: 'w3', height: 'h1', rootFontPx: 16 },
-  h2: { width: 'w1', height: 'h2', rootFontPx: 16 },
-  h3: { width: 'w1', height: 'h3', rootFontPx: 16 },
-  h4: { width: 'w3', height: 'h4', rootFontPx: 16 },
+  w1: { width: 'w1', height: 'h1' },
+  w2: { width: 'w2', height: 'h1' },
+  w3: { width: 'w3', height: 'h1' },
+  h2: { width: 'w1', height: 'h2' },
+  h3: { width: 'w1', height: 'h3' },
+  h4: { width: 'w3', height: 'h4' },
 } satisfies Record<string, LayoutTier>;
 
 beforeEach(() => {
@@ -27,7 +26,6 @@ beforeEach(() => {
 function renderShell(
   tier: LayoutTier,
   overrides: {
-    ontextscale?: (p: TextScalePercent) => void;
     notifications?: Readable<Notification[]>;
     model?: Readable<MainWindowModel>;
   } = {},
@@ -35,17 +33,38 @@ function renderShell(
   const props = {
     model: createMockMainWindow(),
     tier: writable(tier),
-    textScale: writable<TextScalePercent>(100),
     notifications: writable<Notification[]>([]),
     onnotificationdismiss: () => {},
     actions: spyActions(),
-    ontextscale: () => {},
     ...overrides,
   };
   return { ...render(MainWindow, { props }), tier: props.tier };
 }
 
 const drawerButton = () => screen.queryByRole('button', { name: 'Measurements drawer' });
+
+describe('MainWindow toolbar', () => {
+  it('given tier w1, when rendered, then there is no Settings button and no Text size control', () => {
+    renderShell(tiers.w1);
+
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+    expect(screen.queryByText('Text size')).toBeNull();
+  });
+
+  it('given tier w1, when rendered, then Screenshot is the last toolbar button', () => {
+    renderShell(tiers.w1);
+
+    const buttons = within(screen.getByRole('toolbar')).getAllByRole('button');
+    expect(buttons.at(-1)).toHaveAccessibleName('Screenshot');
+  });
+
+  it('given a tier with the drawer, when rendered, then Measurements drawer is the last toolbar button', () => {
+    renderShell(tiers.w3);
+
+    const buttons = within(screen.getByRole('toolbar')).getAllByRole('button');
+    expect(buttons.at(-1)).toHaveAccessibleName('Measurements drawer');
+  });
+});
 
 describe('MainWindow tiers', () => {
   it('given a tier, when rendered, then the root carries the width and height tier attributes', () => {
@@ -105,69 +124,12 @@ describe('MainWindow tiers', () => {
 });
 
 describe('MainWindow behaviour', () => {
-  it('given the text-scale control, when 150 is selected, then SaveUiState is sent and the root font is applied', async () => {
-    const send = vi.fn(async () => undefined);
-    const client = { send } as never;
-    const applyRootFontPercent = vi.fn();
-    const store = createTextScaleStore({ client, applyRootFontPercent });
-    const user = userEvent.setup();
-    const { container } = render(MainWindow, {
-      props: {
-        model: createMockMainWindow(),
-        tier: writable(tiers.w1),
-        textScale: store,
-        notifications: writable<Notification[]>([]),
-        onnotificationdismiss: () => {},
-        actions: spyActions(),
-        ontextscale: (percent: TextScalePercent) => void setTextScale(store, percent),
-      },
-    });
-
-    await user.click(within(container).getByRole('button', { name: 'Settings' }));
-    await user.click(screen.getByRole('button', { name: '150 %' }));
-
-    await vi.waitFor(() => expect(applyRootFontPercent).toHaveBeenCalledWith(150));
-    expect(send).toHaveBeenCalledWith('save_ui_state', expect.anything());
-    expect(get(store)).toBe(150);
-  });
-
-  it('given the Settings button, when it is activated, then focus moves into the popover', async () => {
-    const user = userEvent.setup();
-    renderShell(tiers.w1);
-
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
-
-    expect(screen.getByRole('dialog', { name: 'Settings' })).toHaveFocus();
-  });
-
-  it('given the Settings popover open with focus on the opener, when Escape is pressed, then it closes', async () => {
-    const user = userEvent.setup();
-    renderShell(tiers.w1);
-    const opener = screen.getByRole('button', { name: 'Settings' });
-    await user.click(opener);
-    opener.focus();
-
-    await user.keyboard('{Escape}');
-
-    expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
-  });
-
-  it('given the Settings popover with focus inside, when Escape closes it, then focus returns to the Settings button', async () => {
-    const user = userEvent.setup();
-    renderShell(tiers.w1);
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
-
-    await user.keyboard('{Escape}');
-
-    expect(screen.getByRole('button', { name: 'Settings' })).toHaveFocus();
-  });
-
   it('given an error notification, when rendered, then it is announced as an alert', () => {
     renderShell(tiers.w1, {
-      notifications: writable<Notification[]>([{ id: 1, kind: 'error', text: 'Could not save text size' }]),
+      notifications: writable<Notification[]>([{ id: 1, kind: 'error', text: 'Could not save the setup' }]),
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not save text size');
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not save the setup');
   });
 
   it('given two notifications, when rendered, then both show with the first one on top', () => {

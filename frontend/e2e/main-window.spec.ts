@@ -1,9 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { connectionSnapshot, displayState } from '../src/app/instrument/test-data';
 import { collectErrors, openMain } from './support/app';
-import { emit, ipcLog } from './support/tauri-stub';
+import { emit, ipcLog, stubTauri } from './support/tauri-stub';
 
 const ORDER = ['toolbar', 'scope', 'scale-strip', 'vertical', 'horizontal', 'trigger', 'sidebar', 'status'];
+
+const htmlFontSize = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
 
 test.describe('main window shell', () => {
   test('given the shell, when Tab is pressed from the page start, then focus visits the regions in the order of design 10.4', async ({
@@ -61,50 +63,7 @@ test.describe('main window shell', () => {
     await expect(page.getByText('Illustrative numbers (placeholders)')).toHaveCount(0);
   });
 
-  test('given the Settings popover, when opened, then it lists the four scales with the current one pressed', async ({
-    page,
-  }) => {
-    await openMain(page, 125);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    for (const label of ['100 %', '125 %', '150 %', '200 %'])
-      await expect(page.getByRole('button', { name: label })).toBeVisible();
-    await expect(page.getByRole('button', { name: '125 %' })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('given the Settings popover opened from its button, when Escape is pressed with focus still on the button, then it closes', async ({
-    page,
-  }) => {
-    await openMain(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
-  });
-
-  test('given the Settings popover, when focus is moved inside and Escape is pressed, then it closes', async ({
-    page,
-  }) => {
-    await openMain(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: '100 %' }).focus();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
-  });
-
-  test('given text scale 150 chosen, when the page reloads (restart), then 150 % is restored from the stored state', async ({
-    page,
-  }) => {
-    await openMain(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: '150 %' }).click();
-    await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe('150%');
-    await page.reload();
-    await expect(page.getByTestId('main-window')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe('150%');
-    const calls = await ipcLog(page);
-    expect(calls[0]).toMatchObject({ command: 'load_ui_state', args: { namespace: 'app.text-scale' } });
-  });
-
-  test('given a failing backend, when the app starts, then it falls back to 100 % without errors in the page', async ({
+  test('given a failing backend, when the app starts, then the root font is 16 px without errors in the page', async ({
     page,
   }) => {
     const errors = collectErrors(page);
@@ -118,7 +77,7 @@ test.describe('main window shell', () => {
     });
     await page.goto('/');
     await expect(page.getByTestId('main-window')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.style.fontSize)).toBe('100%');
+    expect(await htmlFontSize(page)).toBe('16px');
     expect(errors.filter((e) => !e.includes('backend down'))).toEqual([]);
   });
 
@@ -160,12 +119,46 @@ test.describe('main window shell', () => {
   test('given the shell, when loaded and exercised, then no console or page errors occur', async ({ page }) => {
     const errors = collectErrors(page);
     await openMain(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1100, height: 700 });
     await page.setViewportSize({ width: 1440, height: 900 });
     expect(errors).toEqual([]);
   });
+
+  test('given the main window, when the toolbar is read, then there is no Settings button and no Text size control', async ({
+    page,
+  }) => {
+    await openMain(page);
+
+    await expect(page.getByRole('button', { name: 'Settings' })).toHaveCount(0);
+    await expect(page.getByText('Text size')).toHaveCount(0);
+  });
+
+  test('given no stored entry, when the app starts, then the computed root font size is 16 px', async ({ page }) => {
+    await openMain(page);
+
+    expect(await htmlFontSize(page)).toBe('16px');
+  });
+
+  for (const percent of [125, 150, 200]) {
+    test(`given a stored app.text-scale entry of ${percent}, when the app starts, then the root font stays 16 px with no message and the entry is not read`, async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await stubTauri(page, {
+        'app.text-scale': { namespace: 'app.text-scale', version: 1, json: JSON.stringify({ percent }) },
+      });
+      await page.goto('/');
+      await expect(page.getByTestId('main-window')).toBeVisible();
+
+      expect(await htmlFontSize(page)).toBe('16px');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await expect(page.locator('.toasts')).toHaveCount(0);
+      expect(errors).toEqual([]);
+      expect(await ipcLog(page)).not.toContainEqual(
+        expect.objectContaining({ command: 'load_ui_state', args: { namespace: 'app.text-scale' } }),
+      );
+    });
+  }
 
   test('given every control in the shell, when checked, then it has an accessible name', async ({ page }) => {
     await openMain(page);

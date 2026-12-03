@@ -9,7 +9,7 @@ import { emit, ipcLog, sendFrame, type StubOptions } from './support/tauri-stub'
 /** M2 (#13 to #20) against the IPC stub: cursors, measurements, File menu, shortcuts and toasts. */
 
 async function openMain(page: Page, options: StubOptions = {}): Promise<void> {
-  await open(page, 100, options);
+  await open(page, options);
   await expect.poll(async () => (await ipcLog(page)).some((call) => call.command === 'open_frame_stream')).toBe(true);
 }
 

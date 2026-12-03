@@ -340,7 +340,7 @@ mod tests {
         UiStateEntry {
             namespace: namespace.into(),
             version: 1,
-            json: "{\"percent\":100}".into(),
+            json: "{\"value\":1}".into(),
         }
     }
 
@@ -364,14 +364,14 @@ mod tests {
     #[test]
     fn given_a_saved_entry_when_loaded_through_the_handlers_then_it_round_trips() {
         let (bus, _module) = settings_bus();
-        save_ui_state_with(&bus, entry("app.text-scale")).expect("save");
-        let loaded = load_ui_state_with(&bus, "app.text-scale".into());
-        assert_eq!(loaded, Ok(Some(entry("app.text-scale"))));
+        save_ui_state_with(&bus, entry("app.example")).expect("save");
+        let loaded = load_ui_state_with(&bus, "app.example".into());
+        assert_eq!(loaded, Ok(Some(entry("app.example"))));
     }
 
     #[test]
     fn given_a_handler_error_when_serialised_for_the_webview_then_it_has_category_and_message_without_paths() {
-        let error = load_ui_state_with(&Bus::new(), "app.text-scale".into()).expect_err("no handler registered");
+        let error = load_ui_state_with(&Bus::new(), "app.example".into()).expect_err("no handler registered");
 
         let json = serde_json::to_value(&error).expect("serialise");
         assert_eq!(error.category, ErrorCategory::Fatal);

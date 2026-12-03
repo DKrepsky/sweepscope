@@ -10,7 +10,6 @@ export const AXIS_GUTTER = 64;
 const AXIS_GAP_BELOW = 24;
 export const AXIS_LEVEL_GAP = 8;
 export const AXIS_FREQUENCY_GAP = 2;
-/** Like every size here, independent of the in-app text scale. */
 export const AXIS_TEXT_SIZE = 11;
 const LABEL_COLUMN = 160;
 

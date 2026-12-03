@@ -3,7 +3,6 @@ import { get, writable } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notification } from '../../app/notifications';
 import { createMockMainWindow, type MainWindowModel } from '../../app/main-window';
-import type { TextScalePercent } from '../../app/text-scale';
 import { createRecordingContext } from '../../ui/graph/recording-context';
 import MainWindow from './MainWindow.svelte';
 import { spyActions } from './test-support';
@@ -37,12 +36,10 @@ function renderWith(on: boolean) {
   const view = render(MainWindow, {
     props: {
       model: { subscribe: model.subscribe },
-      tier: writable({ width: 'w1', height: 'h1', rootFontPx: 16 } as const),
-      textScale: writable<TextScalePercent>(100),
+      tier: writable({ width: 'w1', height: 'h1' } as const),
       notifications: writable<Notification[]>([]),
       onnotificationdismiss: () => {},
       actions: spyActions(),
-      ontextscale: () => {},
     },
   });
   return { ...view, update: (next: boolean) => model.set(withAlias(base, next)) };

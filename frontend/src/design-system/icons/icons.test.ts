@@ -12,7 +12,6 @@ const designSet = [
   'reference',
   'save',
   'screenshot',
-  'settings',
   'minus',
   'plus',
   'chevron',
