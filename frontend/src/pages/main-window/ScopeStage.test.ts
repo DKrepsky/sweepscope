@@ -52,7 +52,6 @@ function renderStage(patch: StagePatch = {}) {
       dots: false,
       interpolation: patch.interpolation,
       actions,
-      rootFontPx: 16,
     },
   });
   return actions;

@@ -15,7 +15,10 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - Drive the window with `xdotool` + screenshots: a script-injection bridge (vite plugin eval) was refused by the permission classifier (#55); do not retry it. Read button coordinates from a fresh full screenshot (Pulse state shifts the dock). Click by `mousemove`, then `click`.
 - Useful invokes: `set_running{running:true}` (app starts stopped), `get_snapshot`, `use_simulator{enabled}` (unplug/replug), `step_setting{target:{kind:'timeBase'|'range',channel},direction}`, `set_channel{channel,patch:{probe}}`.
 - WebKitGTK can leave a 2 px focus-colour line at a marker label after blur (on main too, handed off at #62): not a new bug.
-- Check a layout move did not change tooltip or handle placement by dumping rects on both commits (`git archive` the old one) and diffing.
+- Layout changes: dump rects in the browser on both commits (`git archive` the old one) and diff; in the real window, pixel-diff both (`import -crop ... +repage`, `compare -metric AE`). Only measurement pins write `settings.json`.
+- Before launching the app, check in an earlier call that vite listens (else "Connection refused" page). Window origin under openbox: client at +1+22 after `windowmove 0 0`.
+- Tooltips flip at the window edge only (#64), not at scroll containers; WebKit keeps the pin `+` sidebar overflow. BUG numbers: next free is above 43.
+- "No scrollbar appears" in WebKitGTK: overlay bars fade, so burst `import` crops right after hover and prove the method on a known case.
 - Screenshots lag input by one call: capture in a separate call, and do not judge a drag from the first shot. Under load the window can take minutes.
 - Before/after on the same binary: `git archive main frontend` into scratch, symlink `node_modules`, set vite `server.fs.strict=false`, serve it on the devUrl port.
 - Capture: `import -window root` on the Xvfb display only (`-crop`, then `convert -scale`). Native Save dialog: `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, ctrl+a, absolute path, Return; keys sent before focus hit the main window. Resize: `xdotool windowsize <id> 1024 720`. OS scale: `GDK_SCALE=2` on a bigger Xvfb.
@@ -34,7 +37,7 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - Real disabled reasons are long (`domain/view.rs`): test tooltips with them, not short stand-ins.
 - `page.clock` does not drive Svelte timers; time toasts inside the page (MutationObserver). Transitions: wait 200 ms before reading colours. axe flags of disabled/dim controls are excluded.
 - Modal `<dialog>`: Tab may go to body; assert it never reaches the page behind. To check PNG text wrap `fillText` and decode `save_screenshot` args (`fft-axis-labels.spec.ts`).
-- Weak spots: toolbar overflow (scrollWidth vs clientWidth at 1024 and 1440, Yt/roll/FFT/XY), dock at 720 px high uses channel tabs, 150/200 % text enters the scroll tier, marker alignment against canvas centre, stale data while stopped. Rerun `tiers.spec.ts` after dock or toolbar changes. Screen minimum is measured against `[data-region="scope"]`.
+- Weak spots: toolbar overflow (scrollWidth vs clientWidth at 1024 and 1440, Yt/roll/FFT/XY), dock at 720 px high uses channel tabs, below 1024x720 is the scroll tier (one text size since #64), marker alignment against canvas centre, stale data while stopped. Rerun `tiers.spec.ts` after dock or toolbar changes. Screen minimum is measured against `[data-region="scope"]`.
 - Known, pre-existing: 1024x720 Horizontal tab in FFT and XY (#56; Yt fits since #55). The snapshot's revision-0 slices are dropped by `createSlice` (initial display state: no automatic note until the mode changes), invisible to the stub: check start-up state in the real app. Trigger tab scroll in WebKitGTK: unconfirmed whether pre-existing (`main` was not run).
 
 ## CLI and packages

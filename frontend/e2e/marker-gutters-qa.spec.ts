@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { instrumentState } from '../src/app/instrument/test-data';
-import { box, openMain, SCOPE_SCREEN, type TextScale } from './support/app';
+import { box, openMain, SCOPE_SCREEN } from './support/app';
 import { emit, type IpcCall } from './support/tauri-stub';
 
 // QA cases for #62 that marker-gutters.spec.ts does not cover: pointer drags, the Y ground handle, the backend's real
@@ -102,9 +102,9 @@ async function hold(page: Page, name: string, to: { x: number; y: number }): Pro
   await page.mouse.move(to.x, to.y, { steps: 4 });
 }
 
-async function openAt(page: Page, width: number, height: number, scale: TextScale = 100): Promise<void> {
+async function openAt(page: Page, width: number, height: number): Promise<void> {
   await page.setViewportSize({ width, height });
-  await openMain(page, scale);
+  await openMain(page);
 }
 
 async function selectView(page: Page, name: 'Yt' | 'XY' | 'FFT'): Promise<void> {
@@ -181,15 +181,14 @@ for (const [width, height] of [
 }
 
 test.describe('Y ground handle (left gutter)', () => {
-  for (const [width, height, scale] of [
-    [1024, 720, 100],
-    [1440, 1400, 100],
-    [1536, 1080, 150],
+  for (const [width, height] of [
+    [1024, 720],
+    [1440, 1400],
   ] as const) {
-    test(`given Yt at ${width} x ${height} (${scale} %), when CH1 ground is at bottom, centre and top and focused, then it passes`, async ({
+    test(`given Yt at ${width} x ${height}, when CH1 ground is at bottom, centre and top and focused, then it passes`, async ({
       page,
     }) => {
-      await openAt(page, width, height, scale);
+      await openAt(page, width, height);
       for (const groundDivisions of [-4, 0, 4]) {
         await show(page, { groundDivisions });
         await page.locator(slider(Y_GROUND)).focus();
@@ -205,16 +204,15 @@ test.describe('disabled reasons with the backend texts', () => {
     { position: 0.5, levelDivisions: 0, groundDivisions: 0 },
     { position: 1, levelDivisions: 4, groundDivisions: 4 },
   ];
-  for (const [width, height, scale] of [
-    [1024, 720, 100],
-    [1440, 1400, 100],
-    [1536, 1080, 150],
+  for (const [width, height] of [
+    [1024, 720],
+    [1440, 1400],
   ] as const) {
     for (const reason of [ROLL, OFFLINE]) {
-      test(`given ${width} x ${height} (${scale} %) and the reason "${reason.slice(0, 20)}", when every handle is focused at both ends and the middle, then each reason is inside the stage`, async ({
+      test(`given ${width} x ${height} and the reason "${reason.slice(0, 20)}", when every handle is focused at both ends and the middle, then each reason is inside the stage`, async ({
         page,
       }) => {
-        await openAt(page, width, height, scale);
+        await openAt(page, width, height);
         for (const view of ['Yt', 'XY'] as const) {
           for (const end of ENDS) {
             await show(page, { ...end, disabled: reason });
@@ -283,16 +281,15 @@ test.describe('view geometry', () => {
     });
   }
 
-  for (const [width, height, scale] of [
-    [1024, 720, 100],
-    [1440, 1400, 100],
-    [1536, 1580, 150],
-    [2880, 2800, 200],
+  for (const [width, height] of [
+    [1024, 720],
+    [1440, 1400],
+    [1024, 1053],
   ] as const) {
-    test(`given ${width} x ${height} (${scale} %), when Yt, FFT, XY and Yt are shown in turn, then no view has hidden sideways overflow and the level handle returns whole`, async ({
+    test(`given ${width} x ${height}, when Yt, FFT, XY and Yt are shown in turn, then no view has hidden sideways overflow and the level handle returns whole`, async ({
       page,
     }) => {
-      await openAt(page, width, height, scale);
+      await openAt(page, width, height);
       await show(page, { levelDivisions: 4 });
       for (const view of ['Yt', 'FFT', 'XY', 'Yt'] as const) {
         await selectView(page, view);
@@ -312,28 +309,21 @@ test.describe('longest level label with fallback monospace fonts', () => {
     'ui-monospace',
     'monospace',
   ];
-  for (const [width, height, scale] of [
-    [1440, 1400, 100],
-    [1800, 1750, 125],
-    [2160, 2100, 150],
-    [2880, 2800, 200],
-  ] as const) {
-    test(`given a width-limited ${width} x ${height} (${scale} %), when each fallback font draws the longest level label, then it is whole with its ring`, async ({
-      page,
-    }, info) => {
-      await openAt(page, width, height, scale);
-      await show(page, { levelDivisions: 4 });
-      const spare: string[] = [];
-      for (const font of FONTS) {
-        await page.evaluate((value) => document.documentElement.style.setProperty('--ss-font-mono', value), font);
-        const m = await rects(page, LEVEL);
-        spare.push(`${font}: ${(m.stage.right - m.handle.right).toFixed(1)}`);
-        await expectWhole(page, LEVEL);
-      }
-      info.annotations.push({ type: 'spare px beyond the ring', description: spare.join(', ') });
-      console.log(`${info.project.name} ${scale} % spare px beyond the ring: ${spare.join(', ')}`);
-    });
-  }
+  test('given a width-limited 1440 x 1400, when each fallback font draws the longest level label, then it is whole with its ring', async ({
+    page,
+  }, info) => {
+    await openAt(page, 1440, 1400);
+    await show(page, { levelDivisions: 4 });
+    const spare: string[] = [];
+    for (const font of FONTS) {
+      await page.evaluate((value) => document.documentElement.style.setProperty('--ss-font-mono', value), font);
+      const m = await rects(page, LEVEL);
+      spare.push(`${font}: ${(m.stage.right - m.handle.right).toFixed(1)}`);
+      await expectWhole(page, LEVEL);
+    }
+    info.annotations.push({ type: 'spare px beyond the ring', description: spare.join(', ') });
+    console.log(`${info.project.name} spare px beyond the ring: ${spare.join(', ')}`);
+  });
 });
 
 test.describe('disconnect during a drag', () => {
@@ -402,12 +392,16 @@ test.describe('resize and keyboard', () => {
   });
 });
 
-test.describe('smallest window with large text (content scrolls)', () => {
-  for (const scale of [125, 150, 200] as const) {
-    test(`given 1024 x 720 at ${scale} % text, when every handle is at its ends, then each is whole in the stage`, async ({
+test.describe('smallest windows (content scrolls)', () => {
+  for (const [width, height] of [
+    [819, 576],
+    [683, 480],
+    [512, 360],
+  ] as const) {
+    test(`given ${width} x ${height}, when every handle is at its ends, then each is whole in the stage`, async ({
       page,
     }) => {
-      await openAt(page, 1024, 720, scale);
+      await openAt(page, width, height);
       for (const end of [-1, 1]) {
         await show(page, { position: (end + 1) / 2, levelDivisions: 4 * end, groundDivisions: 4 * end });
         for (const name of [POSITION, LEVEL, Y_GROUND]) await expectWhole(page, name);

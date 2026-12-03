@@ -28,7 +28,6 @@ export const icons = {
   reference: grid({ d: 'M2 11c2-6 3-6 5 0s3 6 5 0M13 4h1', dashArray: '2 2' }),
   save: grid(line('M2.5 2.5h9l2 2v9h-11zM5 2.5v4h5v-4M5 13.5v-4h6v4')),
   screenshot: grid(line('M2 5h3l1-2h4l1 2h3v8H2z'), line(circle(8, 8.5, 2.2))),
-  settings: grid(line('M2 4.5h12M2 8h12M2 11.5h12'), { d: 'M5 3v3M10 6.5v3M7 10v3', strokeWidth: 2.5 }),
   minus: grid(line('M4 8h8')),
   plus: grid(line('M4 8h8M8 4v8')),
   chevron: grid(line('M4 6l4 4 4-4')),

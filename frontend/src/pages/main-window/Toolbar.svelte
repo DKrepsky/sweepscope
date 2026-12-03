@@ -1,6 +1,4 @@
 <script lang="ts">
-  import type { TextScalePercent } from '../../app/text-scale';
-  import { textScaleOptions } from '../../app/text-scale';
   import type { FileActions } from '../../app/files';
   import type {
     Availability,
@@ -21,7 +19,6 @@
   import Segmented from '../../ui/segmented/Segmented.svelte';
   import StatusChip from '../../ui/status-chip/StatusChip.svelte';
   import Tooltip from '../../ui/tooltip/Tooltip.svelte';
-  import AnchoredPopover from './AnchoredPopover.svelte';
 
   interface Props {
     toolbar: ToolbarModel;
@@ -34,7 +31,6 @@
     runLabels: boolean;
     drawerButton: boolean;
     drawerOpen: boolean;
-    textScale: TextScalePercent;
     ontogglerun: () => void;
     onforce: () => void;
     onarmsingle: () => void;
@@ -47,7 +43,6 @@
     onstoprecording: () => void;
     ontogglecursors: () => void;
     ontoggledrawer: () => void;
-    ontextscale: (percent: TextScalePercent) => void;
     onfile: (action: keyof FileActions) => void;
   }
 
@@ -61,7 +56,6 @@
     runLabels,
     drawerButton,
     drawerOpen,
-    textScale,
     ontogglerun,
     onforce,
     onarmsingle,
@@ -74,7 +68,6 @@
     onstoprecording,
     ontogglecursors,
     ontoggledrawer,
-    ontextscale,
     onfile,
   }: Props = $props();
 
@@ -113,7 +106,6 @@
     })),
   );
   const chipKind = (kind: ChipKind) => (kind === 'roll' ? 'info' : kind);
-  const scaleOptions = textScaleOptions.map((percent) => ({ id: String(percent), label: `${percent} %` }));
 
   const fileItems = $derived(
     (
@@ -135,7 +127,6 @@
   let persistenceAnchor = $state<{ x: number; y: number } | null>(null);
   let fileAnchor = $state<{ x: number; y: number } | null>(null);
   let fileHost: HTMLElement;
-  let settingsOpen = $state(false);
 
   let persistenceHost: HTMLElement;
 
@@ -159,8 +150,6 @@
     fileAnchor = null;
     onfile(id as keyof FileActions);
   }
-
-  const selectScale = (id: string) => ontextscale(Number(id) as TextScalePercent);
 </script>
 
 {#snippet toolButton(
@@ -329,28 +318,6 @@
       </Button>
     {/if}
   </div>
-
-  <div class="pinned">
-    <span class="anchor">
-      <Button
-        title="Settings"
-        ariaLabel="Settings"
-        pressed={settingsOpen}
-        onclick={() => (settingsOpen = !settingsOpen)}
-      >
-        {#snippet left()}<Icon name="settings" />{/snippet}
-      </Button>
-      {#if settingsOpen}
-        <AnchoredPopover label="Settings" placement="below-end" onclose={() => (settingsOpen = false)}>
-          {#snippet title()}Settings{/snippet}
-          <span class="setting">
-            <span class="ss-caps">Text size</span>
-            <Segmented value={String(textScale)} options={scaleOptions} onchange={selectScale} ariaLabel="Text size" />
-          </span>
-        </AnchoredPopover>
-      {/if}
-    </span>
-  </div>
 </header>
 
 {#if fileAnchor}
@@ -405,26 +372,8 @@
   .grow {
     flex: 1;
   }
-  /* Stays at the right edge of the viewport when the window is narrower than the content floor, so the text size is always reachable. */
-  .pinned {
-    position: sticky;
-    inset-inline-end: 0;
-    z-index: var(--ss-z-overlay);
-    display: flex;
-    align-items: center;
-    align-self: stretch;
-    padding-inline: var(--ss-space-4);
-    margin-inline-end: calc(-1 * var(--ss-space-4));
-    background: var(--ss-color-bg-panel);
-    border-inline-start: var(--ss-border-width) solid var(--ss-color-border-subtle);
-  }
   .anchor {
     position: relative;
     display: inline-flex;
-  }
-  .setting {
-    display: flex;
-    align-items: center;
-    gap: var(--ss-space-4);
   }
 </style>

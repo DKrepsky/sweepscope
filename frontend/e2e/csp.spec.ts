@@ -40,8 +40,8 @@ test.describe('content security policy of the Tauri window', () => {
     page,
   }) => {
     const violations = await openWithCsp(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: '125 %' }).click();
+    await page.getByRole('button', { name: /^Persist/ }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
     await page.waitForTimeout(300);
     expect(violations).toEqual([]);
   });

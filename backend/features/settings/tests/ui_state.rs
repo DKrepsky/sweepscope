@@ -33,16 +33,16 @@ fn load(bus: &Bus, namespace: &str) -> Result<Option<UiStateEntry>, sweepscope_k
 fn given_no_file_when_ui_state_is_loaded_then_none_is_returned() {
     let bus = module_on(&MemoryStorage::default());
 
-    assert_eq!(load(&bus, "app.text-scale"), Ok(None));
+    assert_eq!(load(&bus, "app.example"), Ok(None));
 }
 
 #[test]
 fn given_a_saved_entry_when_loaded_by_a_new_module_instance_then_it_is_equal() {
     let storage = MemoryStorage::default();
-    let saved = entry("app.text-scale", "{\"percent\":125}");
+    let saved = entry("app.example", "{\"value\":1}");
     module_on(&storage).request(SaveUiState(saved.clone())).unwrap();
 
-    let reloaded = load(&module_on(&storage), "app.text-scale");
+    let reloaded = load(&module_on(&storage), "app.example");
 
     assert_eq!(reloaded, Ok(Some(saved)));
 }

@@ -16,7 +16,7 @@ export interface Notification extends NotificationRequest {
   id: number;
 }
 
-export interface Notifications extends Pick<Readable<Notification[]>, 'subscribe'> {
+interface Notifications extends Pick<Readable<Notification[]>, 'subscribe'> {
   notify(request: NotificationRequest): void;
   dismiss(id: number): void;
 }

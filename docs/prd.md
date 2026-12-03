@@ -391,7 +391,7 @@ end-to-end latency from driver return to pixels, and the roll-mode stream.
 - One-gesture operations: drag the trigger marker, scroll to zoom time, shift-scroll for volts/div, double-click to reset.
 - State is visible: running, stopped, armed, triggered, auto, disconnected. No silent failures.
 - No modal dialogs during acquisition.
-- Accessibility: scalable fonts, colour-blind-safe palette, dark theme only, keyboard operation of main controls.
+- Accessibility: colour-blind-safe palette, dark theme only, keyboard operation of main controls.
 
 ### 8.5 Platform and licensing
 

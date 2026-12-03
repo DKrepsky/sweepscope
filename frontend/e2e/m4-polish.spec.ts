@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { connectionSnapshot, instrumentState, recordingState } from '../src/app/instrument/test-data';
-import { openGallery, openMain as open, type TextScale } from './support/app';
+import { openGallery, openMain as open } from './support/app';
 import { emit, ipcLog, tooltipFor, zeroStub, type StubOptions } from './support/tauri-stub';
 import type { InstrumentState } from '../src/api';
 
@@ -41,8 +41,8 @@ const instrumentWith = (
   };
 };
 
-const openMain = async (page: Page, options: StubOptions = {}, percent: TextScale = 100) => {
-  await open(page, percent, { zero: NOT_CALIBRATED, ...options });
+const openMain = async (page: Page, options: StubOptions = {}) => {
+  await open(page, { zero: NOT_CALIBRATED, ...options });
   await expect.poll(async () => (await ipcLog(page)).some((call) => call.command === 'open_frame_stream')).toBe(true);
 };
 const tag = (page: Page) =>
@@ -518,7 +518,8 @@ test.describe('calibration dialog', () => {
   test('given the Done step, when the table is read with the keyboard, then the region is focusable, named, scrollable and the header stays sticky', async ({
     page,
   }) => {
-    await openMain(page, {}, 200);
+    await page.setViewportSize({ width: 720, height: 450 });
+    await openMain(page);
     await toDone(page);
     const region = dialog(page).getByRole('region', { name: /Stored offsets per voltage range and channel/ });
     await expect(region).toHaveAttribute('tabindex', '0');
@@ -537,21 +538,24 @@ test.describe('calibration dialog', () => {
     await expect(dialog(page).getByRole('button', { name: 'Done' })).toBeFocused();
   });
 
-  for (const scale of [100, 200] as const) {
-    test(`given text scale ${scale} percent at the smallest window, when the dialog shows each step, then it stays inside the window and the footer is reachable`, async ({
+  for (const [width, height] of [
+    [1024, 720],
+    [512, 360],
+  ] as const) {
+    test(`given a ${width} x ${height} window, when the dialog shows each step, then it stays inside the window and the footer is reachable`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 1024, height: 720 });
-      await openMain(page, {}, scale);
+      await page.setViewportSize({ width, height });
+      await openMain(page);
       await tag(page).click();
       const inside = async () => {
         const box = await dialog(page).boundingBox();
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.y).toBeGreaterThanOrEqual(0);
-        expect(box!.x + box!.width).toBeLessThanOrEqual(1024);
-        expect(box!.y + box!.height).toBeLessThanOrEqual(720);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height);
         const footer = await dialog(page).locator('footer').boundingBox();
-        expect(footer!.y + footer!.height).toBeLessThanOrEqual(720);
+        expect(footer!.y + footer!.height).toBeLessThanOrEqual(height);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       };
       await inside();
@@ -880,11 +884,11 @@ test.describe('connection item', () => {
     await expect(status(page).getByText(/accuracy/i)).toHaveCount(0);
   });
 
-  test('given a 1024 px window at 200 percent text, when shown, then the connection item and the tag are both visible', async ({
+  test('given a 512 x 360 window, when shown, then the connection item and the tag are both visible', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1024, height: 720 });
-    await openMain(page, {}, 200);
+    await page.setViewportSize({ width: 512, height: 360 });
+    await openMain(page);
     await expect(item(page)).toBeVisible();
     await expect(tag(page)).toBeVisible();
     await expect(status(page).locator('[data-item="renderer"]')).toHaveCount(0);

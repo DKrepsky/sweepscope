@@ -17,6 +17,7 @@
 
 ## Checks
 - Full gate: `npm run check` and `npm test` at the repo root (`frontend/` has no `check`). E2E: `npm --prefix frontend run test:e2e`, about 6 min, run in background, read the log.
+- `cargo deny check` can miss yanked crates with a stale index: run `cargo deny fetch` first.
 - Prettier: run from `frontend/` (`npx prettier --write <paths>`); it does not cover the root README.
 - Load-sensitive e2e (rerun alone with `--workers=1` before calling it a regression): 33 ms frame budget probe in graph.spec, WebKit Toast and tooltip timing, `gallery.spec.ts` StatusChip in WebKit.
 - Clippy limit: 40 lines per function (ESLint too). Run `cargo fmt --all` before clippy.

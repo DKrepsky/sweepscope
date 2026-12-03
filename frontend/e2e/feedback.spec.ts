@@ -1,21 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openGallery, openMain } from './support/app';
-import { stubTauri } from './support/tauri-stub';
 
-/** Makes every save of the UI state fail, so the shell raises its "could not be saved" warning Toast. */
-async function openMainWithFailingSaves(page: Page) {
-  await stubTauri(page);
-  await page.addInitScript(() => {
-    const internals = (window as unknown as { __TAURI_INTERNALS__: { invoke: (c: string, a: unknown) => unknown } })
-      .__TAURI_INTERNALS__;
-    const original = internals.invoke;
-    internals.invoke = async (command: string, args: unknown) => {
-      if (command === 'save_ui_state') throw new Error('disk full');
-      return original(command, args);
-    };
+/** Loads a setup with a warning from File, so the shell raises its warning Toast. */
+async function openMainWithSetupWarning(page: Page) {
+  await openMain(page, {
+    commands: {
+      load_setup: {
+        result: { fileName: 'a.json', warnings: ['CH1 volts/div 3.00 V is not available; kept 1.00 V'] },
+      },
+    },
   });
-  await page.goto('/');
-  await expect(page.getByTestId('main-window')).toBeVisible();
+  await page.getByRole('button', { name: /^File/ }).click();
+  await page.getByRole('menuitem', { name: /Load setup/ }).click();
 }
 
 type ToastTimes = { shownAt: number | null; goneAt: number | null };
@@ -48,13 +44,11 @@ test.describe('Toast timing (spec 11.4), measured in real time with a margin of 
     expect(lifetime).toBeLessThan(4800);
   });
 
-  test('given a warning Toast from a failed text-size save, when it is shown, then it is still there at 7.4 s and gone by 8.8 s', async ({
+  test('given a warning Toast from a setup load, when it is shown, then it is still there at 7.4 s and gone by 8.8 s', async ({
     page,
   }) => {
-    await openMainWithFailingSaves(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: '125 %' }).click();
-    const toast = page.getByText(/could not be saved/);
+    await openMainWithSetupWarning(page);
+    const toast = page.getByText(/3\.00 V is not available/);
     await expect(toast).toBeVisible();
     await page.waitForTimeout(7400);
     await expect(toast).toBeVisible();
@@ -64,10 +58,8 @@ test.describe('Toast timing (spec 11.4), measured in real time with a margin of 
   test('given the warning Toast, when the pointer rests on it, then it stays past 8.8 s and goes after the pointer leaves', async ({
     page,
   }) => {
-    await openMainWithFailingSaves(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('button', { name: '125 %' }).click();
-    const toast = page.getByText(/could not be saved/);
+    await openMainWithSetupWarning(page);
+    const toast = page.getByText(/3\.00 V is not available/);
     await expect(toast).toBeVisible();
     await toast.hover();
     await page.waitForTimeout(9000);

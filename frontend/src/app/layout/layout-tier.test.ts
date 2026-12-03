@@ -1,44 +1,21 @@
-import { get, writable } from 'svelte/store';
 import { describe, expect, it } from 'vitest';
-import {
-  createLayoutTierStore,
-  layoutTierFor,
-  screenMinimumPx,
-  type ViewportSize,
-  type ViewportSource,
-} from './layout-tier';
+import { createLayoutTierStore, layoutTierFor, type ViewportSize, type ViewportSource } from './layout-tier';
 import { createResizeObserverViewport } from './viewport-source';
 
-const rootFont = (scale: number) => (16 * scale) / 100;
-const widthTier = (width: number, scale: number) => layoutTierFor(width, 900, rootFont(scale)).width;
-
 describe('layoutTierFor', () => {
-  const rows: [number, number[]][] = [
-    [3840, [100, 125, 150, 200]],
-    [2560, [100, 125, 150, 200]],
-    [2048, [100, 125, 150, 200]],
-    [1920, [100, 125, 150, 200]],
-    [1536, [100, 125, 150, 200]],
-    [1280, [100, 125, 150, 200]],
-    [960, [100, 125, 150, 200]],
+  const expected: [number, string][] = [
+    [3840, 'w1'],
+    [2560, 'w1'],
+    [2048, 'w1'],
+    [1920, 'w1'],
+    [1536, 'w1'],
+    [1280, 'w2'],
+    [960, 'scroll'],
   ];
-  const expected: Record<number, string[]> = {
-    3840: ['w1', 'w1', 'w1', 'w1'],
-    2560: ['w1', 'w1', 'w1', 'w2'],
-    2048: ['w1', 'w1', 'w2', 'w3'],
-    1920: ['w1', 'w1', 'w2', 'scroll'],
-    1536: ['w1', 'w3', 'w3', 'scroll'],
-    1280: ['w2', 'w3', 'scroll', 'scroll'],
-    960: ['scroll', 'scroll', 'scroll', 'scroll'],
-  };
 
-  for (const [width, scales] of rows) {
-    scales.forEach((scale, index) => {
-      it(`given a ${width} px window at ${scale} % text, when the tier is computed, then it is ${expected[width]![index]}`, () => {
-        expect(widthTier(width, scale)).toBe(expected[width]![index]);
-      });
-    });
-  }
+  it.each(expected)('given a %i px window, when the tier is computed, then it is %s', (width, tier) => {
+    expect(layoutTierFor(width, 900).width).toBe(tier);
+  });
 
   it.each([
     [90, 'w1'],
@@ -48,7 +25,7 @@ describe('layoutTierFor', () => {
     [64, 'w3'],
     [63.99, 'scroll'],
   ])('given a width of %s rem, when the tier is computed, then it is %s', (rem, tier) => {
-    expect(layoutTierFor(rem * 16, 900, 16).width).toBe(tier);
+    expect(layoutTierFor(rem * 16, 900).width).toBe(tier);
   });
 
   it.each([
@@ -59,7 +36,7 @@ describe('layoutTierFor', () => {
     [45, 'h4'],
     [44.99, 'scroll'],
   ])('given a wide window %s rem high, when the tier is computed, then it is %s', (rem, tier) => {
-    expect(layoutTierFor(1920, rem * 16, 16).height).toBe(tier);
+    expect(layoutTierFor(1920, rem * 16).height).toBe(tier);
   });
 
   it.each([
@@ -72,22 +49,7 @@ describe('layoutTierFor', () => {
     [45, 'h4'],
     [44.99, 'scroll'],
   ])('given a narrow window %s rem high, when the tier is computed, then it is %s', (rem, tier) => {
-    expect(layoutTierFor(1024, rem * 16, 16).height).toBe(tier);
-  });
-
-  it('given the root font size, when the tier is computed, then it carries it', () => {
-    expect(layoutTierFor(1920, 1080, 24).rootFontPx).toBe(24);
-  });
-});
-
-describe('screenMinimumPx', () => {
-  it.each([
-    [16, 512, 410],
-    [20, 640, 512],
-    [24, 768, 615],
-    [32, 1024, 820],
-  ])('given a root font of %s px, when converted, then the minimum is %s x %s px', (root, width, height) => {
-    expect(screenMinimumPx(root)).toEqual({ width, height });
+    expect(layoutTierFor(1024, rem * 16).height).toBe(tier);
   });
 });
 
@@ -106,7 +68,7 @@ function fakeViewport(initial: ViewportSize) {
 describe('createLayoutTierStore', () => {
   it('given the viewport emits a new size, when the store is read, then it reflects the tier', () => {
     const viewport = fakeViewport({ width: 1920, height: 1080 });
-    const store = createLayoutTierStore({ viewport: viewport.source, textScale: writable(100) });
+    const store = createLayoutTierStore({ viewport: viewport.source });
     const seen: string[] = [];
     const stop = store.subscribe((tier) => seen.push(tier.width));
 
@@ -114,18 +76,6 @@ describe('createLayoutTierStore', () => {
     stop();
 
     expect(seen).toEqual(['w1', 'w2']);
-  });
-
-  it('given the text scale changes from 100 to 200 at the same pixel size, when the store is read, then the tier is re-evaluated', () => {
-    const textScale = writable(100);
-    const viewport = fakeViewport({ width: 1920, height: 1080 });
-    const store = createLayoutTierStore({ viewport: viewport.source, textScale });
-    const stop = store.subscribe(() => {});
-
-    textScale.set(200);
-
-    expect(get(store)).toMatchObject({ width: 'scroll', rootFontPx: 32 });
-    stop();
   });
 });
 

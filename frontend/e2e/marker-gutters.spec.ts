@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { instrumentState } from '../src/app/instrument/test-data';
-import { box, openMain, SCOPE_SCREEN, type TextScale } from './support/app';
+import { box, openMain, SCOPE_SCREEN } from './support/app';
 import { emit } from './support/tauri-stub';
 
 // Handles and labels stay whole in the gutters around the screen (#62). Design: design-spec.md in docs/specs/62-*.
 
 const STAGE_SELECTOR = '[data-region="scope"]';
-const REM = (scale: TextScale) => (16 * scale) / 100;
 
 interface Rect {
   left: number;
@@ -69,12 +68,12 @@ async function expectReasonInside(page: Page, name: string): Promise<void> {
 }
 
 /** Screen is 10:8, at least 32 x 25.6 rem and inside the stage (design 3.3). */
-async function expectScreenSized(page: Page, scale: TextScale): Promise<void> {
+async function expectScreenSized(page: Page): Promise<void> {
   const screen = await box(page, SCOPE_SCREEN);
   const stage = await box(page, '[data-region="scope"]');
   expect(Math.abs(screen.width / screen.height - 1.25)).toBeLessThan(0.01);
-  expect(screen.width).toBeGreaterThanOrEqual(32 * REM(scale) - 1);
-  expect(screen.height).toBeGreaterThanOrEqual(25.6 * REM(scale) - 1);
+  expect(screen.width).toBeGreaterThanOrEqual(512 - 1);
+  expect(screen.height).toBeGreaterThanOrEqual(409.6 - 1);
   expect(screen.y).toBeGreaterThanOrEqual(stage.y - 1);
   expect(screen.y + screen.height).toBeLessThanOrEqual(stage.y + stage.height + 1);
 }
@@ -135,23 +134,22 @@ async function showXy(page: Page, groundDivisions: number): Promise<void> {
   await expect(page.getByRole('slider', { name: 'Channel 1 ground (X axis)' })).toBeVisible();
 }
 
-const YT_SIZES: [number, number, TextScale][] = [
-  [1024, 720, 100],
-  [1024, 1200, 100],
-  [1440, 1400, 100],
-  [1536, 1080, 150],
+const YT_SIZES: [number, number][] = [
+  [1024, 720],
+  [1024, 1200],
+  [1440, 1400],
 ];
 
 test.describe('Yt trigger position handle (top gutter)', () => {
-  for (const [width, height, scale] of YT_SIZES) {
+  for (const [width, height] of YT_SIZES) {
     for (const position of [0, 0.5, 1]) {
-      test(`given Yt at ${width} x ${height} (${scale} %) and the trigger position at ${position}, when loaded, then the top handle passes`, async ({
+      test(`given Yt at ${width} x ${height} and the trigger position at ${position}, when loaded, then the top handle passes`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height });
-        await openMain(page, scale);
+        await openMain(page);
         await showYt(page, { position, levelDivisions: 0 });
-        await expectScreenSized(page, scale);
+        await expectScreenSized(page);
         await expectWhole(page, 'Trigger position');
       });
     }
@@ -195,15 +193,15 @@ test.describe('Yt trigger position handle (top gutter)', () => {
 
 test.describe('Yt trigger level handle (right gutter)', () => {
   const LONGEST = 'T4 ↘ −12.3 mV';
-  for (const [width, height, scale] of YT_SIZES) {
+  for (const [width, height] of YT_SIZES) {
     for (const divisions of [-4, 0, 4]) {
-      test(`given Yt at ${width} x ${height} (${scale} %) and the level at ${divisions} div with the longest tag, when loaded, then the level handle passes`, async ({
+      test(`given Yt at ${width} x ${height} and the level at ${divisions} div with the longest tag, when loaded, then the level handle passes`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height });
-        await openMain(page, scale);
+        await openMain(page);
         await showYt(page, { position: 0.5, levelDivisions: divisions, levelTag: LONGEST });
-        await expectScreenSized(page, scale);
+        await expectScreenSized(page);
         await expectWhole(page, 'Trigger level');
       });
     }
@@ -285,26 +283,20 @@ test.describe('Yt trigger level handle (right gutter)', () => {
 });
 
 test.describe('XY X-axis ground handle (bottom gutter)', () => {
-  const XY_SIZES: [number, number, TextScale][] = [
-    [1024, 720, 100],
-    [1536, 1080, 150],
-  ];
-  for (const [width, height, scale] of XY_SIZES) {
-    for (const [where, divisions] of [
-      ['left', -4],
-      ['centre', 0],
-      ['right', 4],
-    ] as const) {
-      test(`given XY at ${width} x ${height} (${scale} %) and the X ground at the ${where}, when loaded, then the marker passes`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height });
-        await openMain(page, scale);
-        await showXy(page, divisions);
-        await expectScreenSized(page, scale);
-        await expectWhole(page, 'Channel 1 ground (X axis)');
-      });
-    }
+  for (const [where, divisions] of [
+    ['left', -4],
+    ['centre', 0],
+    ['right', 4],
+  ] as const) {
+    test(`given XY at 1024 x 720 and the X ground at the ${where}, when loaded, then the marker passes`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1024, height: 720 });
+      await openMain(page);
+      await showXy(page, divisions);
+      await expectScreenSized(page);
+      await expectWhole(page, 'Channel 1 ground (X axis)');
+    });
   }
 
   test('given XY at 1024 x 720 and the X ground at the left, when the marker is focused, then the reason stays inside the stage when disabled', async ({

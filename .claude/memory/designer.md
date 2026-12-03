@@ -14,6 +14,7 @@ Rules: workflow section 5. Canonical token values: `docs/design-prototype/tokens
 - Contrast: `border-subtle/border/border-strong` are decorative; control boundaries use `color-border-control` (>= 3:1). Quote measured contrast.
 - Programmatic-focus targets (tabindex=-1) show no ring. Dialog focus goes to the step heading, never the primary button.
 - Graticule lines are 1 device pixel.
+- One fixed text size, no in-app text scale or Settings button (#64); OS display scale is the only enlargement.
 
 ## Lessons
 - Specify presentation only; never assert hardware or computation rules; flag them under "Questions for engineering / PM", cite PRD 5.2 and IDs, label prototype numbers as placeholders. Time cursors are relative to samples, not the trigger.

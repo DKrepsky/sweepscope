@@ -53,9 +53,9 @@ test.describe('axe (WCAG 2.1 A and AA, includes colour contrast)', () => {
     expect(await violations(page)).toEqual([]);
   });
 
-  test('given the main window at text scale 200 %, when axe runs, then there are no violations', async ({ page }) => {
-    await page.setViewportSize({ width: 2560, height: 1440 });
-    await openMain(page, 200);
+  test('given the main window at 1280 x 720, when axe runs, then there are no violations', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openMain(page);
     await page.waitForTimeout(300);
     expect(await violations(page)).toEqual([]);
   });
@@ -63,26 +63,23 @@ test.describe('axe (WCAG 2.1 A and AA, includes colour contrast)', () => {
   test('given the main window at the compact tier with the drawer open, when axe runs, then there are no violations', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openMain(page, 125);
+    await page.setViewportSize({ width: 1024, height: 640 });
+    await openMain(page);
     await page.getByRole('button', { name: 'Measurements drawer' }).click();
     expect(await violations(page)).toEqual([]);
   });
 
-  test('given the Settings popover, the persistence menu and the calibration tag tooltip, when axe runs on each, then there are no violations', async ({
+  test('given the persistence menu and the calibration tag tooltip, when axe runs on each, then there are no violations', async ({
     page,
   }) => {
     await openMain(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
-    const settings = await violations(page);
-    await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: /^Persist/ }).click();
     const menu = await violations(page);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^No calibration/ }).focus();
     await expect(page.getByRole('tooltip')).toBeVisible();
     const tag = await violations(page);
-    expect({ settings, menu, tag }).toEqual({ settings: [], menu: [], tag: [] });
+    expect({ menu, tag }).toEqual({ menu: [], tag: [] });
   });
 
   test('given the gallery with the modal dialog open, when axe runs, then there are no violations', async ({

@@ -8,11 +8,6 @@
   margin: 0;
 }
 
-/* The text scale (app/text-scale) overrides the root font size from JavaScript. */
-html {
-  font-size: 100%;
-}
-
 html,
 body {
   height: 100%;

@@ -7,14 +7,9 @@ import { createCopyText } from './app/clipboard';
 import { createLayoutTierStore, createResizeObserverViewport } from './app/layout';
 import { createLiveApp } from './app/main-window';
 import { createNotifications, type NotificationAction } from './app/notifications';
-import { chooseTextScale, createTextScaleStore } from './app/text-scale';
 import { consoleReport, createFrameBudgetProbe, type FrameBudgetProbe } from './app/waveform';
 import { composeScreenshot } from './pages/main-window/compose-screenshot';
 import MainWindow from './pages/main-window/MainWindow.svelte';
-
-const applyRootFontPercent = (percent: number) => {
-  document.documentElement.style.fontSize = `${percent}%`;
-};
 
 const idleProbe: FrameBudgetProbe = { beginFrame: () => {}, endFrame: () => {} };
 
@@ -24,12 +19,7 @@ const frameProbe = (): FrameBudgetProbe =>
 
 async function start(): Promise<void> {
   const client = createTauriClient();
-  const textScale = createTextScaleStore({ client, applyRootFontPercent });
-  await textScale.load().catch(() => applyRootFontPercent(100));
-  const tier = createLayoutTierStore({
-    viewport: createResizeObserverViewport(document.documentElement),
-    textScale,
-  });
+  const tier = createLayoutTierStore({ viewport: createResizeObserverViewport(document.documentElement) });
   const notifications = createNotifications();
   const notify = (kind: 'info' | 'warning' | 'error', text: string, action?: NotificationAction) =>
     notifications.notify({ kind, text, action });
@@ -54,10 +44,8 @@ async function start(): Promise<void> {
       model: app.model,
       actions: app.model,
       tier,
-      textScale,
       notifications,
       onnotificationdismiss: notifications.dismiss,
-      ontextscale: (percent) => void chooseTextScale(textScale, notifications, percent),
     },
   });
   await app.start().catch(() => notify('error', 'Could not reach the instrument service'));

@@ -41,19 +41,30 @@ test.describe('Marker value for assistive technology (BUG-41)', () => {
 });
 
 test.describe('Segmented options stay on one line (BUG-42)', () => {
-  for (const percent of [100, 125, 150, 200] as const) {
-    test(`given the Settings popover at ${percent} % text scale, when opened, then every scale option is one line high`, async ({
-      page,
-    }) => {
-      await openMain(page, percent);
-      await page.getByRole('button', { name: 'Settings' }).click();
-      const heights = new Set<number>();
-      for (const label of ['100 %', '125 %', '150 %', '200 %']) {
-        const option = page.getByRole('button', { name: label });
-        heights.add(Math.round((await option.boundingBox())!.height));
-        await expect(option).toHaveCSS('white-space', 'nowrap');
-      }
-      expect(heights.size).toBe(1);
-    });
+  /** A wrapped label adds a whole line (about 22 px); the 2 px allowance is the SW badge on the FFT option. */
+  async function expectOneLineOptions(group: Locator) {
+    const heights: number[] = [];
+    const options = group.locator('button[aria-pressed]');
+    expect(await options.count()).toBeGreaterThan(1);
+    for (const option of await options.all()) {
+      heights.push((await option.boundingBox())!.height);
+      await expect(option).toHaveCSS('white-space', 'nowrap');
+    }
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
   }
+
+  test('given the View group at 1024 x 720, when shown, then every option is one line high', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await openMain(page);
+    await expectOneLineOptions(page.getByRole('group', { name: 'View', exact: true }));
+  });
+
+  test('given the Trigger type group at 1024 x 720, when its tab is shown, then every option is one line high', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await openMain(page);
+    await page.getByRole('button', { name: 'Trigger' }).click();
+    await expectOneLineOptions(page.getByRole('group', { name: 'Trigger type', exact: true }));
+  });
 });

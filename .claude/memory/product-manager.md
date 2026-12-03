@@ -5,6 +5,7 @@ Rules: workflow section 5.
 ## Human preferences
 - Approves in bulk and accepts recommended defaults ("I accept, do it", "OK go for it" = confirm and proceed; state what was deferred). Trusts the PM on detail; wants short gate summaries with explicit decisions listed.
 - Do not bring low-risk, low-impact decisions (spacing, placement, option tables) to the human, at any gate: take them, say so in one line; ask only what really matters.
+- Never ask about the obvious: fixing a bug the change causes, unblocking CI/PR (without weakening checks), cleaning stale mentions of removed things. Just do it and report in one line (still record added criteria in the issue).
 - Dislikes questions answerable from PRD, issues or code. Narrows scope instead of answering option lists: propose the smallest reading.
 - Prefers bugs found during a story fixed in it (add criteria, repeat G1), not separate issues.
 - Design docs carry presentation only; hardware and computation rules go to engineering. G3 document short.
@@ -32,7 +33,7 @@ Rules: workflow section 5.
 - Refused permission inside a subagent: tell the human plainly; run it only with explicit authorization, as plain commands.
 - Package builds can fail on the inotify limit (`/etc/sysctl.d/60-inotify.conf`): ask the human, no shims.
 - Close spikes done on one machine with the gap stated.
-- Removing a UI element: before G1 check where else its text or data appears (screenshot export, tooltips, status bar) and list what is lost.
+- Removing a UI element: before G1 check where else its text or data appears (screenshot export, tooltips, status bar) and list what is lost. Also check what moves into its place (#64: a button at the window edge got its tooltip cut off).
 - Criteria that keep existing behaviour ("still explains") need that behaviour verified first.
 - Small additions at G4: add criteria to the story; the human may skip the new spec, not QA or review.
 - UI bug reports naming an element ("Y handle"): reproduce or ask which one before writing the issue; reading code picked the wrong handle in #62.

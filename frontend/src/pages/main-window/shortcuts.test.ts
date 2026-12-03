@@ -5,12 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LayoutTier } from '../../app/layout';
 import { createMockMainWindow } from '../../app/main-window';
 import type { Notification } from '../../app/notifications';
-import type { TextScalePercent } from '../../app/text-scale';
 import { createRecordingContext } from '../../ui/graph/recording-context';
 import MainWindow from './MainWindow.svelte';
 import { calledNames, spyActions } from './test-support';
 
-const tier: LayoutTier = { width: 'w1', height: 'h1', rootFontPx: 16 };
+const tier: LayoutTier = { width: 'w1', height: 'h1' };
 
 beforeEach(() => {
   window.matchMedia = (() => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never;
@@ -24,10 +23,8 @@ function setup() {
       model: writable(get(createMockMainWindow())),
       actions,
       tier: writable(tier),
-      textScale: writable<TextScalePercent>(100),
       notifications: writable<Notification[]>([]),
       onnotificationdismiss: () => {},
-      ontextscale: () => {},
     },
   });
   return { actions, user: userEvent.setup() };
