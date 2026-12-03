@@ -1,7 +1,7 @@
 # Test plan: Remove the Text size setting: single text size (#64)
 
 ## Scope and risks
-A removal. Production changes are frontend only. Build under test: 67b7a6a.
+A removal. Production changes are frontend only. Build under test: 67b7a6a; fix round: 7f4c4ab (T26 to T30, new tooltip criterion AC6).
 
 Risks:
 - Sizes at 100 % change by accident while the root font parameter is removed from layout and screen sizing code.
@@ -40,6 +40,11 @@ Risks:
 | T23 | Given the work plan greps 1 to 4, when run, then only the listed hits | manual | done criterion | no |
 | T24 | `npm run check`, `npm test`, full e2e | auto | definition of done | no |
 | T25 | `cargo deny`, `cargo audit`, `npm audit` | auto | definition of done | no |
+| T26 | Given 1024x720 and 1440x900, when `Screenshot` is hovered, then the tooltip is inside the window and nothing scrolls sideways | e2e auto | AC6, BUG-43 | no |
+| T27 | Given the real app at 1024x720, when `Screenshot` (disabled and enabled) and the drawer button are hovered, then the whole tooltip shows and no scrollbar appears, also briefly (burst capture with a positive control) | UI check | AC6, BUG-43 | no |
+| T28 | Given the real app at 1440x900, when `Screenshot` is focused by Tab, then the whole tooltip shows; Ctrl+P saves a PNG | manual | BUG-43, keyboard | no |
+| T29 | Given every tooltip at five sizes, with and without drawer, when HEAD is compared with 67b7a6a, then only tooltips that ran past the right edge moved, and none on screen is cut or adds scroll | e2e script (before/after) | BUG-43 neighbours | no |
+| T30 | Given the lockfile bump and review fixes, when the gates, the full e2e and a real restart run, then all pass | auto, manual | fix round | no |
 
 ## Environment
 Simulated device (`SWEEPSCOPE_SIMULATOR=1`), Linux, Chromium and WebKit (Playwright) with the Tauri stub, and a debug

@@ -33,8 +33,9 @@ after   ... [Cursors][Math][Ref] | [Record][File v][Screenshot]
 
 ## Design system impact
 - Tokens: none added, changed or removed. Sizes stay in rem.
-- Components: none added or changed in `ui/`. `Button` and `Segmented` stay. The app-level `AnchoredPopover` has no other
+- Components: none added. `Button` and `Segmented` stay. The app-level `AnchoredPopover` has no other
   user (deletion is an engineering matter).
+- `ui/Tooltip` changed (bug fix): a tooltip that would pass the window's right edge hangs from the control's right edge instead (for example on `Screenshot`, now the last toolbar item); no new props.
 - Icons: `settings` leaves the v1 set (no other use).
 - `docs/design.md`: principle 6, 3.1, 3.2 (one text size; example table has only that size; M4 C-6 known limit removed),
   3.3, 7, 8.5, AC-L1 to AC-L3 (AC-L2b removed), 11, Q-E12 and Q9 void. No file in `docs/design-system/` is affected.

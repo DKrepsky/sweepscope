@@ -17,7 +17,8 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - WebKitGTK can leave a 2 px focus-colour line at a marker label after blur (on main too, handed off at #62): not a new bug.
 - Layout changes: dump rects in the browser on both commits (`git archive` the old one) and diff; in the real window, pixel-diff both (`import -crop ... +repage`, `compare -metric AE`). Only measurement pins write `settings.json`.
 - Before launching the app, check in an earlier call that vite listens (else "Connection refused" page). Window origin under openbox: client at +1+22 after `windowmove 0 0`.
-- `ui/tooltip` never flips: whenever a control moves right, hover it (BUG numbers: next free is above 43).
+- Tooltips flip at the window edge only (#64), not at scroll containers; WebKit keeps the pin `+` sidebar overflow. BUG numbers: next free is above 43.
+- "No scrollbar appears" in WebKitGTK: overlay bars fade, so burst `import` crops right after hover and prove the method on a known case.
 - Screenshots lag input by one call: capture in a separate call, and do not judge a drag from the first shot. Under load the window can take minutes.
 - Before/after on the same binary: `git archive main frontend` into scratch, symlink `node_modules`, set vite `server.fs.strict=false`, serve it on the devUrl port.
 - Capture: `import -window root` on the Xvfb display only (`-crop`, then `convert -scale`). Native Save dialog: `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, ctrl+a, absolute path, Return; keys sent before focus hit the main window. Resize: `xdotool windowsize <id> 1024 720`. OS scale: `GDK_SCALE=2` on a bigger Xvfb.
