@@ -331,6 +331,24 @@ test.describe('AC-L1 at every calibrated height threshold and one pixel below it
     expect(screen.width).toBeGreaterThanOrEqual(512 - 1);
     expect(screen.height).toBeGreaterThanOrEqual(409.6 - 1);
   });
+
+  test('given a window resized from above the floor to below it, when the change lands, then the tier becomes scroll without reload, content scrolls and the screen keeps its minimum (AC-L2, AC-L3)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openMain(page);
+    await expect(shell(page)).toHaveAttribute('data-height-tier', 'h1');
+    expect(await contentScrolls(page)).toBe(false);
+
+    await page.setViewportSize({ width: 640, height: 450 });
+
+    await expect(shell(page)).toHaveAttribute('data-height-tier', 'scroll');
+    await page.waitForTimeout(150);
+    expect(await contentScrolls(page)).toBe(true);
+    const screen = await box(page, SCOPE_SCREEN);
+    expect(screen.width).toBeGreaterThanOrEqual(512 - 1);
+    expect(screen.height).toBeGreaterThanOrEqual(409.6 - 1);
+  });
 });
 
 type Snapshot = { instrument: { revision: number; trigger: object } };
