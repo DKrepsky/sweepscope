@@ -35,6 +35,7 @@ Criteria: AC1 flips above, AC2 below when room, AC3 inside window at both sizes,
 | T21 | Given a window below 1024x720 (scroll tier), when a hint opens near an edge or the page is scrolled, then it stays inside the window | e2e auto | AC3 | no |
 | T22 | Quality gate: `npm run check`, `npm test`, full e2e Chromium and WebKit | auto | definition of done | no |
 | T23 | Given a tooltip shown, or still pending, whose hint is removed, when the pointer has left and the hint returns, then no tooltip appears without a new hover or focus (code review finding 1, BUG-44; retest after the fix) | e2e auto (`tooltip-qa.spec.ts`, "a hint that goes away") | AC4 | no |
+| T24 | Given a hint that appeared under keyboard focus, when `Esc` is pressed, another hint is hovered, or focus leaves, then it closes and stays closed and the other hint can show (code review blocker on 12c9fb1, BUG-46) | e2e auto (`tooltip-qa.spec.ts`, "a hint that goes away") | AC4, AC5 | no |
 
 ## Environment
 

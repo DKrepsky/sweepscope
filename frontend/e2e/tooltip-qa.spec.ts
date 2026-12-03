@@ -25,6 +25,11 @@ const tips = (page: Page) => page.getByRole('tooltip');
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 const calibrationTag = (page: Page) => page.locator('[data-region="status"] .caltag');
+/**
+ * Moves the page's own clock (installed before the app loads) past the 500 ms hover delay, so that "no tooltip" is
+ * asserted after any pending timer has run, without sleeping on real time.
+ */
+const pastHoverDelay = (page: Page) => page.clock.runFor(700);
 
 let revision = 300;
 
@@ -311,6 +316,7 @@ test.describe('#66 one tooltip at a time and nested hints', () => {
 
 test.describe('#66 menus and the calibration dialog', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
+  test.beforeEach(({ page }) => page.clock.install());
 
   for (const name of ['File', /Persist/] as const) {
     test(`given the ${String(name)} button, when it is clicked and the pointer stays, then no tooltip lies over its menu`, async ({
@@ -319,7 +325,7 @@ test.describe('#66 menus and the calibration dialog', () => {
       await ready(page);
       await button(page, name).click();
       await expect(page.getByRole('menu')).toBeVisible();
-      await page.waitForTimeout(700);
+      await pastHoverDelay(page);
       await expect(tips(page)).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(page.getByRole('menu')).toHaveCount(0);
@@ -333,7 +339,7 @@ test.describe('#66 menus and the calibration dialog', () => {
     await calibrationTag(page).click();
     const dialog = page.getByRole('dialog', { name: 'Zero calibration' });
     await expect(dialog).toBeVisible();
-    await page.waitForTimeout(700);
+    await pastHoverDelay(page);
     await expect(tips(page)).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -381,6 +387,7 @@ test.describe('#66 menus and the calibration dialog', () => {
 
 test.describe('#66 graph handles', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
+  test.beforeEach(({ page }) => page.clock.install());
 
   test('given disabled cursors, when hovered, then the tip is beside the vertical lines and below or above the horizontal ones, centred on the line', async ({
     page,
@@ -427,7 +434,7 @@ test.describe('#66 graph handles', () => {
       await page.evaluate(() => getSelection()?.removeAllRanges());
       await handle.focus();
       await handle.hover({ force: true });
-      await page.waitForTimeout(600);
+      await pastHoverDelay(page);
       await expect(tips(page)).toHaveCount(0);
       const before = Number(await handle.getAttribute('aria-valuenow'));
       const start = (await hitPoint(handle))!;
@@ -443,6 +450,7 @@ test.describe('#66 graph handles', () => {
 
 test.describe('#66 readout line and state changes while open', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
+  test.beforeEach(({ page }) => page.clock.install());
 
   for (const view of ['XY', 'FFT'] as const) {
     test(`given the ${view} view, when the readout line under Horizontal is hovered, then no tooltip appears`, async ({
@@ -456,7 +464,7 @@ test.describe('#66 readout line and state changes while open', () => {
       await groups.getByRole('button', { name: 'Horizontal', exact: true }).click();
       const line = page.locator('[data-region="horizontal"] .note').last();
       await line.hover({ force: true });
-      await page.waitForTimeout(700);
+      await pastHoverDelay(page);
       await expect(tips(page)).toHaveCount(0);
       expect(await line.evaluate((n) => n.closest('[title]'))).toBeNull();
     });
@@ -579,6 +587,7 @@ test.describe('#66 one style', () => {
 /** Code review finding 1 on #66: a hint emptied while shown or pending must not come back by itself. */
 test.describe('#66 a hint that goes away', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
+  test.beforeEach(({ page }) => page.clock.install());
 
   const triggerOff = (page: Page, off: boolean) =>
     instrument(page, (base) => ({
@@ -598,15 +607,51 @@ test.describe('#66 a hint that goes away', () => {
       await expect(marker).toHaveAttribute('aria-disabled', 'true');
       const point = (await hitPoint(marker))!;
       await page.mouse.move(point.x, point.y);
-      await page.waitForTimeout(wait);
+      await page.clock.runFor(wait);
       await triggerOff(page, false);
       await expect(marker).toHaveAttribute('aria-disabled', 'false');
       await expect(tips(page)).toHaveCount(0);
       await page.mouse.move(400, 300);
       await triggerOff(page, true);
       await expect(marker).toHaveAttribute('aria-disabled', 'true');
-      await page.waitForTimeout(700);
+      await pastHoverDelay(page);
       await expect(tips(page)).toHaveCount(0, { timeout: 100 });
     });
   }
+
+  /** Keyboard focus on the trigger level marker while it has no hint, then the hint appears under the focus. */
+  async function hintUnderFocus(page: Page): Promise<void> {
+    await ready(page);
+    await triggerOff(page, false);
+    const marker = page.getByRole('slider', { name: 'Trigger level' });
+    await marker.focus();
+    await expect(tips(page)).toHaveCount(0);
+    await triggerOff(page, true);
+    await expect(tips(page)).toHaveText(VIEWS_REASON);
+  }
+
+  test('given a hint that appeared under focus, when Esc is pressed, then the tooltip closes and stays closed', async ({
+    page,
+  }) => {
+    await hintUnderFocus(page);
+    await page.keyboard.press('Escape');
+    await pastHoverDelay(page);
+    await expect(tips(page)).toHaveCount(0, { timeout: 100 });
+  });
+
+  test('given a hint that appeared under focus, when another hint is hovered, then only the hovered one shows', async ({
+    page,
+  }) => {
+    await hintUnderFocus(page);
+    await page.locator('[data-region="status"] .caltag').first().hover();
+    await pastHoverDelay(page);
+    await expect(tips(page)).toHaveCount(1);
+    await expect(tips(page)).not.toHaveText(VIEWS_REASON, { timeout: 100 });
+  });
+
+  test('given a hint that appeared under focus, when focus leaves, then the tooltip closes', async ({ page }) => {
+    await hintUnderFocus(page);
+    await page.getByRole('slider', { name: 'Trigger level' }).blur();
+    await expect(tips(page)).toHaveCount(0);
+  });
 });
