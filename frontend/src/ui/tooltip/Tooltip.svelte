@@ -13,6 +13,8 @@
     delay?: number;
     /** The wrapped element is not focusable: the text is also rendered visually hidden for assistive technology. */
     describe?: boolean;
+    /** CSS selector inside the wrapped control of the element to place against (the control by default). */
+    anchor?: string;
     children: Snippet;
   }
 
@@ -31,6 +33,7 @@
     align = 'start',
     delay = 500,
     describe = false,
+    anchor,
     children,
   }: TooltipProps = $props();
 
@@ -110,11 +113,11 @@
 
   function reposition() {
     if (!tip || !host) return;
-    const anchor = anchorOf(host);
-    if (!anchor) return;
+    const target = (anchor && host.querySelector(anchor)) || anchorOf(host);
+    if (!target) return;
     const gap = parseFloat(getComputedStyle(tip).marginTop) || 0;
     const at = placeTooltip(
-      anchor.getBoundingClientRect(),
+      target.getBoundingClientRect(),
       { width: tip.offsetWidth, height: tip.offsetHeight },
       { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
       side,

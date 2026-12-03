@@ -26,6 +26,7 @@ interface TooltipProps {
   align?: 'start' | 'end' | 'center';       // default 'start'; used for top and bottom
   delay?: number;                   // default 500
   describe?: boolean;               // wrapped element is not focusable: also render text visually hidden
+  anchor?: string;                  // CSS selector inside the wrapped element to place against (default: first element child)
   children: Snippet;
 }
 // ui/tooltip/placement.ts
@@ -41,7 +42,7 @@ ButtonProps.title -> tooltip
 
 - Host: always rendered, `display: contents`, carries `data-tooltip` only while it has a hint.
 - Ownership: an event belongs to the host that is `target.closest('[data-tooltip]')`. Use bubbling `mouseover` / `mouseout` (check `relatedTarget`) and `focusin` / `focusout`, not `mouseenter` on the box-less host. An inner hint hides the outer one; back on the outer area, the outer timer starts again. A host without a hint (disabled option absent) leaves the event to the outer one.
-- Anchor: first element child, skipping nested tooltip hosts. `aria-describedby` goes on the focused element when shown by focus, else on the anchor; removed on hide.
+- Anchor: `anchor` selector inside the host when given, else first element child, skipping nested tooltip hosts. `aria-describedby` goes on the focused element when shown by focus, else on the anchor; removed on hide.
 - One at a time: module-level "close the open one", cleared on destroy.
 - Top layer: set `popover="manual"` and call `showPopover()` only if the method exists (jsdom would otherwise hide the tip). Reset the UA popover styles (inset, margin, overflow, colours) and set line-height, text-align, white-space, letter-spacing, text-transform explicitly, since the tip still inherits from its DOM parent.
 - Placement: measure after showing; viewport is `documentElement.clientWidth/Height`; gap is the tip's CSS margin (`space-2`) read as computed px, no px literal. `right` flips to the left.

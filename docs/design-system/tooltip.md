@@ -15,6 +15,7 @@ A hint about the element it wraps: unit, range, key, why it is disabled, or a sh
 | `align` | `'start'` (default), `'end'`, `'center'` | Which edges (or centres) align for `bottom` and `top`; `right` is vertically centred on the element |
 | `delay` | `number`, default 500 | Hover delay in ms |
 | `describe` | `boolean`, optional | The wrapped element is not focusable: the text is also rendered visually hidden for screen readers |
+| `anchor` | `string`, optional | CSS selector inside the wrapped element of the element the tip is placed against; default is the first element child. Used by the cursor to place the tip against its 1 px line |
 | `children` | snippet | The wrapped element; wrapping changes neither its size nor position, also for absolutely positioned handles and lines |
 
 ## Placement

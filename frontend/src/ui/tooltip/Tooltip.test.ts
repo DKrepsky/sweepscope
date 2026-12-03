@@ -129,6 +129,41 @@ describe('Tooltip', () => {
     expect(document.activeElement).toBe(control);
   });
 
+  it('given an anchor selector, when the tooltip is shown, then it is placed against the element it names', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const rectOf = (left: number, top: number, width: number, height: number) =>
+      ({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.classList.contains('target') ? rectOf(300, 100, 10, 20) : rectOf(0, 0, 50, 40);
+    });
+    Object.defineProperty(document.documentElement, 'clientWidth', { value: 1000, configurable: true });
+    Object.defineProperty(document.documentElement, 'clientHeight', { value: 500, configurable: true });
+    const withTarget = createRawSnippet(() => ({
+      render: () => '<span><button>target</button><i class="target"></i></span>',
+    }));
+    try {
+      render(Tooltip, { props: { text, side: 'right', anchor: '.target', children: withTarget } });
+      await user.tab();
+      const tip = screen.getByRole('tooltip');
+      expect(tip.style.left).toBe('310px');
+      expect(tip.style.top).toBe('110px');
+    } finally {
+      vi.restoreAllMocks();
+      delete (document.documentElement as { clientWidth?: number }).clientWidth;
+      delete (document.documentElement as { clientHeight?: number }).clientHeight;
+    }
+  });
+
   it('given a described control that is not focusable, when rendered, then the text is in the DOM for assistive technology', () => {
     render(Tooltip, { text, describe: true, children: child });
     const control = screen.getByRole('button');

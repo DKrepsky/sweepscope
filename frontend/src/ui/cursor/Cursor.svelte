@@ -70,7 +70,12 @@
   }
 </script>
 
-<Tooltip text={disabled ? disabledReason : undefined} side={axis === 'x' ? 'right' : 'bottom'} align="center">
+<Tooltip
+  text={disabled ? disabledReason : undefined}
+  side={axis === 'x' ? 'right' : 'bottom'}
+  align="center"
+  anchor=".line"
+>
   <div
     class="cursor {axis}"
     class:dragging

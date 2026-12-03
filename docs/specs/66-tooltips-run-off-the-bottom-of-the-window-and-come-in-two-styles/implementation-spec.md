@@ -23,13 +23,13 @@ Frontend only: no backend, contract or app-layer change. In: the design spec, an
 | `pages/main-window` | Pass hints to `Tooltip`; readout placeholder hint removed |
 | `eslint.config.js` | Rejects `title` on HTML elements and `role="tooltip"` outside `ui/tooltip` |
 
-Interface (details in the work plan): `Tooltip { text?, content?, side?, align?, delay?, describe?, children }`.
+Interface (details in the work plan): `Tooltip { text?, content?, side?, align?, delay?, describe?, anchor?, children }`.
 
 ## Critical decisions
 1. **Top layer** (Popover API) so no panel, handle, menu or dialog can clip or cover a tooltip (ADR 0025).
 2. **The wrapper has no box of its own**, so wrapping cannot move or resize anything (ADR 0025).
 3. **The guard is a lint rule** in the existing setup: no new dependency, runs in `npm run check` and CI. An e2e check also finds any `title` left in the rendered window.
-4. Two small additions to the approved design, no visible change beyond what it already describes: `align: 'center'` (needed for "middle of the cursor line") and `describe` (keeps non-focusable hints readable by screen readers). The Designer is informed.
+4. Two small additions to the approved design, no visible change beyond what it already describes: `align: 'center'` (needed for "middle of the cursor line") `describe` (keeps non-focusable hints readable by screen readers) and `anchor` (the cursor tip sits right of / below its 1 px line, not its 1 rem hit box). The Designer is informed.
 
 ## Risks and hardware limits
 - No hardware involvement.
