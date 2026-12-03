@@ -11,12 +11,15 @@
 
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { runsPastRightEdge } from './tooltip-edge';
 
   let { text, delay = 500, children }: TooltipProps = $props();
 
   const id = $props.id();
   let visible = $state(false);
   let host: HTMLElement | undefined = $state();
+  let tip: HTMLElement | undefined = $state();
+  let anchorEnd = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   function cancelPending() {
@@ -57,6 +60,15 @@
     return () => link(control, false);
   });
 
+  $effect(() => {
+    if (!visible || !host || !tip) {
+      anchorEnd = false;
+      return;
+    }
+    const controlLeft = host.getBoundingClientRect().left;
+    anchorEnd = runsPastRightEdge(controlLeft, tip.offsetWidth, document.documentElement.clientWidth);
+  });
+
   onDestroy(cancelPending);
 </script>
 
@@ -73,7 +85,7 @@
 >
   {@render children()}
   {#if visible}
-    <span class="tip" role="tooltip" {id}>{text}</span>
+    <span bind:this={tip} class="tip" class:end={anchorEnd} role="tooltip" {id}>{text}</span>
   {/if}
 </span>
 
@@ -103,5 +115,10 @@
     text-transform: none;
     white-space: normal;
     pointer-events: none;
+  }
+
+  .tip.end {
+    left: auto;
+    right: 0;
   }
 </style>
