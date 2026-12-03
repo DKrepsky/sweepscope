@@ -9,8 +9,6 @@
     content?: Snippet;
     side?: TooltipSide;
     align?: TooltipAlign;
-    /** Hover delay in milliseconds; keyboard focus shows the tooltip at once. */
-    delay?: number;
     /** The wrapped element is not focusable: the text is also rendered visually hidden for assistive technology. */
     describe?: boolean;
     /** CSS selector inside the wrapped control of the element to place against (the control by default). */
@@ -26,21 +24,14 @@
   import { onDestroy } from 'svelte';
   import { placeTooltip } from './placement';
 
-  let {
-    text,
-    content,
-    side = 'bottom',
-    align = 'start',
-    delay = 500,
-    describe = false,
-    anchor,
-    children,
-  }: TooltipProps = $props();
+  let { text, content, side = 'bottom', align = 'start', describe = false, anchor, children }: TooltipProps = $props();
 
   const id = $props.id();
   const tipId = `${id}-tip`;
   const textId = `${id}-text`;
   const hasHint = $derived(Boolean(content || text));
+  /** Hovering shows the tooltip after this many milliseconds; keyboard focus shows it at once. */
+  const HOVER_DELAY_MS = 500;
 
   let host: HTMLElement | undefined = $state();
   let tip: HTMLElement | undefined = $state();
@@ -86,7 +77,7 @@
 
   function showAfterDelay() {
     cancelPending();
-    if (!visible) timer = setTimeout(show, delay);
+    if (!visible) timer = setTimeout(show, HOVER_DELAY_MS);
   }
 
   function pointerEnter(event: PointerEvent) {
@@ -152,6 +143,19 @@
     if (!control) return;
     link(control, token);
     return () => unlink(control, token);
+  });
+
+  // A hint that is removed closes the tooltip and its pending timer: no host owns events any more, so it could not be closed later.
+  $effect(() => {
+    if (!hasHint) hide();
+  });
+
+  // A hint that appears while its control already has focus shows at once, as a focus would show it.
+  $effect(() => {
+    if (hasHint && host && focusedInside(host)) {
+      shownByFocus = true;
+      show();
+    }
   });
 
   $effect(() => {
@@ -235,8 +239,10 @@
     pointer-events: none;
   }
 
+  /* Rich hints keep the calibration detail's width (21rem, at most 90% of the window), not their content's. */
   .tip.rich {
-    max-width: 21rem;
+    inline-size: 21rem;
+    max-width: 90vw;
   }
 
   .sr-only {

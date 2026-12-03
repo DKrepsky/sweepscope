@@ -23,7 +23,7 @@ Frontend only: no backend, contract or app-layer change. In: the design spec, an
 | `pages/main-window` | Pass hints to `Tooltip`; readout placeholder hint removed |
 | `eslint.config.js` | Rejects `title` on HTML elements and `role="tooltip"` outside `ui/tooltip` |
 
-Interface (details in the work plan): `Tooltip { text?, content?, side?, align?, delay?, describe?, anchor?, children }`.
+Interface (details in the work plan): `Tooltip { text?, content?, side?, align?, describe?, anchor?, children }`.
 
 ## Critical decisions
 1. **Top layer** (Popover API) so no panel, handle, menu or dialog can clip or cover a tooltip (ADR 0025).

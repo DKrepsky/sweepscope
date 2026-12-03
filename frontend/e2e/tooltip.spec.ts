@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { instrumentState } from '../src/app/instrument/test-data';
 import { openGallery, openMain } from './support/app';
-import type { StubOptions } from './support/tauri-stub';
+import { emit, type StubOptions } from './support/tauri-stub';
 
 /** The views that switch the scope to FFT or XY acknowledge their commands (the stub refuses the rest). */
 const VIEW_COMMANDS: StubOptions = {
@@ -97,13 +98,17 @@ for (const [width, height] of [
       });
     }
 
-    test('given the Yt, XY and FFT views, when the DOM is read, then no element has a title attribute', async ({
+    test('given the Yt, XY and FFT views and their dock tabs, when the DOM is read, then no element has a title attribute', async ({
       page,
     }) => {
       await openMain(page);
       for (const view of ['Yt', 'XY', 'FFT'] as const) {
         await selectView(page, view);
         expect(await page.locator('[title]').count()).toBe(0);
+        for (const tab of await visibleDockTabs(page)) {
+          await page.getByRole('button', { name: tab, exact: true }).first().click();
+          expect(await page.locator('[title]').count(), `${view} ${tab}`).toBe(0);
+        }
       }
     });
   });
@@ -112,24 +117,62 @@ for (const [width, height] of [
 test.describe('tooltips in the Math row', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
 
-  test('given the Math row at 1024 x 720, when its toggle is hovered, then the tooltip is inside the window and does not cover the control', async ({
-    page,
-  }) => {
-    await openMain(page);
+  /** The Math row is blocked by the vertical controls: their reason is the Math toggle's hint. */
+  async function blockMathWithReason(page: Page, reason: string): Promise<void> {
+    const base = instrumentState({ revision: 50 });
+    await emit(page, 'instrument_changed', {
+      ...base,
+      controls: { ...base.controls, vertical: { enabled: false, reason } },
+    });
+  }
+
+  async function hoverMathToggle(page: Page) {
     const tabs = page.getByRole('group', { name: 'Channel tabs' });
     if (await tabs.isVisible()) await tabs.getByRole('button', { name: 'M', exact: true }).click();
     const toggle = controlOf(page.locator('[data-math] [data-tooltip]').first());
-    const control = await toggle.boundingBox();
+    const control = (await toggle.boundingBox())!;
     await toggle.hover();
     await expect(tips(page)).toHaveCount(1);
-    const box = await tips(page).boundingBox();
-    await expectInsideWindow(page, box!);
-    const overlaps =
-      box!.x < control!.x + control!.width &&
-      box!.x + box!.width > control!.x &&
-      box!.y < control!.y + control!.height &&
-      box!.y + box!.height > control!.y;
-    expect(overlaps).toBe(false);
+    const box = (await tips(page).boundingBox())!;
+    return { control, box };
+  }
+
+  test('given the Math row at 1024 x 720 and a short reason, when its toggle is hovered, then the tooltip is below the control inside the window', async ({
+    page,
+  }) => {
+    await openMain(page);
+    const { control, box } = await hoverMathToggle(page);
+    await expectInsideWindow(page, box);
+    expect(box.y).toBeGreaterThanOrEqual(control.y + control.height);
+  });
+
+  test('given the Math row at 1024 x 720 and a reason too long for below, when its toggle is hovered, then the tooltip flips above the control inside the window', async ({
+    page,
+  }) => {
+    await openMain(page);
+    await blockMathWithReason(
+      page,
+      'Vertical controls need a connected device with a waveform. Connect one, or open a recording, to change the Math row scale.',
+    );
+    const { control, box } = await hoverMathToggle(page);
+    await expectInsideWindow(page, box);
+    expect(box.y + box.height).toBeLessThanOrEqual(control.y);
+  });
+});
+
+test.describe('tooltips in the status bar', () => {
+  test.use({ viewport: { width: 1024, height: 720 } });
+
+  test('given the calibration tag at 1024 x 720, when it is hovered, then its details tip is 21rem wide as on main', async ({
+    page,
+  }) => {
+    await openMain(page);
+    const tag = page.locator('[data-region="status"] .caltag').first();
+    await tag.hover();
+    await expect(tips(page)).toHaveCount(1);
+    const box = (await tips(page).boundingBox())!;
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(box.width).toBeCloseTo(21 * rem, 0);
   });
 });
 

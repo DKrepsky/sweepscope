@@ -24,7 +24,6 @@ interface TooltipProps {
   content?: Snippet;                // rich, non-interactive; wins over text
   side?: 'bottom' | 'top' | 'right';        // default 'bottom'
   align?: 'start' | 'end' | 'center';       // default 'start'; used for top and bottom
-  delay?: number;                   // default 500
   describe?: boolean;               // wrapped element is not focusable: also render text visually hidden
   anchor?: string;                  // CSS selector inside the wrapped element to place against (default: first element child)
   children: Snippet;

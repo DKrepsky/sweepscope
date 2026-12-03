@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { createRawSnippet, mount, unmount } from 'svelte';
+import { createRawSnippet, mount, tick, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tooltip from './Tooltip.svelte';
 
@@ -127,6 +127,41 @@ describe('Tooltip', () => {
     await rerender({ text, children: child });
     expect(screen.getByRole('button')).toBe(control);
     expect(document.activeElement).toBe(control);
+  });
+
+  it('given a focused control without a hint, when the hint appears, then the tooltip shows at once', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(Tooltip, { text: '', children: child });
+    await user.tab();
+    await rerender({ text, children: child });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(text);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
+  });
+
+  it('given a shown tooltip, when its hint is removed and the hint returns after the pointer left, then no tooltip appears', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(Tooltip, { text, children: child });
+    await user.hover(screen.getByRole('button'));
+    vi.advanceTimersByTime(500);
+    expect(await screen.findByRole('tooltip')).toBeInTheDocument();
+    await rerender({ text: undefined, children: child });
+    await user.unhover(screen.getByRole('button'));
+    await rerender({ text, children: child });
+    vi.advanceTimersByTime(1000);
+    await tick();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('given a pending hover, when its hint is removed and the hint returns before the delay ends, then no tooltip appears', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(Tooltip, { text, children: child });
+    await user.hover(screen.getByRole('button'));
+    vi.advanceTimersByTime(100);
+    await rerender({ text: undefined, children: child });
+    await rerender({ text, children: child });
+    vi.advanceTimersByTime(1000);
+    await tick();
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
   it('given an anchor selector, when the tooltip is shown, then it is placed against the element it names', async () => {

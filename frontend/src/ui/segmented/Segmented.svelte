@@ -122,6 +122,11 @@
     cursor: not-allowed;
   }
 
+  /* A disabled option used to be wrapped and the divider sat on the wrapper, outside the button's minimum width: keep that width (#66). */
+  .divided.disabled {
+    min-width: calc(var(--ss-size-control-md) + var(--ss-border-width));
+  }
+
   /* Muted text on the selected fill is 3.93:1; the secondary colour passes 4.5:1. */
   .active .badge {
     color: var(--ss-color-text-secondary);

@@ -36,6 +36,7 @@ const onlyApi = /Only src\/api talks to Tauri\./;
 const rawColour = /Raw colour literal: use a design token\./;
 const titleHint = /No title attribute on HTML elements: wrap the control in ui\/Tooltip \(#66\)\./;
 const roleHint = /role="tooltip" is only rendered by ui\/tooltip \(#66\)\./;
+const svgTitleHint = /No <title> in SVG \(a native tooltip\)/;
 
 describe('architecture lint rules', { timeout: 30_000 }, () => {
   it.each([
@@ -79,8 +80,11 @@ describe('architecture lint rules', { timeout: 30_000 }, () => {
     ['a title shorthand in ui', 'src/ui/title-shorthand.svelte', titleHint],
     ['a title attribute in pages', 'src/pages/title-attribute.svelte', titleHint],
     ['a title shorthand in pages', 'src/pages/title-shorthand.svelte', titleHint],
+    ['a title on svelte:element in pages', 'src/pages/svelte-element-title.svelte', titleHint],
+    ['an svg title element in pages', 'src/pages/svg-title.svelte', svgTitleHint],
     ['role tooltip in ui', 'src/ui/role-tooltip.svelte', roleHint],
     ['role tooltip in pages', 'src/pages/role-tooltip.svelte', roleHint],
+    ['a conditional role tooltip in pages', 'src/pages/role-conditional.svelte', roleHint],
   ])('given %s, when linted, then the tooltip guard fails with its message', async (_name, file, message) => {
     const findings = await eslintFindings(file);
 
@@ -93,6 +97,7 @@ describe('architecture lint rules', { timeout: 30_000 }, () => {
     ['a title as a component prop in pages', 'src/pages/title-prop.svelte'],
     ['a title attribute in the gallery', 'src/pages/gallery/title-attribute.svelte'],
     ['role tooltip in the tooltip module', 'src/ui/tooltip/role-tooltip.svelte'],
+    ['a document title in svelte:head', 'src/pages/document-title.svelte'],
   ])('given %s, when linted, then there is no finding', async (_name, file) => {
     expect(await eslintRules(file)).toEqual([]);
   });

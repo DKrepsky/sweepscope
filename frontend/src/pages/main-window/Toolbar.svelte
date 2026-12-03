@@ -156,13 +156,13 @@
   label: string,
   icon: 'cursors' | 'math' | 'reference',
   pressed: boolean | undefined,
-  title: string,
+  tooltip: string,
   onclick?: () => void,
   availability?: Availability,
 )}
   <Button
     {pressed}
-    tooltip={title}
+    {tooltip}
     ariaLabel={toolLabels ? undefined : label}
     {onclick}
     disabled={availability?.enabled === false}

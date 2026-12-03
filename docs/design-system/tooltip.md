@@ -13,7 +13,6 @@ A hint about the element it wraps: unit, range, key, why it is disabled, or a sh
 | `content` | snippet, optional | Rich, non-interactive hint (for example heading and rows) |
 | `side` | `'bottom'` (default), `'top'`, `'right'` | Preferred side; flips to the opposite side if it does not fit |
 | `align` | `'start'` (default), `'end'`, `'center'` | Which edges (or centres) align for `bottom` and `top`; `right` is vertically centred on the element |
-| `delay` | `number`, default 500 | Hover delay in ms |
 | `describe` | `boolean`, optional | The wrapped element is not focusable: the text is also rendered visually hidden for screen readers |
 | `anchor` | `string`, optional | CSS selector inside the wrapped element of the element the tip is placed against; default is the first element child. Used by the cursor to place the tip against its 1 px line |
 | `children` | snippet | The wrapped element; wrapping changes neither its size nor position, also for absolutely positioned handles and lines |
@@ -30,7 +29,7 @@ The boundary is the window, not the panel, dock, sidebar or dialog around the co
 `color-bg-raised`, border `color-border-strong`, `radius-sm`, `shadow-popover`, `color-text-primary`, `font-size-xs`, padding `space-3` / `space-4`, wraps; max width 18 rem for `text`, 21 rem for `content`. Inside `content`, secondary lines use `color-text-secondary` and the content brings its own layout.
 
 ## States
-Hidden; shown after `delay` on hover, at once on keyboard focus; hidden on leave, blur or `Esc`. Takes no pointer events and no focus.
+Hidden; shown after 500 ms on hover, at once on keyboard focus or when its hint appears under focus; hidden on leave, blur or `Esc`, and when its hint is removed. Takes no pointer events and no focus.
 
 ## One at a time
 Only one tooltip is visible. For nested hints the innermost element under the pointer or focus wins. A new tooltip closes the previous one.
