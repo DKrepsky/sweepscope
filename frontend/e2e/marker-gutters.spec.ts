@@ -283,23 +283,20 @@ test.describe('Yt trigger level handle (right gutter)', () => {
 });
 
 test.describe('XY X-axis ground handle (bottom gutter)', () => {
-  const XY_SIZES: [number, number][] = [[1024, 720]];
-  for (const [width, height] of XY_SIZES) {
-    for (const [where, divisions] of [
-      ['left', -4],
-      ['centre', 0],
-      ['right', 4],
-    ] as const) {
-      test(`given XY at ${width} x ${height} and the X ground at the ${where}, when loaded, then the marker passes`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height });
-        await openMain(page);
-        await showXy(page, divisions);
-        await expectScreenSized(page);
-        await expectWhole(page, 'Channel 1 ground (X axis)');
-      });
-    }
+  for (const [where, divisions] of [
+    ['left', -4],
+    ['centre', 0],
+    ['right', 4],
+  ] as const) {
+    test(`given XY at 1024 x 720 and the X ground at the ${where}, when loaded, then the marker passes`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1024, height: 720 });
+      await openMain(page);
+      await showXy(page, divisions);
+      await expectScreenSized(page);
+      await expectWhole(page, 'Channel 1 ground (X axis)');
+    });
   }
 
   test('given XY at 1024 x 720 and the X ground at the left, when the marker is focused, then the reason stays inside the stage when disabled', async ({
