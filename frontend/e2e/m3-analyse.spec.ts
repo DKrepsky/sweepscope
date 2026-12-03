@@ -138,7 +138,8 @@ test.describe('#23 aliasing warning', () => {
   }) => {
     await openMain(page);
     await emitAlias(page, 5, true);
-    await expect(status(page).locator('[title*="Possible aliasing on CH1"]')).toHaveCount(1);
+    await status(page).getByText('Fs', { exact: true }).hover();
+    await expect(page.getByRole('tooltip')).toContainText('Possible aliasing on CH1');
   });
 });
 
@@ -713,7 +714,8 @@ test.describe('#30 math row', () => {
     await expect(chip).toBeVisible();
     const box = await chip.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1024);
-    await expect(chip).toHaveAttribute('title', new RegExp(`unavailable: ${reason}`));
+    await chip.hover();
+    await expect(page.getByRole('tooltip')).toHaveText(new RegExp(`unavailable: ${reason}`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
   });
 

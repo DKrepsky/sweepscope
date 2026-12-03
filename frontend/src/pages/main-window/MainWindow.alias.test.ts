@@ -62,7 +62,9 @@ describe('alias warning in the main window', () => {
     const badges = screen.getAllByText('Alias').map((badge) => badge.closest('[role="note"]')!);
     expect(badges.length).toBeGreaterThanOrEqual(2);
     badges.forEach((badge) => expect(badge).toHaveTextContent(MESSAGE));
-    expect(container.querySelector(`[data-region="status"] [title="${MESSAGE}"]`)).toBeInTheDocument();
+    expect(
+      within(container.querySelector<HTMLElement>('[data-region="status"]')!).getByText('Fs').parentElement,
+    ).toHaveAccessibleDescription(MESSAGE);
   });
 
   it('given the warning clears, when the model updates, then all places clear together', async () => {

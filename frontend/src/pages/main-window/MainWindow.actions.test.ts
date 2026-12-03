@@ -91,7 +91,7 @@ describe('vertical actions', () => {
     expect(actions.setChannelEnabled).toHaveBeenCalledExactlyOnceWith(2, false);
   });
 
-  it('given a channel that cannot be toggled, when its number toggle is clicked, then nothing is called and the reason is the title', async () => {
+  it('given a channel that cannot be toggled, when its number toggle is clicked, then nothing is called and the reason is its tooltip', async () => {
     const { actions, user } = setup((model) => ({
       ...model,
       channels: model.channels.map((c) =>
@@ -102,7 +102,7 @@ describe('vertical actions', () => {
 
     await user.click(toggle);
 
-    expect(toggle).toHaveAttribute('title', 'Only two channels at this rate');
+    expect(within(row(3)).getByRole('tooltip')).toHaveTextContent('Only two channels at this rate');
     expect(onlyCall(actions)).toEqual([]);
   });
 

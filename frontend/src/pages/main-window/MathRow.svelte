@@ -12,6 +12,7 @@
   import Menu from '../../ui/menu/Menu.svelte';
   import { menuTriggerAttributes } from '../../ui/menu';
   import NumberField from '../../ui/number-field/NumberField.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import ReasonStepper from './ReasonStepper.svelte';
 
   interface Props {
@@ -88,18 +89,19 @@
 {/snippet}
 
 <div class="row" data-math data-enabled={row.enabled} data-status={row.status}>
-  <button
-    type="button"
-    class="toggle focus-ring"
-    class:outline={!row.enabled}
-    aria-pressed={row.enabled}
-    aria-disabled={toggleReason ? 'true' : undefined}
-    title={toggleReason ?? 'Math channel on'}
-    aria-label="M, math channel enabled"
-    onclick={toggle}
-  >
-    M
-  </button>
+  <Tooltip text={toggleReason ?? 'Math channel on'}>
+    <button
+      type="button"
+      class="toggle focus-ring"
+      class:outline={!row.enabled}
+      aria-pressed={row.enabled}
+      aria-disabled={toggleReason ? 'true' : undefined}
+      aria-label="M, math channel enabled"
+      onclick={toggle}
+    >
+      M
+    </button>
+  </Tooltip>
   <ReasonStepper
     value={row.scale.value}
     unit={row.scale.unit}

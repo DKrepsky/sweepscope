@@ -9,6 +9,7 @@
   import Icon from '../../ui/icon/Icon.svelte';
   import NumberField from '../../ui/number-field/NumberField.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import DockGroup from './DockGroup.svelte';
   import ReasonStepper from './ReasonStepper.svelte';
 
@@ -30,7 +31,7 @@
   const off = $derived(trigger.availability?.enabled === false);
   const reason = $derived(trigger.availability?.reason);
   const pulse = $derived(trigger.type === 'pulse' ? trigger.pulse : undefined);
-  const choice = (options: { id: string; label: string }[]) =>
+  const choice = <T extends { id: string; label: string }>(options: T[]) =>
     options.map((option) => ({ ...option, disabled: off, disabledReason: reason }));
   const types = $derived([
     { id: 'edge', label: 'Edge', disabled: off, disabledReason: reason },
@@ -47,7 +48,7 @@
       { id: 'falling', label: polarityNames.falling },
     ]),
   );
-  const conditions = $derived(choice(CONDITIONS.map(({ id, name }) => ({ id, label: name }))));
+  const conditions = $derived(choice(CONDITIONS.map(({ id, name }) => ({ id, label: name, tooltip: name }))));
   const sweeps = $derived(
     choice([
       { id: 'auto', label: 'Auto' },
@@ -78,14 +79,14 @@
 <DockGroup title="Trigger" region="trigger">
   <div class="line">
     <span class="ss-caps label">Type</span>
-    <span title={pulse ? trigger.accuracyNote : undefined}>
+    <Tooltip text={pulse ? trigger.accuracyNote : undefined}>
       <Segmented
         value={trigger.type}
         options={types}
         onchange={(id) => actions.setTriggerKind(id === 'pulse' ? 'pulse' : 'edge')}
         ariaLabel="Trigger type"
       />
-    </span>
+    </Tooltip>
   </div>
   <div class="line">
     <span class="ss-caps label">Source</span>
@@ -132,7 +133,7 @@
         ariaLabel="Pulse width condition"
       >
         {#snippet option({ id })}
-          <span aria-hidden="true" title={conditionOf(id)?.name}>{conditionOf(id)?.symbol}</span>
+          <span aria-hidden="true">{conditionOf(id)?.symbol}</span>
           <span class="hidden-label">{conditionOf(id)?.name}</span>
         {/snippet}
       </Segmented>

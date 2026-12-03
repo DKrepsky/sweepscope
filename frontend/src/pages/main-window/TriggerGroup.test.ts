@@ -156,3 +156,39 @@ describe('TriggerGroup type options', () => {
     expect(screen.queryByText(/experimental/i)).toBeNull();
   });
 });
+
+describe('TriggerGroup hints', () => {
+  const accuracyNote = () => get(createMockMainWindow()).trigger.accuracyNote;
+  const blockedReason = 'Trigger is not available in roll mode.';
+
+  it('given a pulse trigger, when the Type control is focused, then its tooltip is the accuracy note', async () => {
+    setup(pulse());
+    screen.getByRole('button', { name: 'Pulse' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(accuracyNote());
+  });
+
+  it('given an edge trigger, when the Type control is focused, then no tooltip shows', () => {
+    setup({ type: 'edge' });
+    screen.getByRole('button', { name: 'Edge' }).focus();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('given a blocked pulse trigger, when Pulse is focused, then its disabled reason wins over the accuracy note', async () => {
+    setup({ ...pulse(), availability: { enabled: false, reason: blockedReason } });
+    screen.getByRole('button', { name: 'Pulse' }).focus();
+    const tip = await screen.findByRole('tooltip');
+    expect(tip).toHaveTextContent(blockedReason);
+    expect(tip).not.toHaveTextContent(accuracyNote());
+  });
+
+  it('given a pulse trigger, when a width condition is focused, then its tooltip is its name', async () => {
+    setup(pulse());
+    screen.getByRole('button', { name: 'Shorter than' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Shorter than');
+  });
+
+  it('given a pulse trigger, when rendered, then no element has a title attribute', () => {
+    setup(pulse());
+    expect(document.querySelector('[title]')).toBeNull();
+  });
+});

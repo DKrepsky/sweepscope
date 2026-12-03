@@ -3,6 +3,7 @@
   import Button from '../../ui/button/Button.svelte';
   import NumberField from '../../ui/number-field/NumberField.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import { channelStyle } from './channel-style';
   import ReasonStepper from './ReasonStepper.svelte';
 
@@ -48,18 +49,19 @@
   data-selected={channel.selected}
   onclick={select}
 >
-  <button
-    type="button"
-    class="toggle focus-ring"
-    class:outline={off}
-    aria-pressed={channel.enabled}
-    aria-disabled={toggleReason ? 'true' : undefined}
-    title={toggleReason ?? `${name} on (Shift+${channel.number} toggles)`}
-    aria-label="{name} enabled"
-    onclick={toggle}
-  >
-    {channel.number}
-  </button>
+  <Tooltip text={toggleReason ?? `${name} on (Shift+${channel.number} toggles)`}>
+    <button
+      type="button"
+      class="toggle focus-ring"
+      class:outline={off}
+      aria-pressed={channel.enabled}
+      aria-disabled={toggleReason ? 'true' : undefined}
+      aria-label="{name} enabled"
+      onclick={toggle}
+    >
+      {channel.number}
+    </button>
+  </Tooltip>
   <ReasonStepper
     value={channel.voltsPerDiv.value}
     unit={channel.voltsPerDiv.unit}

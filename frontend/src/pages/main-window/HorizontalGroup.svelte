@@ -12,6 +12,7 @@
   import Button from '../../ui/button/Button.svelte';
   import Menu from '../../ui/menu/Menu.svelte';
   import Segmented from '../../ui/segmented/Segmented.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import { channelStyle } from './channel-style';
   import DockGroup from './DockGroup.svelte';
   import ReasonStepper from './ReasonStepper.svelte';
@@ -33,9 +34,9 @@
     dots: 'Real samples only, drawn as dots.',
   });
   const interpolation = $derived([
-    { id: 'sinc', label: 'sin(x)/x', disabled: off, disabledReason: reason },
-    { id: 'linear', label: 'Linear', disabled: off, disabledReason: reason },
-    { id: 'dots', label: 'Dots', disabled: off, disabledReason: reason },
+    { id: 'sinc', label: 'sin(x)/x', tooltip: tips.sinc, disabled: off, disabledReason: reason },
+    { id: 'linear', label: 'Linear', tooltip: tips.linear, disabled: off, disabledReason: reason },
+    { id: 'dots', label: 'Dots', tooltip: tips.dots, disabled: off, disabledReason: reason },
   ]);
 
   const modes = { sinc: 'sinc', linear: 'linear', dots: 'dots' } as const;
@@ -89,7 +90,7 @@
 
 <DockGroup title="Horizontal" region="horizontal">
   <div class="line">
-    <span class="ss-caps label" title={timeTip}>Time/div</span>
+    <Tooltip text={timeTip} describe><span class="ss-caps label">Time/div</span></Tooltip>
     <ReasonStepper
       value={horizontal.timePerDiv.value}
       unit={horizontal.timePerDiv.unit}
@@ -123,11 +124,7 @@
         options={interpolation}
         onchange={chooseInterpolation}
         ariaLabel="Interpolation"
-      >
-        {#snippet option({ id })}
-          <span title={tips[id as keyof typeof tips]}>{interpolation.find((item) => item.id === id)?.label}</span>
-        {/snippet}
-      </Segmented>
+      />
     </div>
   {:else if views.tab === 'xy'}
     {#each ['x', 'y'] as const as axis (axis)}
@@ -168,7 +165,7 @@
     </div>
   {/if}
   {#if views.tab !== 'yt'}
-    <div class="note ss-num" title="Slot: effective sample rate. Value is illustrative.">{readline}</div>
+    <div class="note ss-num">{readline}</div>
   {/if}
 </DockGroup>
 

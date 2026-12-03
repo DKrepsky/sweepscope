@@ -4,6 +4,7 @@
   import ConnectionItem, { type ConnectionItemState } from '../../ui/connection-item/ConnectionItem.svelte';
   import Icon from '../../ui/icon/Icon.svelte';
   import StatusBar from '../../ui/status-bar/StatusBar.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import CalibrationTag from './CalibrationTag.svelte';
 
   const CONNECTION_STATES: Record<StatusModel['connection']['state'], ConnectionItemState> = {
@@ -39,21 +40,24 @@
 </script>
 
 {#snippet connection()}
-  <ConnectionItem
-    state={CONNECTION_STATES[status.connection.state]}
-    word={status.connection.state}
-    detail={status.connection.detail}
-    title={status.connection.tooltip}
-  />
+  <Tooltip text={status.connection.tooltip} describe>
+    <ConnectionItem
+      state={CONNECTION_STATES[status.connection.state]}
+      word={status.connection.state}
+      detail={status.connection.detail}
+    />
+  </Tooltip>
 {/snippet}
 
 {#snippet sampleRate()}
-  <span class:alias={status.sampleRate.alias} title={status.sampleRate.alias?.message ?? status.sampleRate.tooltip}>
-    <span class="k">Fs</span> <span class="v ss-num">{status.sampleRate.value}</span>
-    {#if status.sampleRate.alias}
-      <span class="alias-note" role="status"><Icon name="warning" /> {status.sampleRate.alias.short}</span>
-    {/if}
-  </span>
+  <Tooltip text={status.sampleRate.alias?.message ?? status.sampleRate.tooltip} describe>
+    <span class:alias={status.sampleRate.alias}>
+      <span class="k">Fs</span> <span class="v ss-num">{status.sampleRate.value}</span>
+      {#if status.sampleRate.alias}
+        <span class="alias-note" role="status"><Icon name="warning" /> {status.sampleRate.alias.short}</span>
+      {/if}
+    </span>
+  </Tooltip>
 {/snippet}
 
 {#snippet record()}
@@ -64,10 +68,12 @@
 {/snippet}
 
 {#snippet capture()}
-  <span title={status.capture.tooltip}>
-    <span class="k">Capture</span> <span class="v ss-num">{status.capture.rate}</span>
-    <span class="k">{status.capture.deadTime}</span>
-  </span>
+  <Tooltip text={status.capture.tooltip} describe>
+    <span>
+      <span class="k">Capture</span> <span class="v ss-num">{status.capture.rate}</span>
+      <span class="k">{status.capture.deadTime}</span>
+    </span>
+  </Tooltip>
 {/snippet}
 
 {#snippet renderer()}
