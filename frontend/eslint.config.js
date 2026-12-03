@@ -31,6 +31,10 @@ const titleHint = [
     selector: "SvelteElement[name.name='svelte:element'] > SvelteStartTag > SvelteAttribute[key.name='title']",
     message: titleMessage,
   },
+  {
+    selector: "SvelteElement[name.name='svelte:element'] > SvelteStartTag > SvelteShorthandAttribute[key.name='title']",
+    message: titleMessage,
+  },
   { selector: "SvelteElement[name.name='svg'] SvelteElement[name.name='title']", message: svgTitleMessage },
 ];
 // Literal and conditional values (`role={hint ? 'tooltip' : undefined}`) are both caught.

@@ -21,7 +21,7 @@
 </script>
 
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { placeTooltip } from './placement';
 
   let { text, content, side = 'bottom', align = 'start', describe = false, anchor, children }: TooltipProps = $props();
@@ -150,12 +150,14 @@
     if (!hasHint) hide();
   });
 
-  // A hint that appears while its control already has focus shows at once, as a focus would show it.
+  // A hint that appears while its own control has focus shows at once, as a focus would. Only the hint and the host are
+  // tracked: show() reads `visible`, and tracking it would reopen the tooltip after every Esc or hover elsewhere.
   $effect(() => {
-    if (hasHint && host && focusedInside(host)) {
+    if (!hasHint || !host || ownerOf(document.activeElement) !== host) return;
+    untrack(() => {
       shownByFocus = true;
       show();
-    }
+    });
   });
 
   $effect(() => {

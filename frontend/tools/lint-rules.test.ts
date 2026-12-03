@@ -81,6 +81,7 @@ describe('architecture lint rules', { timeout: 30_000 }, () => {
     ['a title attribute in pages', 'src/pages/title-attribute.svelte', titleHint],
     ['a title shorthand in pages', 'src/pages/title-shorthand.svelte', titleHint],
     ['a title on svelte:element in pages', 'src/pages/svelte-element-title.svelte', titleHint],
+    ['a title shorthand on svelte:element in pages', 'src/pages/svelte-element-title-shorthand.svelte', titleHint],
     ['an svg title element in pages', 'src/pages/svg-title.svelte', svgTitleHint],
     ['role tooltip in ui', 'src/ui/role-tooltip.svelte', roleHint],
     ['role tooltip in pages', 'src/pages/role-tooltip.svelte', roleHint],

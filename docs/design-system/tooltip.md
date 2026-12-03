@@ -26,7 +26,7 @@ The boundary is the window, not the panel, dock, sidebar or dialog around the co
 - Graph handles pass their preferred side and alignment (design.md 3.2, #62). Cursor lines: vertical line `right`, horizontal line `bottom`, at the middle of the line.
 
 ## Look
-`color-bg-raised`, border `color-border-strong`, `radius-sm`, `shadow-popover`, `color-text-primary`, `font-size-xs`, padding `space-3` / `space-4`, wraps; max width 18 rem for `text`, 21 rem for `content`. Inside `content`, secondary lines use `color-text-secondary` and the content brings its own layout.
+`color-bg-raised`, border `color-border-strong`, `radius-sm`, `shadow-popover`, `color-text-primary`, `font-size-xs`, padding `space-3` / `space-4`, wraps; max width 18 rem for `text`; `content` is a fixed 21 rem wide (at most 90vw). Inside `content`, secondary lines use `color-text-secondary` and the content brings its own layout.
 
 ## States
 Hidden; shown after 500 ms on hover, at once on keyboard focus or when its hint appears under focus; hidden on leave, blur or `Esc`, and when its hint is removed. Takes no pointer events and no focus.

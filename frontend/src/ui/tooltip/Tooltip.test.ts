@@ -7,7 +7,7 @@ import Tooltip from './Tooltip.svelte';
 const child = createRawSnippet(() => ({ render: () => '<button>target</button>' }));
 const text = 'Volts per division, 2 mV to 5 V';
 
-/** A Tooltip whose wrapped control is itself wrapped by an inner Tooltip, mounted into the outer one. */
+/** A Tooltip whose wrapped control is itself wrapped by an inner Tooltip, mounted into the outer one. Its outer hint can be set later. */
 function renderNested(outerText: string, innerText: string) {
   const inner = createRawSnippet(() => ({ render: () => '<button>inner</button>' }));
   const outer = createRawSnippet(() => ({
@@ -17,7 +17,8 @@ function renderNested(outerText: string, innerText: string) {
       return () => unmount(nested);
     },
   }));
-  return render(Tooltip, { text: outerText, children: outer });
+  const rendered = render(Tooltip, { text: outerText, children: outer });
+  return { ...rendered, showOuterHint: (text: string) => rendered.rerender({ text, children: outer }) };
 }
 
 describe('Tooltip', () => {
@@ -136,6 +137,43 @@ describe('Tooltip', () => {
     await rerender({ text, children: child });
     expect(await screen.findByRole('tooltip')).toHaveTextContent(text);
     expect(screen.getByRole('button')).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
+  });
+
+  it('given a focused control whose hint appears, when Escape is pressed, then the tooltip closes and stays closed', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(Tooltip, { text: '', children: child });
+    await user.tab();
+    await rerender({ text, children: child });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(text);
+    await user.keyboard('{Escape}');
+    await tick();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('given a hint that appeared under focus and is shown, when another control is hovered, then the hovered one replaces it', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const first = render(Tooltip, { text: '', children: child });
+    render(Tooltip, { text: 'Second hint', children: child });
+    await user.tab();
+    await first.rerender({ text: 'First hint', children: child });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('First hint');
+    await user.hover(screen.getAllByRole('button')[1]!);
+    vi.advanceTimersByTime(500);
+    await tick();
+    const shown = screen.getAllByRole('tooltip');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toHaveTextContent('Second hint');
+  });
+
+  it('given the inner control of nested hints focused, when the outer hint appears, then only the inner tooltip shows', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const nested = renderNested('', 'Inner hint');
+    await user.tab();
+    await nested.showOuterHint('Outer hint');
+    await tick();
+    const shown = screen.getAllByRole('tooltip');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toHaveTextContent('Inner hint');
   });
 
   it('given a shown tooltip, when its hint is removed and the hint returns after the pointer left, then no tooltip appears', async () => {

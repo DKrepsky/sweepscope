@@ -389,7 +389,7 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 | Banner / Toast | `kind` | `icon`, `text`, `actions` | shown, dismissed |
 | Dialog | `modal` | `title`, `body`, `actions` | open (refused while acquiring, see 10.3) |
 | Menu | `items[]`, `onselect` | `item` | open, hover, disabled, with badge |
-| Tooltip | `text`, `side`, `align`, `delay` 500 ms | `children`, `content` | on hover and on focus; below the control, above if it does not fit; always inside the window; the only tooltip implementation ([design-system/tooltip.md](design-system/tooltip.md), #66) |
+| Tooltip | `text`, `side`, `align` (hover delay 500 ms) | `children`, `content` | on hover and on focus; below the control, above if it does not fit; always inside the window; the only tooltip implementation ([design-system/tooltip.md](design-system/tooltip.md), #66) |
 
 M4 additions (spec `specs/m4-polish/design-spec.md` 6): `CalibrationTag` (states none, calibrated, unavailable; snippet `tooltip`), `CalibrationDialog` (modal, 6 steps, focus to the step heading without a visible ring, Esc cancels; not-shorted step offers `Cancel`, `Continue`, `Try again`), `StepChips` (`ui/`, states done, current, todo), `ConnectionItem` (dot, bold state word, muted detail; replaces the connection StatusChip and the Simulator chip); token `color-scrim` `rgb(8 9 10 / 0.66)`; icons `close`, `ok`, `info`; `MeasurementMatrix` loses the `unverified` state. Removed: all UNVERIFIED and PARTIALLY VERIFIED tags, badges, markers and popovers, and the status bar `Accuracy` item.
 

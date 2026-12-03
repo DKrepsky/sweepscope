@@ -81,7 +81,12 @@
 {/snippet}
 
 <span class="field">
-  <Tooltip text={tip}>{@render control()}</Tooltip>
+  <!-- Without a hint the control is bare, as on main: the wrapper host moves the field's width by 1 px in WebKit (#66). -->
+  {#if tip}
+    <Tooltip text={tip}>{@render control()}</Tooltip>
+  {:else}
+    {@render control()}
+  {/if}
   {#if inline}<span class="msg" id={messageId} aria-live="polite">{error ?? ''}</span>{/if}
 </span>
 
