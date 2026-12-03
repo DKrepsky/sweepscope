@@ -321,7 +321,7 @@ describe('marker drags', () => {
     expect(actions.resetTriggerLevel).toHaveBeenCalledOnce();
   });
 
-  it('given the trigger is unavailable, when its markers are nudged, then nothing is called and they carry the reason', async () => {
+  it('given the trigger is unavailable, when its markers are nudged, then nothing is called and they show the reason', async () => {
     const { actions, user } = setup((model) => ({
       ...model,
       trigger: { ...model.trigger, availability: { enabled: false, reason: 'No scope connected' } },
@@ -331,7 +331,8 @@ describe('marker drags', () => {
     marker.focus();
     await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
 
-    expect(marker).toHaveAttribute('title', 'No scope connected');
+    expect(marker).toHaveAttribute('aria-disabled', 'true');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('No scope connected');
     expect(onlyCall(actions)).toEqual([]);
   });
 
@@ -523,7 +524,7 @@ describe('status bar', () => {
       ...model,
       calibration: { ...model.calibration, tag: { state: 'unavailable', reason: 'No device' } },
     }));
-    expect(screen.getByRole('button', { name: /Calibration -/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Calibration -/ })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('given the tag, when the status bar is read, then it is the last item', () => {
