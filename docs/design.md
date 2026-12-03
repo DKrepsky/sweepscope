@@ -35,7 +35,7 @@ only. The prototype carries a visible note (`Illustrative numbers (placeholders)
 3. **State is always visible.** Connection, acquisition state and the instrument facts of PRD 5.2 occupy fixed places. No silent failure.
 4. **Honest hardware.** Limits from PRD 5.2 are shown through fixed presentation slots (section 4).
 5. **One gesture per job**, each with a keyboard or field equivalent, a defined target, and a defined result when it cannot apply (section 10).
-6. **Dense but legible.** 12 px base text, 24 px controls, 4 px grid, monospaced numerics, user text scaling.
+6. **Dense but legible.** 12 px base text, 24 px controls, 4 px grid, monospaced numerics, one fixed text size.
 7. **Fast feedback.** A control reacts on pointer-down; a dragged marker follows the pointer in the same frame as a ghost; the confirmed value is the backend's (architecture 5.5).
 8. **Few patterns.** Every adjustable quantity is a toggle, segmented choice, stepper or number field.
 9. **Components know nothing about the application** (architecture P7, P8): values, callbacks, snippets.
@@ -81,30 +81,30 @@ Personas: PRD section 3. Journeys derive from US-01 to US-19.
 
 | Region | Purpose | Contents | Rules |
 |---|---|---|---|
-| A Toolbar (44 px) | Run control, global tools | Run/Stop toggle, Single, Force, Autoset; acquisition chips; view tabs (Yt, XY, FFT); persistence; cursors, math, ref; save, screenshot, settings | Run/Stop is one toggle: label is the action a click performs, the chip beside it is the state. Order never changes. |
+| A Toolbar (44 px) | Run control, global tools | Run/Stop toggle, Single, Force, Autoset; acquisition chips; view tabs (Yt, XY, FFT); persistence; cursors, math, ref; save, screenshot | Run/Stop is one toggle: label is the action a click performs, the chip beside it is the state. Order never changes. |
 | B Horizontal readout (28 px) | Position in time | Time/div, trigger position, window size, record overview bar | Overview shows the record, visible window and trigger tick (HOR-2). |
 | C Scope screen | The measurement | Graticule, traces, trigger guides, cursors, markers, overlays | Sizing rule in 3.3. |
 | D1 Scale strip | Scales at a glance | One chip per channel: number, volts/div, coupling; `off` | Always visible. |
 | D2 Dock | Controls | **Vertical** (4 channel rows), **Horizontal**, **Trigger** | Fixed row heights. |
-| E Sidebar (344 px at 100 %) | Numbers | Cursors panel; Measurements panel (`Now`, `Stats`) | Collapses per 3.2. |
+| E Sidebar (344 px) | Numbers | Cursors panel; Measurements panel (`Now`, `Stats`) | Collapses per 3.2. |
 | F Status bar (24 px) | Instrument facts | Connection (model, firmware, FPGA, calibration); effective sample rate; record length; capture rate and dead time (slots from PRD 5.2); renderer; **calibration tag** at the right end (`CALIBRATED` / `NO CALIBRATION`, M4 spec 2). Connection is the dot, bold state word, muted detail item (M4 spec 2.1) | Read-only. Warning items turn amber with an icon. |
 
 Out of scope for the window: generator controls (PRD 5.2: none on the BC), digital channels, deep memory.
 
 ### 3.2 Responsive behaviour
 
-Layout is specified in **rem** and breakpoints in **rem** (`em` media queries), so the in-app text scale (100, 125, 150, 200 %)
-and the OS DPI scale both shift the available width in rem the same way. Available width in rem =
-window width in CSS px / (16 x text scale). 1 rem = 16 px at text scale 100 %.
+Layout is specified in **rem** and breakpoints in **rem**. There is **one text size and no in-app setting for it** (#64):
+1 rem = 16 CSS px, so available width in rem = window width in CSS px / 16. Enlarging the whole UI is the OS display
+scale's job; it changes the window's size in CSS px and the layout adapts to that.
 
-**Content floor: 64 rem x 45 rem (1024 x 720 CSS px at 100 % text scale).** This is the smallest size at which the whole
-layout, with the scope screen at its minimum (3.3), fits without clipping. Under the floor the content keeps the floor size
+**Content floor: 64 rem x 45 rem (1024 x 720 CSS px).** This is the smallest size at which the whole
+layout, with the scope screen at its minimum (3.3), fits without clipping. Under the floor (a window manager that ignores the minimum, or a display smaller than it) the content keeps the floor size
 inside a scroll container: **vertical scroll applies to the region between the toolbar and the status bar, which stay
 pinned**; horizontal scroll moves the whole content. Controls and the screen are never squeezed or clipped, they scroll.
 Behaviour at the floor and above is a testable rule (AC-L1 to AC-L3).
 
-**Window minimum (Tauri): 1024 x 720 (decided, D-L1).** It equals the content floor at 100 % text scale, so the window
-can never be dragged into vertical scrolling at default text scale. The Staff Engineer sets ADR 0005 and `tauri.conf.json`
+**Window minimum (Tauri): 1024 x 720 (decided, D-L1).** It equals the content floor, so the window
+can never be dragged into vertical scrolling. The Staff Engineer sets ADR 0005 and `tauri.conf.json`
 to 1024 x 720. The earlier 1280 x 720 and 1024 x 576 minimums are dropped: width 1024 is supported (tier W3). If the Staff
 Engineer measures that W3 at the floor cannot meet AC-L1, the floor height rises (up to 48 rem = 768 px) and the Tauri
 minimum follows through G2; the screen minimum never shrinks.
@@ -132,33 +132,31 @@ These are the thresholds of the M3 recalibration (`specs/scaffold-and-design-sys
 
 **Known limit:** banners (for example the notifications stack) are not counted in the height thresholds. Near a threshold a visible banner can take height the table did not budget and cause slight scrolling of the content region, even though the window is above the threshold. Toolbar and status bar stay pinned; the screen keeps its minimum size.
 
-**Known limit (M4, QA C-6, accepted):** the calibration tag sits at the right end of the status bar and is never dropped, so at text scale 150 to 200 % in a 1440 px window the available width falls in the existing scroll tier (below the content floor in rem) and the page scrolls horizontally; no new tier is added.
-
-Collapse order when space runs out (first collapses first): 1 toolbar tool labels (W2: secondary tools; W3: brand, captions, Single/Force/Autoset text), 2 sidebar to drawer (width), 3 dock wraps (width), 4 record overview (height), 5 dock to compact rows (height), 6 status bar items by priority (lowest first: renderer, accuracy note, record length, capture rate), 7 height tier H4: the three dock groups become tabs `Vertical | Horizontal | Trigger` showing one group at a time (same tab order, Trigger one click away; the trigger summary is shown in the scale strip), 8 below the floor: scroll (see above). Steps 1 to 5 are driven by the **available stage size, never by window size alone**: they are re-evaluated when text scale, OS scale or window size change. The scope screen is **never** collapsed or clipped: it absorbs spare space, and a collapse step is triggered when the screen would drop below its minimum size (3.3).
+Collapse order when space runs out (first collapses first): 1 toolbar tool labels (W2: secondary tools; W3: brand, captions, Single/Force/Autoset text), 2 sidebar to drawer (width), 3 dock wraps (width), 4 record overview (height), 5 dock to compact rows (height), 6 status bar items by priority (lowest first: renderer, accuracy note, record length, capture rate), 7 height tier H4: the three dock groups become tabs `Vertical | Horizontal | Trigger` showing one group at a time (same tab order, Trigger one click away; the trigger summary is shown in the scale strip), 8 below the floor: scroll (see above). Steps 1 to 5 are driven by the **available stage size, never by window size alone**: they are re-evaluated when the OS scale or window size changes. The scope screen is **never** collapsed or clipped: it absorbs spare space, and a collapse step is triggered when the screen would drop below its minimum size (3.3).
 
 **Never collapses or hides:** run control buttons and acquisition chips, the Trigger group (at H4 it is the `Trigger` tab plus the scale-strip summary), the scale strip, the scope screen with its markers, the connection state and the effective-sample-rate slot in the status bar (US-05 "at all times"; they wrap instead of dropping).
 
-Examples of available width (rem) per OS scale and in-app text scale. Tier names as above.
+Examples of available width (rem) per window width. Tier names as above.
 
-| Window (CSS px) | Typical case | Text 100 % | 125 % | 150 % | 200 % |
-|---|---|---|---|---|---|
-| 3840 | 4K at OS 100 % | 240 W1 | 192 W1 | 160 W1 | 120 W1 |
-| 2560 | 1440p at 100 %, 4K at 150 % | 160 W1 | 128 W1 | 107 W1 | 80 W2 |
-| 2048 | 1440p at OS 125 % | 128 W1 | 102 W1 | 85 W2 | 64 W3 |
-| 1920 | 1080p at 100 %, 4K at 200 % | 120 W1 | 96 W1 | 80 W2 | 60 Scroll |
-| 1536 | 1080p at OS 125 % | 96 W1 | 77 W3 | 64 W3 | 48 Scroll |
-| 1280 | 1080p at OS 150 % | 80 W2 | 64 W3 | 53 Scroll | 40 Scroll |
-| 960 | 1080p at OS 200 % | 60 Scroll | Scroll | Scroll | Scroll |
+| Window (CSS px) | Typical case | Available width |
+|---|---|---|
+| 3840 | 4K at OS 100 % | 240 W1 |
+| 2560 | 1440p at 100 %, 4K at 150 % | 160 W1 |
+| 2048 | 1440p at OS 125 % | 128 W1 |
+| 1920 | 1080p at 100 %, 4K at 200 % | 120 W1 |
+| 1536 | 1080p at OS 125 % | 96 W1 |
+| 1280 | 1080p at OS 150 % | 80 W2 |
+| 960 | 1080p at OS 200 % | 60 Scroll |
 
 Ultrawide (aspect wider than 16:9): the scope screen is height-limited and centred; spare width goes first to the sidebar (up to 28 rem), then to equal margins around the screen. Nothing is stretched.
-4K at OS 100 %: controls keep their rem size and therefore look small; a first-run hint offers a larger text scale (default is a PM question, Q-E12).
-Text scale and OS scale are independent: the OS scale changes device pixels per CSS pixel (crispness, 8.5), the text scale changes rem.
+4K at OS 100 %: controls keep their rem size and therefore look small; the OS display scale is the way to enlarge them.
+The OS scale also changes device pixels per CSS pixel (crispness, 8.5).
 
 ### 3.3 Scope screen sizing
 
 - The graticule is **10 x 8 divisions with square divisions** (aspect 10:8, locked).
 - Size = the largest 10:8 rectangle that fits the stage (the stage is the region minus the gutters: 2 rem left, 8.5 rem right, 2 rem top, 1.5 rem bottom). Width limited: `min(stage width, 1.25 x stage height)`.
-- **Minimum size 32 rem x 25.6 rem** (512 x 410 px at 100 %; the minimum is in rem, so at 150 % text it is 768 x 614 px). There is no maximum; it grows to 4K.
+- **Minimum size 32 rem x 25.6 rem** (512 x 410 CSS px). There is no maximum; it grows to 4K.
 - **Never clipped:** at every window size at or above the content floor (3.2) the whole screen, frame included, lies inside the stage. Below the floor the stage scrolls instead.
 - Spare space on the long axis is empty stage background, centred. Horizontally the screen is centred in the whole stage and moves left only as far as needed to keep the right gutter (#62).
 - Gutter content (ground markers, trigger markers, FFT axis labels) always lies outside the graticule and never overlaps it.
@@ -318,7 +316,7 @@ The formatter is backend work (`libs/engineering-format`); the frontend does not
 
 ## 7. Iconography
 
-16 px grid, 1.5 px stroke, square caps, `currentColor`, inline SVG symbols (no icon font, no network). Geometric and technical; fills only for transport glyphs and markers. v1 set: play, stop, single, force, autoset, cursors, math, reference, save, screenshot, settings, minus, plus, chevron, rising edge, falling edge, warning, info, close, disconnected. Primary actions always have a text label; icon-only buttons have `aria-label` and a tooltip.
+16 px grid, 1.5 px stroke, square caps, `currentColor`, inline SVG symbols (no icon font, no network). Geometric and technical; fills only for transport glyphs and markers. v1 set: play, stop, single, force, autoset, cursors, math, reference, save, screenshot, minus, plus, chevron, rising edge, falling edge, warning, info, close, disconnected. Primary actions always have a text label; icon-only buttons have `aria-label` and a tooltip.
 
 ## 8. Graph: visual contract
 
@@ -358,7 +356,7 @@ When there are more samples than pixel columns, each column is drawn as a vertic
 
 - All strokes are specified in CSS px; physical thickness is CSS px x device pixel ratio, and **never less than one device pixel**.
 - Graticule, frame and axis lines are **hairlines: exactly one device pixel wide at every OS scale** (100, 125, 150, 200 %), on the device pixel grid (no blur), including fractional ratios. They are the exception to the CSS-px rule above: 1 CSS px would be 2 device px at ratio 2 and not crisp at 1.5. Their legibility comes from the grid tokens (5.3), not from thickness. Traces, cursors and markers stay in CSS px (x ratio, at least one device pixel) and are anti-aliased.
-- Legibility minimums at every scale: text at least `font-size-2xs` in rem (never rendered below 10 CSS px at text scale 100 %), tags and readouts at least `font-size-xs`, markers `size-marker` with an 8 px hit margin, trace contrast per 5.4.
+- Legibility minimums at every scale: text at least `font-size-2xs` in rem (never rendered below 10 CSS px), tags and readouts at least `font-size-xs`, markers `size-marker` with an 8 px hit margin, trace contrast per 5.4.
 - Cursor and trigger tags never overlap each other: tags that would collide stack vertically in order X1, X2, delta, Y1, Y2.
 - Changing monitor or OS scale redraws the graph without changing its logical size.
 
@@ -423,10 +421,9 @@ Format: **Given** a state, **when** an action, **then** an observable result. "T
 | AC-M1 | MeasurementMatrix | Given an invalid value, then the cell shows muted `-` plus `[n]`, and the reason for `[n]` appears under the table and in the tooltip. Given a disabled channel, then its column is absent. Given frozen data, then values use `text-muted` and the header shows `Frozen` or `Offline`. |
 | AC-G1 | Graph | Given 1 to 4 channels, then each trace uses its channel token and the draw order of 8.1. Given the graph empty, then only the graticule shows. Given frozen, then traces are at 40 % opacity. Given a trace beyond the screen, then 8.4 applies. |
 | AC-G2 | Graph, HiDPI | Given OS scale 100, 125, 150 and 200 %, then every graticule, frame and axis line is exactly one device pixel wide in a grid token colour (no neighbouring pixel tinted), and all other strokes are at least one device pixel (pixel scan per scale). |
-| AC-L1 | Layout | Given any window of at least the content floor (3.2) at any text scale, then the scope screen is 10:8, at least 32 x 25.6 rem, fully inside the stage (no clipped edge), and the Run control, scale strip, Trigger group (at H4: the Trigger tab and the trigger summary in the scale strip), connection state and sample rate are visible without scrolling. |
-| AC-L2 | Layout | Given a window smaller than the floor (for example 1280 x 900 at 200 % text, where the floor is 2048 x 1440 px), then the region between toolbar and status bar scrolls, toolbar and status bar stay pinned, and the screen keeps its minimum size. |
-| AC-L2b | Layout, Settings | Given the scroll tier (window smaller than the floor, any text scale), then the text-scale control in Settings stays reachable (the user can scroll to it and operate it by keyboard), so a user who raised the text scale can always lower it again. (PM decision C-2.) |
-| AC-L3 | Layout | Given the text scale or window size changes, then the collapse steps are re-evaluated without reload and AC-L1 or AC-L2 holds at the new size. |
+| AC-L1 | Layout | Given any window of at least the content floor (3.2), then the scope screen is 10:8, at least 32 x 25.6 rem, fully inside the stage (no clipped edge), and the Run control, scale strip, Trigger group (at H4: the Trigger tab and the trigger summary in the scale strip), connection state and sample rate are visible without scrolling. |
+| AC-L2 | Layout | Given a window smaller than the floor (for example 960 x 540 CSS px), then the region between toolbar and status bar scrolls, toolbar and status bar stay pinned, and the screen keeps its minimum size. |
+| AC-L3 | Layout | Given the window size or OS scale changes, then the collapse steps are re-evaluated without reload and AC-L1 or AC-L2 holds at the new size. |
 | AC-MK1 | Marker, Cursor | Given a draggable marker, when the pointer drags it, then a ghost follows the pointer in the same frame and its tag shows the value with unit; on release the committed value shows when the backend confirms. Given disabled, then the cursor is the default pointer and the tooltip gives the reason. |
 | AC-SB1 | StatusBar | Given a window at tier W3, then connection state and the effective-sample-rate slot remain visible (wrapping to a second line if needed). Given a warning item, then it uses `status-warning` with an icon. |
 | AC-BN1 | Banner, Toast | Given an error banner, then it stays until dismissed or its cause clears, and shows an action. Given two banners, then at most 2 are visible, newest first. Error Toasts never auto-dismiss and always have a dismiss button; info Toasts dismiss after 4 s and warning Toasts after 8 s; the timer pauses on hover and on focus. A Toast never takes focus on its own. |
@@ -514,7 +511,7 @@ Tab order follows the front panel: toolbar, scope screen, scale strip, Vertical,
 
 - **Contrast**: AC-T2. Traces at least 6.5:1 on the screen (lowest is ch4, 6.68).
 - **Colour blindness**: AC-T3; status and identity always have text, glyph or shape.
-- **Scalable text**: all sizes in rem. Settings offer 100, 125, 150, 200 % (3.2 shows the layout effect).
+- **Text size**: fixed, no in-app setting (#64, PRD 8.4). All sizes in rem; legibility minimums in 8.5.
 - **Keyboard**: everything operable by Tab, arrows and Enter; steppers Up/Down, `PageUp/PageDown` for coarse; Segmented Left/Right; markers focusable.
 - **Screen readers**: controls have names and values with units in `aria-valuetext`. The graph is `role="img"` with a generated summary (channels, scales, trigger). Chips and the status bar are `aria-live="polite"`; errors `assertive`. Tables use real `th` with `scope`.
 - **Motion**: none on the waveform; transitions off under `prefers-reduced-motion`.
@@ -572,7 +569,7 @@ For the Staff Engineer to validate against the driver's `docs/protocol.md`, `prd
 | Q-E9 | Fixed default values for the reset gestures (volts/div, time/div, trigger position). | PM |
 | Q-E10 | Anchor point for time zoom with the wheel (centre, trigger, pointer). | PM, Staff |
 | Q-E11 | Persistence presets and decay options (DSP-5). | Closed: Off, 0.5 s, 1 s, 2 s, Infinite (architecture Q-E11) |
-| Q-E12 | Default text scale at first run on high-DPI screens; where the text scale is stored (presentation state in `app`, persisted via settings blob). | PM, Staff |
+| Q-E12 | Void (#64: one fixed text size) | n/a |
 | Q-E13 | Rendering implementation, for `architecture.md` section 5.7: performance budget (PRD 8.3 gives 60 fps and 33 ms), decimation and interpolation algorithms, WebGL2 and Canvas 2D parity with the visual contract of section 8, device-pixel snapping and multi-monitor scale changes, and how marker ghosts are reconciled with backend confirmation (including the 250 ms pending style). | Staff |
 | Q-E14 | Window minimum enforced in Tauri config, rem media queries support in the target WebKitGTK, and whether CSS container units may be used or the screen is sized in code. | Staff |
 
@@ -595,7 +592,7 @@ For the Staff Engineer to validate against the driver's `docs/protocol.md`, `prd
 | Q6 | Fixed 10 x 8 graticule with square divisions, locked 10:8 sizing, pan over the record (PRD open question 3). | Yes |
 | Q7 | Responsive tiers of 3.2: content floor 64 x 45 rem with scroll below (supersedes the 1280 x 720 minimum and 1024 x 576 floor; window minimum 1024 x 720, D-L1), sidebar to drawer at W3, W3 toolbar labels hidden. | **Decided: yes** |
 | Q8 | App never stops acquisition on its own for a dialog. | Yes |
-| Q9 | Text scale options 100, 125, 150, 200 %. | Yes |
+| Q9 | Void (#64: the text scale options were removed) | n/a |
 | Q10 | Which candidate stories (C1 to C4) to add to the backlog. | PM decides |
 | D-L1 | Tauri window minimum (3.2): 1024 x 720 (recommended) or keep 1024 x 576 with vertical scroll below 720 | **Decided: 1024 x 720** |
 | D-L2 | Stop colour: `color-status-stop` `#e5534b` to `#f2766f` (visible change, lighter red). Measured on `bg-raised`: 4.87:1 (was 3.64); `bg-panel` 5.64; on `bg-hover` 4.21 and `bg-pressed` 3.67 (transient button states; hover/pressed of the Stop button keep the red border as the main cue). Alternative (rejected): Stop text in `color-text-primary` | **Decided: `#f2766f`** |

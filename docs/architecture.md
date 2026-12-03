@@ -230,7 +230,7 @@ State has exactly one owner. Two kinds exist:
 | Kind | Owner | Test | Examples |
 |---|---|---|---|
 | **Domain state** | Backend, in the module that owns the capability | The backend computes with it, persists it, or applies it to hardware | connection, channel setup, time base, trigger, acquisition status, measurement selection, math channels, persistence setting, interpolation mode (`display`; automatic below 250 samples per division), setups (`acquisition`) |
-| **Presentation state** | Frontend, in one store in `app` | Only the view uses it | cursor positions, selected tab, panel sizes, which trace is highlighted, text scale, layout tier |
+| **Presentation state** | Frontend, in one store in `app` | Only the view uses it | cursor positions, selected tab, panel sizes, which trace is highlighted, layout tier |
 
 Rules:
 
@@ -330,8 +330,8 @@ Lint rules enforce this.
 - Components never contain a raw colour, pixel size or font. Lint rejects them (section 8.2). Strokes of one device pixel
   and the Graph's geometry are the only values computed in code, from tokens and the device pixel ratio.
 - Waveform colours come from tokens too.
-- **Text scale** (100, 125, 150, 200 %) is presentation state: the `textScale` store in `app` sets the root font size;
-  every size is rem. It is persisted through the opaque UI-state blob of `settings` (section 4.5 rule 3); default 100 %.
+- **One text size** (#64): every size is rem, the root font size stays at the webview default (16 px) and the app
+  has no setting for it. Enlarging the UI is the OS display scale's job.
 - **Layout tiers** (design.md 3.2) are computed in TypeScript from the viewport in rem, not with media queries (ADR 0005). Content floor 64 x 45 rem; window minimum 1024 x 720 logical px; below the floor the region between toolbar and status bar scrolls.
 - **Component gallery** (`frontend/gallery.html`, page `pages/gallery`) renders every `ui` component in every state and is
   the target of the layout and HiDPI tests; it is excluded from production builds.
@@ -613,7 +613,7 @@ section 8.4). Still open, to be decided in the story that first needs them:
 | Q-E9 | Ground marker 0 div; steppers to their documented default (a value in the backend scale table marked default); pan centred. | Decided (PM) |
 | Q-E10 | Wheel zoom anchors at the pointer position. | Decided (PM) |
 | Q-E11 | Persistence presets: Off, 0.5 s, 1 s, 2 s, infinite (US-07). Setting in `display`; ghosts accumulate in 8 age buckets in `ui/graph`. | Decided (PM, M3) |
-| Q-E12 | Default text scale 100 %, stored in the app settings file through the opaque UI-state blob (presentation state, rule 4.5.3). | Decided (PM, implemented in the scaffold) |
+| Q-E12 | Void (#64): one fixed text size, nothing is stored. | n/a |
 | Q-E13 | Canvas 2D first behind `TraceRenderer` (ADR 0006), device-pixel snapping in code, redraw on `devicePixelRatio` change. Marker ghosts are DOM overlays reconciled by the `app` layer: ghost on drag, `pending` prop after 250 ms, confirmed value from the store. WebGL2, persistence and budget measurement after the M0 spike. | Partly decided |
 | Q-E14 | Window minimum 1024 x 720 logical px in `tauri.conf.json` (human decision D-L1; content floor 64 x 45 rem, design 3.2); tiers and screen fit computed in TypeScript, no rem media queries or container units (ADR 0005). | Decided |
 

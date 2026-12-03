@@ -29,3 +29,7 @@ Rules: workflow section 5. Decisions live in `docs/adr/` and `docs/architecture.
 - Position span only about +-1.6 div on 50 mV, 500 mV, 5 V. About 21 to 24 counts/div. Zero error is a per-channel offset (about 0.7 to 1.5 mV), so rank offsets relative to range.
 - The 1-2-5 range table has 2→5 gaps: "3 to 7 divisions" cannot be guaranteed.
 - Frequency to 0.01 % is limited by one-sample crossing quantisation: feasible at >= 500 us/div, not at 100 to 200 us/div.
+
+## Removal lessons
+- E2E reaching small rem sizes use a smaller viewport at 16 px root (one text size since #64). The `Measurements drawer` button follows `Screenshot` at W3 and below.
+- The human wants removals complete: plan the deletion of every parameter, export, CSS rule and test helper the change leaves unused, with a grep-based done criterion; no repo-wide cleanup.
