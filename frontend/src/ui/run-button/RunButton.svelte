@@ -4,7 +4,7 @@
 
   export interface RunButtonProps extends Omit<
     ButtonProps,
-    'size' | 'tone' | 'pressed' | 'left' | 'right' | 'title' | 'children'
+    'size' | 'tone' | 'pressed' | 'left' | 'right' | 'tooltip' | 'children'
   > {
     running: boolean;
     disabled?: boolean;

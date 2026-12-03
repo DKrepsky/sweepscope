@@ -20,7 +20,7 @@
     <span class="note">on <b class="ss-num" style={channelStyle(cursors.source)}>CH{cursors.source}</b></span>
     <Button
       size="sm"
-      title="Remove all cursors (double-click a cursor removes it)"
+      tooltip="Remove all cursors (double-click a cursor removes it)"
       disabled={!cursors.enabled}
       disabledReason={cursors.available.reason ?? 'No cursors'}
       onclick={onclear}

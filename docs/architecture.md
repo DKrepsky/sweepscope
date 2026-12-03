@@ -337,6 +337,8 @@ Lint rules enforce this.
   the target of the layout and HiDPI tests; it is excluded from production builds.
 - **Disabled controls** use `aria-disabled="true"`, not the `disabled` attribute, so they stay focusable and can show the
   tooltip that states why (design.md principle 1 and AC-I13).
+- **One tooltip** (#66, ADR 0025): `ui/Tooltip` draws every hint; no `title` attributes and no second implementation
+  (lint).
 
 ### 5.3 The `ui` folder
 

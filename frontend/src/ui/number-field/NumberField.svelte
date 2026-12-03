@@ -81,11 +81,7 @@
 {/snippet}
 
 <span class="field">
-  {#if tip}
-    <Tooltip text={tip}>{@render control()}</Tooltip>
-  {:else}
-    {@render control()}
-  {/if}
+  <Tooltip text={tip}>{@render control()}</Tooltip>
   {#if inline}<span class="msg" id={messageId} aria-live="polite">{error ?? ''}</span>{/if}
 </span>
 

@@ -162,7 +162,7 @@
 )}
   <Button
     {pressed}
-    {title}
+    tooltip={title}
     ariaLabel={toolLabels ? undefined : label}
     {onclick}
     disabled={availability?.enabled === false}
@@ -186,7 +186,7 @@
     />
     <Button
       size="lg"
-      title="Single shot: arm once, stop after one trigger. Press again to cancel."
+      tooltip="Single shot: arm once, stop after one trigger. Press again to cancel."
       ariaLabel={runLabels ? undefined : 'Single'}
       pressed={single?.armed ?? false}
       onclick={single?.armed ? ontogglerun : onarmsingle}
@@ -198,7 +198,7 @@
     </Button>
     <Button
       size="lg"
-      title="Force one capture now (F)"
+      tooltip="Force one capture now (F)"
       ariaLabel={runLabels ? undefined : 'Force'}
       onclick={onforce}
       disabled={forceOff}
@@ -209,7 +209,7 @@
     </Button>
     <Button
       size="lg"
-      title="Pick volts/div and time/div from a short capture (A)"
+      tooltip="Pick volts/div and time/div from a short capture (A)"
       ariaLabel={runLabels ? undefined : 'Autoset'}
       busy={autoset.busy}
       onclick={onautoset}
@@ -223,13 +223,9 @@
 
   <div class="group" role="status" aria-live="polite" aria-label="Acquisition state">
     {#each toolbar.chips as chip (chip.id)}
-      {#if chip.tooltip}
-        <Tooltip text={chip.tooltip}>
-          <StatusChip kind={chipKind(chip.kind)} filled={chip.filled} dim={chip.dim}>{chip.text}</StatusChip>
-        </Tooltip>
-      {:else}
+      <Tooltip text={chip.tooltip}>
         <StatusChip kind={chipKind(chip.kind)} filled={chip.filled} dim={chip.dim}>{chip.text}</StatusChip>
-      {/if}
+      </Tooltip>
     {/each}
   </div>
 
@@ -238,7 +234,7 @@
     <Segmented value={views.tab} options={viewOptions} onchange={(id) => onsetview(id as ViewTab)} ariaLabel="View" />
     <span class="anchor" bind:this={persistenceHost}>
       <Button
-        title={PERSISTENCE_TIP}
+        tooltip={PERSISTENCE_TIP}
         pressed={persistence.value !== 'off'}
         onclick={openPersistence}
         disabled={!persistence.available.enabled}
@@ -275,7 +271,7 @@
 
   <div class="group" role="group" aria-label="Data">
     <Button
-      title="Record roll data to a file"
+      tooltip="Record roll data to a file"
       ariaLabel={runLabels ? undefined : 'Record'}
       tone={recording.active ? 'record' : undefined}
       pressed={recording.active}
@@ -288,7 +284,7 @@
     </Button>
     <span class="anchor" bind:this={fileHost}>
       <Button
-        title="Save or load a setup, export the capture, save a screenshot"
+        tooltip="Save or load a setup, export the capture, save a screenshot"
         ariaLabel={toolLabels ? undefined : 'File'}
         onclick={openFileMenu}
         {...menuTriggerAttributes(fileAnchor !== null)}
@@ -299,7 +295,7 @@
       </Button>
     </span>
     <Button
-      title="Screenshot to PNG (Ctrl+P)"
+      tooltip="Screenshot to PNG (Ctrl+P)"
       ariaLabel="Screenshot"
       onclick={() => onfile('saveScreenshot')}
       disabled={!toolbar.files.screenshot.enabled}
@@ -309,7 +305,7 @@
     </Button>
     {#if drawerButton}
       <Button
-        title="Cursors and measurements drawer"
+        tooltip="Cursors and measurements drawer"
         ariaLabel="Measurements drawer"
         pressed={drawerOpen}
         onclick={ontoggledrawer}

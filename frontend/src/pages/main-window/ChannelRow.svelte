@@ -94,7 +94,7 @@
     pressed={channel.bandwidthLimit}
     disabled={off}
     disabledReason={reason}
-    title="20 MHz bandwidth limit"
+    tooltip="20 MHz bandwidth limit"
     ariaLabel="BW, {name} bandwidth limit"
     onclick={() => actions.toggleBandwidth(n)}
   >
@@ -103,7 +103,7 @@
   <Button
     disabled={off}
     disabledReason={reason}
-    title="Probe attenuation"
+    tooltip="Probe attenuation"
     ariaLabel="{channel.probe}, {name} probe attenuation"
     onclick={() => actions.cycleProbe(n)}
   >
@@ -113,7 +113,7 @@
     pressed={channel.inverted}
     disabled={off}
     disabledReason={reason}
-    title="Invert"
+    tooltip="Invert"
     ariaLabel="Inv, {name} invert"
     onclick={() => actions.toggleInvert(n)}
   >

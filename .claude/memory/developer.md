@@ -36,8 +36,11 @@ Rules: workflow section 5. Shell, worktree, port and check pitfalls: `.claude/te
 - Layout tiers: calibration in `docs/specs/scaffold-and-design-system/layout-calibration.md`; recheck toolbar overflow at 1024/1280/1440 (Yt, roll, FFT, XY) after toolbar changes. Row M (`[data-math]`) is in the Vertical group and absent at h3/h4: use h2 or taller in row tests.
 - Stage sizing: `ResizeObserver` `contentRect` excludes padding, so size the screen from an invisible absolute box inset by the gutter tokens (`ScopeStage` `.measure`). A grid centres only while both side columns keep their minimum: centring tests need room on both sides.
 
+- Box-less wrappers (`display: contents`) make the wrapped control a grid item: it stretches. Give `.btn`/`.badge` `justify-self: start`; keep dividers inside the control (a wrapper border cost 1 px). Svelte rejects `:global()` mid-selector and flags selectors that cross a child component: use a class.
+- Layout "nothing moves" check: a temp Playwright spec dumps every element's rect to JSON before and after, then diff by tag, class and text. Screenshots are not diffed.
+
 ## Frontend tests
-- jsdom lacks `matchMedia`, `ResizeObserver`, pointer capture, layout sizes, dialog `showModal`, component CSS (assert CSS via `./X.svelte?raw` plus Playwright). Canvas: `ui/graph/recording-context.ts`.
+- jsdom lacks `matchMedia`, `ResizeObserver`, pointer capture, layout sizes, dialog `showModal`, the Popover API (a `[popover]` element is display:none to role queries: set the attribute only if `showPopover` exists), component CSS (assert CSS via `./X.svelte?raw` plus Playwright). Canvas: `ui/graph/recording-context.ts`.
 - `render(Component, { props })` when a prop is named `anchor`. Fake timers: `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`.
 - `src/**` bans `node:` imports; tests reading files outside `frontend/` go in `frontend/tools/*.test.ts` (`// @vitest-environment node`).
 - Test names start with `given` (no `BUG-n:` prefix on `it`). Known bugs: Playwright `test.fail(..., 'BUG-n: ...')`; delete it in the fix commit.

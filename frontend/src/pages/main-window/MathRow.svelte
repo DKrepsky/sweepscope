@@ -77,7 +77,7 @@
       {disabled}
       disabledReason={reason}
       {ariaLabel}
-      title={ariaLabel}
+      tooltip={ariaLabel}
       onclick={() => show(kind)}
       {...menuTriggerAttributes(open?.picker === kind)}
     >

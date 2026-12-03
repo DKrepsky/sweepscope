@@ -17,6 +17,7 @@ Rules: workflow section 5. Canonical token values: `docs/design-prototype/tokens
 - One fixed text size, no in-app text scale or Settings button (#64); OS display scale is the only enlargement.
 
 ## Lessons
+- Human wants one tooltip implementation (`ui/Tooltip`, rich content by snippet), not look-alikes; never a `title` hint. Rules: `docs/design-system/tooltip.md` (#66).
 - Specify presentation only; never assert hardware or computation rules; flag them under "Questions for engineering / PM", cite PRD 5.2 and IDs, label prototype numbers as placeholders. Time cursors are relative to samples, not the trigger.
 - Every gesture needs target, effect, feedback and the cannot-apply result; every component given/when/then criteria.
 - Anything new on screen must also be specified for the PNG screenshot.
