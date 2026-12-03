@@ -49,7 +49,7 @@ async function show(page: Page, setup: Setup = {}): Promise<void> {
   });
 }
 
-/** Handle (shape and tag grown by the 2 px ring), reason, stage and screen, read in one frame. */
+/** Handle (shape and tag grown by the 2 px ring), reason tooltip, stage, screen and window, read in one frame. */
 const rects = (page: Page, name: string) =>
   page.evaluate(
     ([selector, stage, screen]) => {
@@ -59,7 +59,7 @@ const rects = (page: Page, name: string) =>
       };
       const handle = document.querySelector(selector!)!;
       const parts = [...handle.querySelectorAll('.shape, .tag')].map(rect);
-      const reason = handle.querySelector('.reason');
+      const reason = document.querySelector('[role="tooltip"]');
       return {
         handle: {
           left: Math.min(...parts.map((r) => r.left)) - 2,
@@ -69,6 +69,12 @@ const rects = (page: Page, name: string) =>
         },
         reason: reason ? rect(reason) : null,
         stage: rect(document.querySelector(stage!)!),
+        viewport: {
+          left: 0,
+          top: 0,
+          right: document.documentElement.clientWidth,
+          bottom: document.documentElement.clientHeight,
+        },
         screen: rect(document.querySelector(screen!)!),
       };
     },
@@ -209,7 +215,7 @@ test.describe('disabled reasons with the backend texts', () => {
     [1440, 1400],
   ] as const) {
     for (const reason of [ROLL, OFFLINE]) {
-      test(`given ${width} x ${height} and the reason "${reason.slice(0, 20)}", when every handle is focused at both ends and the middle, then each reason is inside the stage`, async ({
+      test(`given ${width} x ${height} and the reason "${reason.slice(0, 20)}", when every handle is focused at both ends and the middle, then each reason is inside the window`, async ({
         page,
       }) => {
         await openAt(page, width, height);
@@ -220,9 +226,9 @@ test.describe('disabled reasons with the backend texts', () => {
             const names = view === 'Yt' ? [POSITION, LEVEL, Y_GROUND] : [X_GROUND];
             for (const name of names) {
               await page.locator(slider(name)).focus();
-              await expect(page.locator(`${slider(name)} .reason`)).toBeVisible();
+              await expect(page.getByRole('tooltip')).toBeVisible();
               const m = await rects(page, name);
-              expect(inside(m.reason!, m.stage), `${view} ${name} ${JSON.stringify(end)} ${JSON.stringify(m)}`).toBe(
+              expect(inside(m.reason!, m.viewport), `${view} ${name} ${JSON.stringify(end)} ${JSON.stringify(m)}`).toBe(
                 true,
               );
               await page.locator(slider(name)).blur();

@@ -71,8 +71,8 @@ describe('Marker drag', () => {
     await up(marker);
     expect(ondrag).not.toHaveBeenCalled();
     expect(oncommit).not.toHaveBeenCalled();
-    expect(marker).toHaveAttribute('title', 'Trigger not available: offline');
     expect(marker).toHaveAttribute('aria-disabled', 'true');
+    expect(marker).not.toHaveAttribute('title');
   });
 
   it('given a horizontal trigger position marker, when dragged, then the position follows the pointer x', async () => {

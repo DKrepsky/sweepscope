@@ -1,20 +1,14 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
   import type { CalibrationTagModel } from '../../app/calibration';
   import Icon from '../../ui/icon/Icon.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
 
   interface Props {
     tag: CalibrationTagModel;
     onopen: () => void;
-    /** Hover delay in milliseconds; keyboard focus shows the tooltip at once. */
-    delay?: number;
   }
 
-  const { tag, onopen, delay = 500 }: Props = $props();
-
-  const id = $props.id();
-  let visible = $state(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const { tag, onopen }: Props = $props();
 
   const label = $derived(
     tag.state === 'calibrated'
@@ -38,52 +32,38 @@
     const [name = '', ...rest] = line.split(' ');
     return { name, text: rest.join(' '), color: `var(--ss-color-ch${name.slice(2)})` };
   }
-
-  function cancelPending() {
-    clearTimeout(timer);
-    timer = undefined;
-  }
-
-  function show() {
-    cancelPending();
-    visible = true;
-  }
-
-  function hide() {
-    cancelPending();
-    visible = false;
-  }
-
-  function showAfterDelay() {
-    cancelPending();
-    timer = setTimeout(show, delay);
-  }
-
-  function hideOnEscape(event: KeyboardEvent) {
-    if (visible && event.key === 'Escape') hide();
-  }
-
-  onDestroy(cancelPending);
 </script>
 
-<svelte:window onkeydown={hideOnEscape} />
+{#snippet details()}
+  <div class="details">
+    <b>{heading}</b>
+    {#if lead}<span>{lead}</span>{/if}
+    {#if lines.length > 0}
+      <ul>
+        {#each lines as line (line.name)}
+          <li style:--chc={line.color}><b class="ch">{line.name}</b> <span class="ss-num">{line.text}</span></li>
+        {/each}
+      </ul>
+    {:else}
+      <span class="empty">No channel enabled</span>
+    {/if}
+    <span>{hint}</span>
+  </div>
+{/snippet}
 
-{#if tag.state === 'unavailable'}
-  <button class="caltag na" type="button" disabled aria-disabled="true" title={tag.reason}>{text}</button>
-{:else}
-  <span
-    class="host"
-    role="presentation"
-    onmouseenter={showAfterDelay}
-    onmouseleave={hide}
-    onfocusin={show}
-    onfocusout={hide}
-  >
+<Tooltip
+  text={tag.state === 'unavailable' ? tag.reason : undefined}
+  content={tag.state === 'unavailable' ? undefined : details}
+  side="top"
+  align="end"
+>
+  {#if tag.state === 'unavailable'}
+    <button class="caltag na" type="button" aria-disabled="true">{text}</button>
+  {:else}
     <button
       class={['caltag', tag.state === 'calibrated' ? 'ok' : 'none']}
       type="button"
       aria-label={label}
-      aria-describedby={visible ? id : undefined}
       onclick={onopen}
     >
       {#if tag.state === 'calibrated'}
@@ -93,30 +73,10 @@
       {/if}
       {text}
     </button>
-    {#if visible}
-      <div class="tip" role="tooltip" {id}>
-        <b>{heading}</b>
-        {#if lead}<span>{lead}</span>{/if}
-        {#if lines.length > 0}
-          <ul>
-            {#each lines as line (line.name)}
-              <li style:--chc={line.color}><b class="ch">{line.name}</b> <span class="ss-num">{line.text}</span></li>
-            {/each}
-          </ul>
-        {:else}
-          <span class="empty">No channel enabled</span>
-        {/if}
-        <span>{hint}</span>
-      </div>
-    {/if}
-  </span>
-{/if}
+  {/if}
+</Tooltip>
 
 <style>
-  .host {
-    position: relative;
-    display: inline-flex;
-  }
   .caltag {
     display: inline-flex;
     align-items: center;
@@ -132,7 +92,7 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .caltag:hover:not(:disabled) {
+  .caltag:hover:not([aria-disabled='true']) {
     background: var(--ss-color-bg-hover);
   }
   .caltag:focus-visible {
@@ -159,30 +119,12 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .tip {
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-end: 0;
-    z-index: var(--ss-z-popover);
-    margin-block-end: var(--ss-space-2);
-    inline-size: 21rem;
-    max-inline-size: 90vw;
+  .details {
     display: grid;
     gap: var(--ss-space-2);
-    padding: var(--ss-space-3) var(--ss-space-4);
-    background: var(--ss-color-bg-raised);
-    border: var(--ss-border-width) solid var(--ss-color-border-strong);
-    border-radius: var(--ss-radius-sm);
-    box-shadow: var(--ss-shadow-popover);
     color: var(--ss-color-text-secondary);
-    font-size: var(--ss-font-size-xs);
-    font-weight: var(--ss-font-weight-regular);
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: normal;
-    pointer-events: none;
   }
-  .tip b {
+  .details b {
     color: var(--ss-color-text-primary);
   }
   ul {
@@ -192,14 +134,14 @@
     display: grid;
     gap: var(--ss-space-1);
   }
-  .tip .ch {
+  .details .ch {
     color: var(--chc);
     font-family: var(--ss-font-mono);
   }
-  li span {
+  .details li span {
     color: var(--ss-color-text-primary);
   }
-  .empty {
+  .details .empty {
     color: var(--ss-color-text-muted);
   }
 </style>

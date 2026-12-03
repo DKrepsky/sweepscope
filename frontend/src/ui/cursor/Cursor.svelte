@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Tooltip from '../tooltip/Tooltip.svelte';
   import { positionFromPointer, steppedPosition, type CursorAxis } from './cursor-geometry';
 
   interface Props {
@@ -47,7 +48,7 @@
   }
 
   function pointerPosition(event: PointerEvent): number | null {
-    const track = (event.currentTarget as HTMLElement).parentElement!.getBoundingClientRect();
+    const track = (event.currentTarget as HTMLElement).parentElement!.parentElement!.getBoundingClientRect();
     return positionFromPointer(axis, { x: event.clientX, y: event.clientY }, track);
   }
 
@@ -69,33 +70,34 @@
   }
 </script>
 
-<div
-  class="cursor {axis}"
-  class:dragging
-  class:disabled
-  role="slider"
-  tabindex="0"
-  aria-label={label}
-  aria-orientation={axis === 'x' ? 'horizontal' : 'vertical'}
-  aria-valuemin="0"
-  aria-valuemax="1"
-  aria-valuenow={current}
-  aria-valuetext={valueText}
-  aria-disabled={disabled}
-  title={disabled ? disabledReason : undefined}
-  style={placement}
-  {onpointerdown}
-  {onpointermove}
-  onpointerup={endDrag}
-  onpointercancel={endDrag}
-  ondblclick={() => !disabled && onremove()}
-  {onkeydown}
->
-  <span class="line"></span>
-  {#if tag}
-    <span class="tag">{@render tag()}</span>
-  {/if}
-</div>
+<Tooltip text={disabled ? disabledReason : undefined} side={axis === 'x' ? 'right' : 'bottom'} align="center">
+  <div
+    class="cursor {axis}"
+    class:dragging
+    class:disabled
+    role="slider"
+    tabindex="0"
+    aria-label={label}
+    aria-orientation={axis === 'x' ? 'horizontal' : 'vertical'}
+    aria-valuemin="0"
+    aria-valuemax="1"
+    aria-valuenow={current}
+    aria-valuetext={valueText}
+    aria-disabled={disabled}
+    style={placement}
+    {onpointerdown}
+    {onpointermove}
+    onpointerup={endDrag}
+    onpointercancel={endDrag}
+    ondblclick={() => !disabled && onremove()}
+    {onkeydown}
+  >
+    <span class="line"></span>
+    {#if tag}
+      <span class="tag">{@render tag()}</span>
+    {/if}
+  </div>
+</Tooltip>
 
 <style>
   .cursor {
