@@ -17,10 +17,11 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - WebKitGTK can leave a 2 px focus-colour line at a marker label after blur (on main too, handed off at #62): not a new bug.
 - Layout changes: dump rects in the browser on both commits (`git archive` the old one) and diff; in the real window, pixel-diff both (`import -crop ... +repage`, `compare -metric AE`). Only measurement pins write `settings.json`.
 - Before launching the app, check in an earlier call that vite listens (else "Connection refused" page). Window origin under openbox: client at +1+22 after `windowmove 0 0`.
-- Tooltips flip at the window edge only (#64), not at scroll containers; WebKit keeps the pin `+` sidebar overflow. BUG numbers: next free is above 43.
+- Tooltips flip at the window edge only (#64), not at scroll containers; WebKit keeps the pin `+` sidebar overflow. BUG numbers: next free is above 45.
 - "No scrollbar appears" in WebKitGTK: overlay bars fade, so burst `import` crops right after hover and prove the method on a known case.
 - Screenshots lag input by one call: capture in a separate call, and do not judge a drag from the first shot. Under load the window can take minutes.
 - Before/after on the same binary: `git archive main frontend` into scratch, symlink `node_modules`, set vite `server.fs.strict=false`, serve it on the devUrl port.
+- Real-window hover: pace `xdotool` moves and captures (about 1 s apart) in a background driver script, or no tooltip is in the shot. openbox from extracted debs dies without a theme: point `XDG_DATA_DIRS`/`XDG_CONFIG_DIRS` at the extracted `usr/share` and `etc/xdg`.
 - Capture: `import -window root` on the Xvfb display only (`-crop`, then `convert -scale`). Native Save dialog: `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, ctrl+a, absolute path, Return; keys sent before focus hit the main window. Resize: `xdotool windowsize <id> 1024 720`. OS scale: `GDK_SCALE=2` on a bigger Xvfb.
 - Config folder: `$HOME/.config/io.github.dkrepsky.sweepscope` (`settings.json`, `last-setup.json`, `zero-offsets.json`; delete between runs).
 
@@ -34,6 +35,7 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - `e2e/support/tauri-stub.ts`: `stubTauri(page, settings, { commands: {name:{result|error}}, zero })`, `emit(page,event,payload)`, `sendFrame`/`wireFrame`, `sendSpectrumFrame`/`wireSpectrum` (wait for the open_*_stream call first); settings persist in sessionStorage. Wrap `invoke` after `stubTauri` and `goto` yourself (`openMain` re-adds the stub).
 - Repeated handle drags: a drag selects page text and the next press can be cancelled (existing, handed off at #62); call `getSelection().removeAllRanges()` first.
 - Rust `autoset_run` "stopped scope ... capturing is switched off" is intermittent: rerun, and use `--no-fail-fast`.
+- Cursors are disabled only with an empty graph (send a frame with channel mask 0); the `c` key needs a processed frame (retry). Disabled segmented options change widths: measure layout with channels off, not only the stub default.
 - Real disabled reasons are long (`domain/view.rs`): test tooltips with them, not short stand-ins.
 - `page.clock` does not drive Svelte timers; time toasts inside the page (MutationObserver). Transitions: wait 200 ms before reading colours. axe flags of disabled/dim controls are excluded.
 - Modal `<dialog>`: Tab may go to body; assert it never reaches the page behind. To check PNG text wrap `fillText` and decode `save_screenshot` args (`fft-axis-labels.spec.ts`).
