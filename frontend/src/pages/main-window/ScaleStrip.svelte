@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChannelModel, ChannelNumber, MathModel } from '../../app/main-window';
   import Badge from '../../ui/badge/Badge.svelte';
+  import Tooltip from '../../ui/tooltip/Tooltip.svelte';
   import { channelStyle } from './channel-style';
 
   interface Props {
@@ -54,12 +55,14 @@
     </button>
   {/each}
   {#if math?.chip}
-    <span class="chip math" class:unavailable={math.row.status === 'unavailable'} title={math.chip} data-math-chip>
-      <span class="ss-num text">{math.chip}</span>
-      {#if math.row.status === 'mixed' && math.row.statusDetail}
-        <Badge kind="warning" tooltip={math.row.statusDetail}>Mixed</Badge>
-      {/if}
-    </span>
+    <Tooltip text={math.chip}>
+      <span class="chip math" class:unavailable={math.row.status === 'unavailable'} data-math-chip>
+        <span class="ss-num text">{math.chip}</span>
+        {#if math.row.status === 'mixed' && math.row.statusDetail}
+          <Badge kind="warning" tooltip={math.row.statusDetail}>Mixed</Badge>
+        {/if}
+      </span>
+    </Tooltip>
   {/if}
   <span class="grow"></span>
   {#if persistenceNote}<span class="note" data-persistence-note>{PERSISTENCE_NOTE}</span>{/if}

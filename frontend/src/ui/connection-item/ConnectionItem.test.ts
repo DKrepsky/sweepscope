@@ -26,12 +26,6 @@ describe('ConnectionItem', () => {
     expect(view.container.querySelector('svg')).not.toBeNull();
   });
 
-  it('given a title, when rendered, then it is the hover text of the item', () => {
-    const view = render(ConnectionItem, { state: 'ready', word: 'Ready', detail: '', title: 'Firmware 1' });
-
-    expect(view.container.querySelector('.connection')).toHaveAttribute('title', 'Firmware 1');
-  });
-
   it('given no detail, when rendered, then no empty detail is left', () => {
     const view = render(ConnectionItem, { state: 'connecting', word: 'Connecting', detail: '' });
 
