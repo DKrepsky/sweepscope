@@ -81,12 +81,7 @@
 {/snippet}
 
 <span class="field">
-  <!-- Without a hint the control is bare, as on main: the wrapper host moves the field's width by 1 px in WebKit (#66). -->
-  {#if tip}
-    <Tooltip text={tip}>{@render control()}</Tooltip>
-  {:else}
-    {@render control()}
-  {/if}
+  <Tooltip text={tip}>{@render control()}</Tooltip>
   {#if inline}<span class="msg" id={messageId} aria-live="polite">{error ?? ''}</span>{/if}
 </span>
 
@@ -94,6 +89,11 @@
   .field {
     position: relative;
     display: inline-flex;
+  }
+
+  /* WebKit keeps the input's intrinsic width when only readonly changes: a layout property makes it measure again (#66). */
+  .disabled input {
+    text-indent: 0.001rem;
   }
 
   .nf {

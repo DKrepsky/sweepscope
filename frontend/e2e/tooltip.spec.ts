@@ -160,6 +160,28 @@ test.describe('tooltips in the Math row', () => {
   });
 });
 
+test.describe('number field widths', () => {
+  test.use({ viewport: { width: 1024, height: 720 } });
+
+  test('given the main window loaded with its fields rendered disabled and then enabled, when the Vertical rows are hidden and shown, then no field changes width', async ({
+    page,
+  }) => {
+    await openMain(page);
+    const tab = page.getByRole('group', { name: 'Dock groups' }).getByRole('button', { name: 'Vertical', exact: true });
+    if (await tab.isVisible()) await tab.click();
+    const widths = () =>
+      page.locator('.rows .nf').evaluateAll((fields) => fields.map((f) => f.getBoundingClientRect().width));
+    const before = await widths();
+    expect(before.length).toBeGreaterThan(0);
+    await page.locator('.rows').evaluate((rows) => {
+      (rows as HTMLElement).style.display = 'none';
+      void (rows as HTMLElement).offsetWidth;
+      (rows as HTMLElement).style.display = '';
+    });
+    expect(await widths()).toEqual(before);
+  });
+});
+
 test.describe('tooltips in the status bar', () => {
   test.use({ viewport: { width: 1024, height: 720 } });
 
