@@ -36,6 +36,7 @@ Criteria: AC1 flips above, AC2 below when room, AC3 inside window at both sizes,
 | T22 | Quality gate: `npm run check`, `npm test`, full e2e Chromium and WebKit | auto | definition of done | no |
 | T23 | Given a tooltip shown, or still pending, whose hint is removed, when the pointer has left and the hint returns, then no tooltip appears without a new hover or focus (code review finding 1, BUG-44; retest after the fix) | e2e auto (`tooltip-qa.spec.ts`, "a hint that goes away") | AC4 | no |
 | T24 | Given a hint that appeared under keyboard focus, when `Esc` is pressed, another hint is hovered, or focus leaves, then it closes and stays closed and the other hint can show; removed and returned under the same focus, it shows once more (code review blocker on 12c9fb1, BUG-46) | manual in the real window (hint through roll mode by the Time/div wheel), e2e auto (`tooltip-qa.spec.ts`, "a hint that goes away") | AC4, AC5 | no |
+| T25 | Given a focused number field, when it becomes disabled with a reason and is enabled again, then it is the same field, keeps focus, shows the reason and takes typing without a click | manual in the real window (pulse width, roll mode), unit (existing) | AC5 | no |
 
 ## Environment
 
