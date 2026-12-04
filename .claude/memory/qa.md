@@ -23,6 +23,7 @@ Rules: workflow section 5. Shell, port, flaky-test and safety pitfalls: `.claude
 - Before/after on the same binary: `git archive main frontend` into scratch, symlink `node_modules`, set vite `server.fs.strict=false`, serve it on the devUrl port.
 - Real-window hover: pace `xdotool` moves and captures (about 1 s apart) in a background driver script, or no tooltip is in the shot. openbox from extracted debs dies without a theme: point `XDG_DATA_DIRS`/`XDG_CONFIG_DIRS` at the extracted `usr/share` and `etc/xdg`.
 - Layout comparisons: run rects in Playwright WebKit as well as Chromium (a WebKitGTK shift can be absent in Chromium). Check that each click took effect (dock tab row y changes with the open tab; look at every capture). For a Svelte `$effect` that shows UI, test closing it (Esc, another one, blur).
+- To change state under keyboard focus in the real window: focus a control, then wheel (`xdotool click 4` is up, slower) over the Time/div stepper into roll mode. `Shift+1..4` and several design 10.4 shortcuts are not implemented (handed to PM at #66).
 - Capture: `import -window root` on the Xvfb display only (`-crop`, then `convert -scale`). Native Save dialog: `xdotool search --sync --onlyvisible --name Save`, `windowfocus`, ctrl+a, absolute path, Return; keys sent before focus hit the main window. Resize: `xdotool windowsize <id> 1024 720`. OS scale: `GDK_SCALE=2` on a bigger Xvfb.
 - Config folder: `$HOME/.config/io.github.dkrepsky.sweepscope` (`settings.json`, `last-setup.json`, `zero-offsets.json`; delete between runs).
 

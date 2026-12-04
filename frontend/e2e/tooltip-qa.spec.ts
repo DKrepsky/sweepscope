@@ -654,4 +654,21 @@ test.describe('#66 a hint that goes away', () => {
     await page.getByRole('slider', { name: 'Trigger level' }).blur();
     await expect(tips(page)).toHaveCount(0);
   });
+
+  test('given a hint that appeared under focus and was closed with Esc, when it is removed and returns, then it shows once more and Esc closes it again', async ({
+    page,
+  }) => {
+    await hintUnderFocus(page);
+    await page.keyboard.press('Escape');
+    await expect(tips(page)).toHaveCount(0);
+    await triggerOff(page, false);
+    await expect(page.getByRole('slider', { name: 'Trigger level' })).toHaveAttribute('aria-disabled', 'false');
+    await pastHoverDelay(page);
+    await expect(tips(page)).toHaveCount(0, { timeout: 100 });
+    await triggerOff(page, true);
+    await expect(tips(page)).toHaveText(VIEWS_REASON);
+    await page.keyboard.press('Escape');
+    await pastHoverDelay(page);
+    await expect(tips(page)).toHaveCount(0, { timeout: 100 });
+  });
 });
