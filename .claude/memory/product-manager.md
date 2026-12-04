@@ -37,4 +37,4 @@ Rules: workflow section 5.
 - Criteria that keep existing behaviour ("still explains") need that behaviour verified first.
 - Small additions at G4: add criteria to the story; the human may skip the new spec, not QA or review.
 - UI bug reports naming an element ("Y handle"): reproduce or ask which one before writing the issue; reading code picked the wrong handle in #62.
-- Repeated "waiting on its own background work" notices after a final report are noise: say once what waits on the human.
+- "Waiting on its own background work" notices: the final report may be dropped, so check `git log`, `git status`, `bus.sh log` and `ps` instead of waiting (#66 lost 8 hours). After a final report, further notices are noise.

@@ -53,7 +53,7 @@
     <span bind:this={pinHost}>
       <Button
         size="sm"
-        title="Pin or unpin measurements"
+        tooltip="Pin or unpin measurements"
         ariaLabel="Edit measurements"
         disabled={measurements.pinnable.length === 0}
         disabledReason={noData}

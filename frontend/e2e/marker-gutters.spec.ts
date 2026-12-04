@@ -19,6 +19,7 @@ interface Measure {
   handle: Rect;
   reason: Rect | null;
   region: Rect;
+  viewport: Rect;
   screen: Rect;
 }
 
@@ -34,7 +35,7 @@ const measure = (page: Page, name: string): Promise<Measure> =>
     );
     if (!handle) throw new Error(`No handle named ${label}`);
     const parts = [...handle.querySelectorAll('.shape, .tag')].map(rectOf);
-    const reasonEl = handle.querySelector('.reason');
+    const reasonEl = document.querySelector('[role="tooltip"]');
     return {
       handle: {
         left: Math.min(...parts.map((r) => r.left)) - 2,
@@ -44,6 +45,12 @@ const measure = (page: Page, name: string): Promise<Measure> =>
       },
       reason: reasonEl ? rectOf(reasonEl) : null,
       region: rectOf(document.querySelector('[data-region="scope"]')!),
+      viewport: {
+        left: 0,
+        top: 0,
+        right: document.documentElement.clientWidth,
+        bottom: document.documentElement.clientHeight,
+      },
       screen: rectOf(document.querySelector('[aria-label="Scope screen"]')!),
     };
   }, name);
@@ -60,11 +67,11 @@ async function expectWhole(page: Page, name: string): Promise<void> {
   expect(overlaps(m.handle, m.screen), `${name} outside the screen`).toBe(false);
 }
 
-/** The disabled reason is inside the stage (it may cover the graticule, by design). */
+/** The disabled reason tooltip is inside the window (it may cover the stage, by design). */
 async function expectReasonInside(page: Page, name: string): Promise<void> {
   const m = await measure(page, name);
   expect(m.reason, `${name} shows its reason`).not.toBeNull();
-  expect(inside(m.reason!, m.region), `${name} reason inside the stage`).toBe(true);
+  expect(inside(m.reason!, m.viewport), `${name} reason inside the window`).toBe(true);
 }
 
 /** Screen is 10:8, at least 32 x 25.6 rem and inside the stage (design 3.3). */
@@ -177,7 +184,7 @@ test.describe('Yt trigger position handle (top gutter)', () => {
     await page.mouse.up();
   });
 
-  test('given Yt at 1024 x 720 and the trigger offline, when the trigger position is focused at both ends, then its reason stays inside the stage', async ({
+  test('given Yt at 1024 x 720 and the trigger offline, when the trigger position is focused at both ends, then its reason stays inside the window', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 720 });
@@ -231,7 +238,7 @@ test.describe('Yt trigger level handle (right gutter)', () => {
     await page.mouse.up();
   });
 
-  test('given Yt at 1024 x 720 and the trigger offline, when the level is focused at both limits, then its reason stays inside the stage', async ({
+  test('given Yt at 1024 x 720 and the trigger offline, when the level is focused at both limits, then its reason stays inside the window', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 720 });
@@ -299,7 +306,7 @@ test.describe('XY X-axis ground handle (bottom gutter)', () => {
     });
   }
 
-  test('given XY at 1024 x 720 and the X ground at the left, when the marker is focused, then the reason stays inside the stage when disabled', async ({
+  test('given XY at 1024 x 720 and the X ground at the left, when the marker is focused, then the reason stays inside the window when disabled', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 720 });
@@ -321,7 +328,7 @@ test.describe('XY X-axis ground handle (bottom gutter)', () => {
 });
 
 test.describe('roll and offline states', () => {
-  test('given Yt at 1024 x 720 in roll, when the trigger handles are focused at both ends, then their reasons stay inside the stage', async ({
+  test('given Yt at 1024 x 720 in roll, when the trigger handles are focused at both ends, then their reasons stay inside the window', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 720 });

@@ -5,6 +5,8 @@
     id: string;
     label?: string;
     disabled?: boolean;
+    /** Hint on hover and focus. A disabled option shows `disabledReason` instead, when it has one. */
+    tooltip?: string;
     disabledReason?: string;
     badge?: string;
   }
@@ -24,6 +26,10 @@
   let { value, options, onchange, ariaLabel, option }: SegmentedProps = $props();
 
   let buttons: HTMLButtonElement[] = $state([]);
+
+  function hintOf(item: SegmentedOption): string | undefined {
+    return item.disabled ? (item.disabledReason ?? item.tooltip) : item.tooltip;
+  }
 
   function select(item: SegmentedOption) {
     if (!item.disabled && item.id !== value) onchange(item.id);
@@ -51,7 +57,7 @@
     {#snippet control()}
       <button
         type="button"
-        class={['focus-ring', { active, disabled: item.disabled }]}
+        class={['focus-ring', { active, disabled: item.disabled, divided: index > 0 }]}
         aria-pressed={active}
         aria-disabled={item.disabled ? 'true' : undefined}
         bind:this={buttons[index]}
@@ -66,11 +72,7 @@
         {#if item.badge}<span class="badge">{item.badge}</span>{/if}
       </button>
     {/snippet}
-    {#if item.disabled && item.disabledReason}
-      <Tooltip text={item.disabledReason}>{@render control()}</Tooltip>
-    {:else}
-      {@render control()}
-    {/if}
+    <Tooltip text={hintOf(item)}>{@render control()}</Tooltip>
   {/each}
 </div>
 
@@ -82,7 +84,7 @@
     background: var(--ss-color-bg-raised);
   }
 
-  .seg > :global(* + *) {
+  .divided {
     border-left: var(--ss-border-width) solid var(--ss-color-border-control);
   }
 
@@ -118,6 +120,11 @@
     background: var(--ss-color-bg-panel);
     color: var(--ss-color-text-disabled);
     cursor: not-allowed;
+  }
+
+  /* A disabled option used to be wrapped and the divider sat on the wrapper, outside the button's minimum width: keep that width (#66). */
+  .divided.disabled {
+    min-width: calc(var(--ss-size-control-md) + var(--ss-border-width));
   }
 
   /* Muted text on the selected fill is 3.93:1; the secondary colour passes 4.5:1. */

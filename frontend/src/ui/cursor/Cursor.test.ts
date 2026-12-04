@@ -32,9 +32,11 @@ describe('Cursor semantics', () => {
     expect(cursor).toHaveAttribute('aria-orientation', 'vertical');
   });
 
-  it('given a disabled cursor with a reason, when rendered, then the reason is its tooltip and a drag does nothing', async () => {
+  it('given a disabled cursor with a reason, when focused, then the reason is its tooltip and a drag does nothing', async () => {
     const { cursor, onmove } = setup({ disabled: true, disabledReason: 'No waveform' });
-    expect(cursor).toHaveAttribute('title', 'No waveform');
+    cursor.focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('No waveform');
+    expect(cursor).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
     await pointer(cursor, 'pointerdown', { clientX: 300 });
     expect(onmove).not.toHaveBeenCalled();
   });

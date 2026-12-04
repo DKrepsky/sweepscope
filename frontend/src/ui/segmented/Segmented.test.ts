@@ -53,6 +53,36 @@ describe('Segmented', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Not available');
   });
 
+  it('given an enabled option with a tooltip, when focused, then the tooltip shows', async () => {
+    render(Segmented, {
+      value: 'edge',
+      options: [{ id: 'edge', label: 'Edge', tooltip: 'Rising edge trigger' }, ...options.slice(1)],
+      onchange: vi.fn(),
+      ariaLabel: 'Trigger type',
+    });
+    screen.getByRole('button', { name: 'Edge' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Rising edge trigger');
+  });
+
+  it('given a disabled option with a reason and a tooltip, when focused, then the reason shows instead', async () => {
+    render(Segmented, {
+      value: 'edge',
+      options: [
+        { id: 'single', label: 'Single', disabled: true, disabledReason: 'Not available', tooltip: 'Arm once' },
+      ],
+      onchange: vi.fn(),
+      ariaLabel: 'Trigger type',
+    });
+    screen.getByRole('button', { name: 'Single' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Not available');
+  });
+
+  it('given an option without a hint, when focused, then no tooltip shows', async () => {
+    setup();
+    screen.getByRole('button', { name: 'Edge' }).focus();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('given the option button style, when read, then white-space is nowrap (jsdom has no component CSS, e2e checks the layout)', () => {
     const rule = /\n {2}button \{([^}]*)\}/.exec(source)?.[1] ?? '';
     expect(rule).toMatch(/white-space:\s*nowrap/);

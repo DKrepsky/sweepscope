@@ -43,17 +43,23 @@ describe('HorizontalGroup interpolation', () => {
     expect(actions.setInterpolation).toHaveBeenCalledExactlyOnceWith('linear');
   });
 
-  it('given the automatic mode, when rendered, then the sin(x)/x tooltip states the automatic rule', () => {
+  it('given the automatic mode, when sin(x)/x is focused, then its tooltip states the automatic rule', async () => {
     setup({ interpolation: 'sinc', automaticInterpolation: true });
-    expect(screen.getByText('sin(x)/x')).toHaveAttribute(
-      'title',
-      expect.stringContaining('Automatic: sin(x)/x below 250'),
-    );
+    option('sin(x)/x').focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Automatic: sin(x)/x below 250');
   });
 
-  it('given the user chose a mode, when rendered, then the sin(x)/x tooltip does not mention automatic', () => {
+  it('given the user chose a mode, when sin(x)/x is focused, then its tooltip does not mention automatic', async () => {
     setup({ interpolation: 'sinc', automaticInterpolation: false });
-    expect(screen.getByText('sin(x)/x').getAttribute('title')).not.toContain('Automatic');
+    option('sin(x)/x').focus();
+    const tip = await screen.findByRole('tooltip');
+    expect(tip).toHaveTextContent('Smooth reconstruction');
+    expect(tip).not.toHaveTextContent('Automatic');
+  });
+
+  it('given the interpolation options, when rendered, then no element has a title attribute', () => {
+    setup({ interpolation: 'sinc' });
+    expect(document.querySelector('[title]')).toBeNull();
   });
 
   it('given the horizontal group is unavailable, when sin(x)/x is clicked, then nothing is called', async () => {

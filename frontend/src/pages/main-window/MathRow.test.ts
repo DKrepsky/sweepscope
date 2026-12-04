@@ -98,4 +98,16 @@ describe('MathRow', () => {
 
     expect(screen.getByRole('button', { name: 'M, math channel enabled' })).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('given math is blocked, when the M toggle is focused, then the reason is its tooltip', async () => {
+    setup({ availability: { enabled: false, reason: 'Math is not available in roll mode.' } });
+    screen.getByRole('button', { name: 'M, math channel enabled' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Math is not available in roll mode.');
+  });
+
+  it('given math is on, when the M toggle is focused, then its tooltip is Math channel on', async () => {
+    setup({ enabled: true });
+    screen.getByRole('button', { name: 'M, math channel enabled' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Math channel on');
+  });
 });

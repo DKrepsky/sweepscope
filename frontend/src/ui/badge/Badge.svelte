@@ -27,6 +27,7 @@
 <style>
   .badge {
     display: inline-flex;
+    justify-self: start;
     align-items: center;
     gap: var(--ss-space-1);
     height: 1rem;

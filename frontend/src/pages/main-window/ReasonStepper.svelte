@@ -40,8 +40,4 @@
   />
 {/snippet}
 
-{#if tip}
-  <Tooltip text={tip}>{@render stepper()}</Tooltip>
-{:else}
-  {@render stepper()}
-{/if}
+<Tooltip text={tip}>{@render stepper()}</Tooltip>

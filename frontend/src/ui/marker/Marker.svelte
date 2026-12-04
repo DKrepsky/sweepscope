@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Tooltip from '../tooltip/Tooltip.svelte';
+  import type { TooltipAlign, TooltipSide } from '../tooltip/placement';
   import { axisOf, nudgedPosition, positionFromPointer } from './marker-geometry';
   import type { MarkerKind, ScreenAxis } from './marker-geometry';
 
@@ -44,15 +46,21 @@
   }: Props = $props();
 
   const axis = $derived(axisOf(kind, screenAxis));
-  const reasonId = $props.id();
-  let focused = $state(false);
-  const showReason = $derived(disabled && focused && !!disabledReason);
   let dragPosition = $state<number | null>(null);
   let lastPosition: number | null = null;
   let keyPosition = $state<number | null>(null);
   const shown = $derived(dragPosition ?? keyPosition ?? position);
-  /** Past the middle of the track, the label and the disabled reason move to the other side (design #62). */
+  /** Past the middle of the track, the label and the disabled hint move to the other side (design #62). */
   const flipped = $derived(axis === 'horizontal' ? shown > 0.5 : shown < 0.5);
+  const isXGround = $derived(kind === 'ground' && screenAxis === 'x');
+  /** Hints open towards the stage centre (design #62): above when the marker is flipped, or always for X ground. */
+  const tipSide: TooltipSide = $derived(
+    isXGround || (flipped && (kind === 'trigger-level' || kind === 'ground')) ? 'top' : 'bottom',
+  );
+  const tipAlign: TooltipAlign = $derived(
+    kind === 'trigger-level' || (flipped && (kind === 'trigger-position' || isXGround)) ? 'end' : 'start',
+  );
+
   const placement = $derived(
     axis === 'vertical'
       ? `top: ${(1 - shown) * 100}%`
@@ -83,7 +91,7 @@
   }
 
   function trackPosition(event: PointerEvent): number | null {
-    const track = (event.currentTarget as HTMLElement).parentElement!.getBoundingClientRect();
+    const track = (event.currentTarget as HTMLElement).parentElement!.parentElement!.getBoundingClientRect();
     return positionFromPointer(axis, { x: event.clientX, y: event.clientY }, track);
   }
 
@@ -107,47 +115,40 @@
   }
 </script>
 
-<div
-  class="marker {kind}"
-  class:axis-x={screenAxis === 'x'}
-  class:flipped
-  class:pending
-  class:dragging={dragPosition !== null}
-  class:disabled
-  role="slider"
-  tabindex="0"
-  aria-label={name}
-  aria-orientation={axis}
-  aria-valuemin="0"
-  aria-valuemax="1"
-  aria-valuenow={shown}
-  aria-valuetext={valueText ?? `${Math.round(shown * 100)} %`}
-  aria-disabled={disabled}
-  title={disabled ? disabledReason : undefined}
-  aria-describedby={showReason ? reasonId : undefined}
-  onfocus={() => (focused = true)}
-  onblur={() => {
-    focused = false;
-    keyPosition = null;
-  }}
-  style="{placement}; {color ? `--marker-colour: ${color}` : ''}"
-  {onpointerdown}
-  {onpointermove}
-  {onpointerup}
-  onpointercancel={onpointerup}
-  ondblclick={() => !disabled && onreset?.()}
-  {onkeydown}
->
-  <span class="shape">{label}</span>
-  {#if pending}
-    <span class="tag">...</span>
-  {:else if tag}
-    <span class="tag">{@render tag()}</span>
-  {/if}
-  {#if showReason}
-    <span class="reason" role="tooltip" id={reasonId}>{disabledReason}</span>
-  {/if}
-</div>
+<Tooltip text={disabled ? disabledReason : undefined} side={tipSide} align={tipAlign}>
+  <div
+    class="marker {kind}"
+    class:axis-x={screenAxis === 'x'}
+    class:flipped
+    class:pending
+    class:dragging={dragPosition !== null}
+    class:disabled
+    role="slider"
+    tabindex="0"
+    aria-label={name}
+    aria-orientation={axis}
+    aria-valuemin="0"
+    aria-valuemax="1"
+    aria-valuenow={shown}
+    aria-valuetext={valueText ?? `${Math.round(shown * 100)} %`}
+    aria-disabled={disabled}
+    onblur={() => (keyPosition = null)}
+    style="{placement}; {color ? `--marker-colour: ${color}` : ''}"
+    {onpointerdown}
+    {onpointermove}
+    {onpointerup}
+    onpointercancel={onpointerup}
+    ondblclick={() => !disabled && onreset?.()}
+    {onkeydown}
+  >
+    <span class="shape">{label}</span>
+    {#if pending}
+      <span class="tag">...</span>
+    {:else if tag}
+      <span class="tag">{@render tag()}</span>
+    {/if}
+  </div>
+</Tooltip>
 
 <style>
   .marker {
@@ -266,39 +267,6 @@
     color: var(--marker-colour);
     white-space: nowrap;
     pointer-events: none;
-  }
-
-  /* The reason opens towards the screen centre; the rules below turn it to the side that stays inside the stage. */
-  .reason {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline: 0 auto;
-    z-index: var(--ss-z-popover);
-    inline-size: max-content;
-    max-inline-size: 18rem;
-    padding: var(--ss-space-3) var(--ss-space-4);
-    background: var(--ss-color-bg-raised);
-    border: var(--ss-border-width) solid var(--ss-color-border-strong);
-    border-radius: var(--ss-radius-sm);
-    box-shadow: var(--ss-shadow-popover);
-    color: var(--ss-color-text-primary);
-    font: var(--ss-font-size-xs) / 1.3 var(--ss-font-ui);
-    pointer-events: none;
-  }
-
-  .trigger-level .reason {
-    inset-inline: auto 0;
-  }
-
-  .trigger-level.flipped .reason,
-  .ground:not(.axis-x).flipped .reason,
-  .ground.axis-x .reason {
-    inset-block: auto 100%;
-  }
-
-  .trigger-position.flipped .reason,
-  .ground.axis-x.flipped .reason {
-    inset-inline: auto 0;
   }
 
   .ground .tag {

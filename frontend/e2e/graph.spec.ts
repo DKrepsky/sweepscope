@@ -149,7 +149,7 @@ test.describe('graph semantics', () => {
     await page.mouse.up();
   });
 
-  test('given a disabled Marker, when the pointer is pressed and moved, then it does not move and its reason is its title', async ({
+  test('given a disabled Marker, when the pointer is pressed and moved, then it does not move and its reason is its tooltip', async ({
     page,
   }) => {
     await openGallery(page);
@@ -161,7 +161,9 @@ test.describe('graph semantics', () => {
     await page.mouse.move(before.x + before.width / 2, before.y + 60, { steps: 4 });
     expect((await marker.boundingBox())!.y).toBe(before.y);
     await page.mouse.up();
-    await expect(marker).toHaveAttribute('title', 'Trigger not available: offline');
+    await marker.evaluate((el) => (el as HTMLElement).blur());
+    await marker.focus();
+    await expect(page.getByRole('tooltip').filter({ hasText: 'Trigger not available: offline' })).toBeVisible();
   });
 
   test('given a disabled Marker, when it receives keyboard focus, then the reason shows in a Tooltip', async ({

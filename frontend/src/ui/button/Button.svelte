@@ -15,7 +15,8 @@
     disabledReason?: string;
     /** Work in progress: shows a spinner on the right and sets `aria-busy`. The size does not change. */
     busy?: boolean;
-    title?: string;
+    /** Hint shown on hover and focus. A disabled button shows `disabledReason` instead. */
+    tooltip?: string;
     ariaLabel?: string;
     onclick?: () => void;
     left?: Snippet;
@@ -34,7 +35,7 @@
     disabled = false,
     disabledReason,
     busy = false,
-    title,
+    tooltip,
     ariaLabel,
     onclick,
     left,
@@ -44,7 +45,7 @@
   }: ButtonProps = $props();
 
   let down = $state(false);
-  const tip = $derived(disabled ? disabledReason : title);
+  const hint = $derived(disabled ? disabledReason : tooltip);
   const iconOnly = $derived(!children && !right && !busy);
 
   function activate() {
@@ -87,15 +88,12 @@
   </button>
 {/snippet}
 
-{#if tip}
-  <Tooltip text={tip}>{@render control()}</Tooltip>
-{:else}
-  {@render control()}
-{/if}
+<Tooltip text={hint}>{@render control()}</Tooltip>
 
 <style>
   .btn {
     display: inline-flex;
+    justify-self: start;
     align-items: center;
     justify-content: center;
     gap: var(--ss-space-3);

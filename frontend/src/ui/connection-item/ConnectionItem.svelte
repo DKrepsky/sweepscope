@@ -6,17 +6,16 @@
     /** The state word, shown bold; it carries the state, the dot colour is secondary. */
     word: string;
     detail: string;
-    title?: string;
   }
 </script>
 
 <script lang="ts">
   import Icon from '../icon/Icon.svelte';
 
-  const { state, word, detail, title }: ConnectionItemProps = $props();
+  const { state, word, detail }: ConnectionItemProps = $props();
 </script>
 
-<span class={['connection', state]} {title}>
+<span class={['connection', state]}>
   {#if state === 'error'}
     <Icon name="warning" />
   {:else}

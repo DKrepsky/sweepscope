@@ -1,10 +1,19 @@
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MathModel } from '../../app/main-window';
 import { mockChannels } from '../../app/main-window/mock-model';
+import scaleStripSource from './ScaleStrip.svelte?raw';
 import ScaleStrip from './ScaleStrip.svelte';
 
 describe('ScaleStrip', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('given a math chip, when styled, then its text keeps the ellipsis on one line', () => {
+    expect(scaleStripSource).toMatch(/\.chip\.math \.text \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
+  });
+
   it('given a clipped enabled channel, when rendered, then its chip shows the Clip badge', () => {
     const channels = mockChannels().map((channel) => ({ ...channel, enabled: true, clipped: channel.number === 1 }));
 
@@ -63,13 +72,26 @@ describe('ScaleStrip', () => {
     expect(container.querySelector('[data-math-chip]')).toHaveClass('unavailable');
   });
 
-  it('given a long unavailable reason, when rendered, then the full text is the chip tooltip', () => {
+  it('given a long unavailable reason, when the chip is hovered, then the full text is the tooltip', async () => {
     const chip = 'M  A−B  unavailable: Roll mode has no captured record to compute from';
     const math = { chip, row: { status: 'unavailable' } } as MathModel;
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { container } = render(ScaleStrip, { props: { channels: mockChannels(), cursorSource: 1, math } });
+
+    await user.hover(container.querySelector('[data-math-chip]')!);
+    vi.advanceTimersByTime(500);
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'M A−B unavailable: Roll mode has no captured record to compute from',
+    );
+  });
+
+  it('given a math chip, when rendered, then the chip has no title attribute', () => {
+    const math = { chip: 'M  A+B', row: { status: 'ok' } } as MathModel;
 
     const { container } = render(ScaleStrip, { props: { channels: mockChannels(), cursorSource: 1, math } });
 
-    expect(container.querySelector('[data-math-chip]')).toHaveAttribute('title', chip);
+    expect(container.querySelector('[data-math-chip]')).not.toHaveAttribute('title');
   });
 
   it('given math is off, when rendered, then there is no M chip', () => {

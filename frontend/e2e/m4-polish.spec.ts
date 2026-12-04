@@ -91,8 +91,9 @@ test.describe('calibration status tag', () => {
   }) => {
     await openMain(page, { zero: { availability: { enabled: false, reason: 'No device' } } });
     const disabled = status(page).getByRole('button', { name: 'Calibration -' });
-    await expect(disabled).toBeDisabled();
-    await expect(disabled).toHaveAttribute('title', 'No device');
+    await expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    await disabled.focus();
+    await expect(page.getByRole('tooltip')).toHaveText('No device');
     await disabled.click({ force: true });
     expect(await calls(page, 'open_zero_calibration')).toHaveLength(0);
   });
@@ -103,7 +104,8 @@ test.describe('calibration status tag', () => {
     await openMain(page);
     await emit(page, 'recording_changed', recordingState({ revision: 5, active: true, fileName: 'a.ssroll' }));
     const disabled = status(page).getByRole('button', { name: 'Calibration -' });
-    await expect(disabled).toHaveAttribute('title', 'Stop recording first');
+    await disabled.focus();
+    await expect(page.getByRole('tooltip')).toHaveText('Stop recording first');
   });
 
   test('given the device is lost while idle, when the slice says so, then the tag becomes disabled', async ({
@@ -111,7 +113,7 @@ test.describe('calibration status tag', () => {
   }) => {
     await openMain(page, { zero: CALIBRATED });
     await zeroStub.loseDevice(page);
-    await expect(status(page).getByRole('button', { name: 'Calibration -' })).toBeDisabled();
+    await expect(status(page).getByRole('button', { name: 'Calibration -' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('given not calibrated, when the tag is hovered for half a second, then the tooltip shows the typical values and the click hint', async ({

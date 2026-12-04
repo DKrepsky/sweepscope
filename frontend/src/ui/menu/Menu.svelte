@@ -101,11 +101,7 @@
   >
     {#each items as entry, index (entry.id)}
       {#if entry.separatorBefore}<div class="separator" role="separator"></div>{/if}
-      {#if entry.disabled && entry.disabledReason}
-        <Tooltip text={entry.disabledReason}>{@render row(entry, index)}</Tooltip>
-      {:else}
-        {@render row(entry, index)}
-      {/if}
+      <Tooltip text={entry.disabled ? entry.disabledReason : undefined}>{@render row(entry, index)}</Tooltip>
     {/each}
   </div>
 {/if}

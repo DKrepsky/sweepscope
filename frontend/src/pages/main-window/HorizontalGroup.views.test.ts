@@ -102,9 +102,21 @@ describe('HorizontalGroup in FFT', () => {
     expect(screen.getByRole('button', { name: 'dBV' })).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('given FFT, when the Time/div label is read, then its tooltip says it sets the sample rate', () => {
+  it('given FFT, when the Time/div label is read, then its description says it sets the sample rate', () => {
     setup('fft');
-    expect(screen.getByText('Time/div')).toHaveAttribute('title', expect.stringContaining('sample rate'));
+    expect(screen.getByText('Time/div')).toHaveAccessibleDescription(expect.stringContaining('sample rate'));
+  });
+
+  it('given Yt, when the Time/div label is read, then it has no description', () => {
+    setup('yt');
+    expect(screen.getByText('Time/div')).not.toHaveAccessibleDescription();
+  });
+
+  it('given XY, when the readout line is read, then it has no placeholder hint', () => {
+    const { container } = setup('xy');
+    const readout = container.querySelector('.note');
+    expect(readout).not.toHaveAttribute('title');
+    expect(readout?.closest('[data-tooltip]')).toBeNull();
   });
 });
 

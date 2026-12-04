@@ -162,7 +162,7 @@ The OS scale also changes device pixels per CSS pixel (crispness, 8.5).
 - Gutter content (ground markers, trigger markers, FFT axis labels) always lies outside the graticule and never overlaps it.
 - The top gutter is `size-gutter-marker` (2 rem: `size-marker` plus the 8 px hit margin on both sides), so the trigger position handle, its label and its focus ring are never clipped (#62). It is the same in every view, so the graticule does not move when the view changes.
 - Right gutter `size-gutter-level` (8.5 rem: handle box plus the longest trigger level label, 13 characters), in Yt and XY. Bottom gutter `size-gutter-marker-bottom` (1.5 rem) in every view; the X-axis ground marker has a 4 px hit margin above and below (24 px target). (#62)
-- A disabled-reason tooltip of a handle opens inward: right-gutter handle leftwards, bottom-gutter handle upwards (#62).
+- A disabled-reason tooltip of a handle opens inward: right-gutter handle leftwards, bottom-gutter handle upwards (#62). It is the `Tooltip` component, shows on hover and focus, and stays inside the window (#66).
 - Trigger position label (#62): vertically centred on the handle; right of the handle up to 50 %, left of it above 50 %, so it never reaches past the screen sides. It follows the shown position during drag and keyboard nudges; the disabled-reason tooltip aligns to the same side.
 - FFT view only (#52): the left and right gutters are both `size-gutter-axis` (4 rem), for the axis labels; top and bottom are as above.
 
@@ -375,7 +375,7 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 |---|---|---|---|
 | Button | `size`, `pressed`, `disabled`, `onclick` | `left`, `children`, `right` | default, hover, pressed, focus-visible, on, disabled |
 | RunButton | `running`, `onclick` | `children` | Stop (red, while running), Run (green, while stopped), disabled |
-| Segmented | `value`, `options[]`, `onchange` | `option` | item default, active, disabled item |
+| Segmented | `value`, `options[]` (each with optional `tooltip`, `disabledReason`), `onchange` | `option` | item default, active, disabled item |
 | Stepper | `value` (display string), `onstep(dir)`, `onreset` | `badge`, `unit` | normal, at limit, off, focus |
 | NumberField | `value`, `commit(text)`, `error` | `left`, `unit` | idle, editing, invalid, disabled |
 | Badge | `kind` (warning, software, offline, error) | `children` | static |
@@ -389,13 +389,15 @@ All in `ui/`, props and callbacks only, composition by snippets, no application 
 | Banner / Toast | `kind` | `icon`, `text`, `actions` | shown, dismissed |
 | Dialog | `modal` | `title`, `body`, `actions` | open (refused while acquiring, see 10.3) |
 | Menu | `items[]`, `onselect` | `item` | open, hover, disabled, with badge |
-| Tooltip | `delay` 500 ms | `children` | on hover and on focus; hangs below the control from its left edge, or from its right edge if it would pass the window's right edge (#64) |
+| Tooltip | `text`, `side`, `align` (hover delay 500 ms) | `children`, `content` | on hover and on focus; below the control, above if it does not fit; always inside the window; the only tooltip implementation ([design-system/tooltip.md](design-system/tooltip.md), #66) |
 
 M4 additions (spec `specs/m4-polish/design-spec.md` 6): `CalibrationTag` (states none, calibrated, unavailable; snippet `tooltip`), `CalibrationDialog` (modal, 6 steps, focus to the step heading without a visible ring, Esc cancels; not-shorted step offers `Cancel`, `Continue`, `Try again`), `StepChips` (`ui/`, states done, current, todo), `ConnectionItem` (dot, bold state word, muted detail; replaces the connection StatusChip and the Simulator chip); token `color-scrim` `rgb(8 9 10 / 0.66)`; icons `close`, `ok`, `info`; `MeasurementMatrix` loses the `unverified` state. Removed: all UNVERIFIED and PARTIALLY VERIFIED tags, badges, markers and popovers, and the status bar `Accuracy` item.
 
 M3 additions (spec `specs/m3-analyse/design-spec.md` 7): `ScreenNote` (snippets `title`, `children`, `actions`; kind info or warning); `Menu` item `checked` (radio); `Marker` kinds `peak` and `axis="x"`; `StatusChip` kind `record` and text `Done`; `Button` busy look; `MeasurementMatrix` snippet `columnHeader`; icons `record`, `pulse-positive`, `pulse-negative`, `peak`, `info`. Token additions: `opacity-persist-newest/oldest/hold`, `color-gap-fill`, `color-status-record` (to be added to `tokens.css` by the developer).
 
 #52: `AxisLabels` (`design-system/axis-labels.md`) in the `Graph` gutters, token `size-gutter-axis`; replaces the `Graph` props `ticksX[]`, `ticksY[]`.
+
+#66: [Tooltip](design-system/tooltip.md) is the one component that draws tooltips; no `title` attribute is used as a hint, and `Marker`, `Cursor` and `CalibrationTag` use it instead of their own (`CalibrationTag` passes its rich body as the Tooltip `content`). `ConnectionItem` has no `title` prop (the page wraps it in `Tooltip`).
 
 ### 9.1 Channel row
 
@@ -428,7 +430,7 @@ Format: **Given** a state, **when** an action, **then** an observable result. "T
 | AC-SB1 | StatusBar | Given a window at tier W3, then connection state and the effective-sample-rate slot remain visible (wrapping to a second line if needed). Given a warning item, then it uses `status-warning` with an icon. |
 | AC-BN1 | Banner, Toast | Given an error banner, then it stays until dismissed or its cause clears, and shows an action. Given two banners, then at most 2 are visible, newest first. Error Toasts never auto-dismiss and always have a dismiss button; info Toasts dismiss after 4 s and warning Toasts after 8 s; the timer pauses on hover and on focus. A Toast never takes focus on its own. |
 | AC-D1 | Dialog, TaskPanel | Given acquisition running, when a modal Dialog is requested by any action except the calibration dialog, then it does not open and the control shows "Stop acquisition first". A TaskPanel opens in the sidebar without blocking anything. Given the calibration status tag is clicked while acquisition runs, then the modal calibration dialog opens and acquisition is paused until it closes. |
-| AC-TT1 | Tooltip | Given hover for 500 ms or keyboard focus, then the tooltip shows the control's unit and range (APP-2) and disappears on `Esc`. |
+| AC-TT1 | Tooltip | Given hover for 500 ms or keyboard focus, then the tooltip shows the control's unit and range (APP-2) and disappears on `Esc`. Placement and single-instance criteria: [design-system/tooltip.md](design-system/tooltip.md). |
 | AC-CH1 | Channel row | Given a disabled channel, then the row keeps its height and position and the row layout does not change when enabled. |
 | AC-T1 | Tokens | Given any component's CSS, then it contains no raw colour, size or font literal (lint). |
 | AC-T2 | Contrast | Given text on its background, then contrast is at least 4.5:1 (primary, secondary, muted). Given a control boundary (`color-border-control`) or the focus ring, then contrast is at least 3:1 against every background the control can sit on. Decorative separators (`border-subtle`, `border`, `border-strong`) are exempt (WCAG 1.4.11) and must not be the only cue that identifies a control. Channel traces are at least 6.5:1 on `bg-scope`. |

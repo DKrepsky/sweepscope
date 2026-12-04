@@ -53,6 +53,24 @@ describe('Button', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('No device');
   });
 
+  it('given a tooltip, when the Button is focused, then the tooltip shows it', async () => {
+    render(Button, { children: label, tooltip: 'Force one capture now (F)' });
+    await userEvent.tab();
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Force one capture now (F)');
+  });
+
+  it('given a disabled Button with a reason and a tooltip, when focused, then the reason shows instead', async () => {
+    render(Button, { children: label, tooltip: 'Run once', disabled: true, disabledReason: 'No device' });
+    await userEvent.tab();
+    expect(screen.getByRole('tooltip')).toHaveTextContent('No device');
+  });
+
+  it('given no tooltip and no reason, when the Button is focused, then no tooltip shows', async () => {
+    render(Button, { children: label });
+    await userEvent.tab();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('given pressed true, when rendered, then aria-pressed is true', () => {
     render(Button, { children: label, pressed: true });
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');

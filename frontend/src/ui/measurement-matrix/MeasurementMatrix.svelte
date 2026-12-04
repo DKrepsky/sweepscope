@@ -47,14 +47,12 @@
         {#each columns as column (column.id)}
           {@const c = row.cells[column.id]}
           <td class={c ? [c.state, c.warning && 'warning', isMuted(c) && 'muted'] : 'empty'}>
-            {#if c?.tooltip}
+            {#if c}
               <Tooltip text={c.tooltip}>
                 <!-- Keyboard users need focus to read the tooltip. -->
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                <span tabindex="0">{@render content(c)}</span>
+                <span tabindex={c.tooltip ? 0 : undefined}>{@render content(c)}</span>
               </Tooltip>
-            {:else if c}
-              {@render content(c)}
             {/if}
           </td>
         {/each}

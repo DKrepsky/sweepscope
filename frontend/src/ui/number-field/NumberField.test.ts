@@ -55,6 +55,16 @@ describe('NumberField', () => {
     expect(document.querySelector('.field')?.children).toHaveLength(2);
   });
 
+  it('given a focused field, when it becomes disabled with a reason, then the input is the same node, keeps focus, and the reason shows as tooltip', async () => {
+    const { view, input } = setup();
+    input().focus();
+    const focused = input();
+    await view.rerender({ disabled: true, disabledReason: 'Position needs a connected device.' });
+    expect(input()).toBe(focused);
+    expect(document.activeElement).toBe(focused);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Position needs a connected device.');
+  });
+
   it('given a disabled field with a reason, when typing and focusing, then commit is not called and the reason shows', async () => {
     const { commit, input } = setup({ disabled: true, disabledReason: 'Channel off' });
     await userEvent.type(input(), '5{Enter}');

@@ -78,9 +78,12 @@ describe('ScopeStage cursors', () => {
     expect(actions.removeCursor).toHaveBeenCalledWith('y2');
   });
 
-  it('given no waveform, when cursors are shown, then they are disabled with the reason as tooltip', () => {
+  it('given no waveform, when cursors are shown, then they are disabled and the reason is their tooltip', async () => {
     renderStage({ cursors: { available: { enabled: false, reason: 'No waveform' } } });
-    expect(screen.getByRole('slider', { name: 'Cursor X1' })).toHaveAttribute('title', 'No waveform');
+    const cursor = screen.getByRole('slider', { name: 'Cursor X1' });
+    cursor.focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('No waveform');
+    expect(cursor).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('given cursors off, when rendered, then no cursor is shown', () => {

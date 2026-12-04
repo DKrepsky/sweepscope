@@ -224,7 +224,8 @@ test.describe('Horizontal group interpolation and offline readouts (#55)', () =>
     ] as const) {
       await emit(page, 'display_changed', displayState({ revision: (revision += 1), interpolation, automatic: true }));
       await expect(corner.filter({ hasText: badge })).toBeVisible();
-      await expect(horizontal.getByText('sin(x)/x', { exact: true })).toHaveAttribute('title', /Automatic:/);
+      await horizontal.getByRole('button', { name: 'sin(x)/x', exact: true }).hover();
+      await expect(page.getByRole('tooltip')).toContainText('Automatic:');
       await expect(horizontal.locator('.badge')).toHaveCount(0);
     }
   });

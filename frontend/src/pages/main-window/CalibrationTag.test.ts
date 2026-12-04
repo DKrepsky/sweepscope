@@ -53,22 +53,33 @@ describe('CalibrationTag', () => {
     expect(onopen).toHaveBeenCalledTimes(1);
   });
 
-  it('given an unavailable tag, when rendered, then it is a disabled button whose title is the reason', async () => {
+  it('given an unavailable tag, when rendered, then it is aria-disabled, not disabled, and clicking does not open the dialog', async () => {
     const { onopen, user } = setup(unavailable);
     const button = screen.getByRole('button');
 
     await user.click(button);
 
-    expect(button).toBeDisabled();
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveTextContent('Calibration -');
-    expect(button).toHaveAttribute('title', 'No device');
     expect(onopen).not.toHaveBeenCalled();
   });
 
-  it('given an unavailable tag for a recording, when rendered, then the title says to stop recording', () => {
-    setup({ state: 'unavailable', reason: 'Stop recording first' });
+  it('given an unavailable tag, when it is focused, then its reason shows as the tooltip', async () => {
+    const { user } = setup(unavailable);
 
-    expect(screen.getByRole('button')).toHaveAttribute('title', 'Stop recording first');
+    await user.tab();
+
+    expect(screen.getByRole('button')).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toHaveTextContent('No device');
+  });
+
+  it('given an unavailable tag for a recording, when it is focused, then the tooltip says to stop recording', async () => {
+    const { user } = setup({ state: 'unavailable', reason: 'Stop recording first' });
+
+    await user.tab();
+
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Stop recording first');
   });
 
   it('given keyboard focus on the tag, when it arrives, then the tooltip shows the heading and the lines at once', async () => {
